@@ -1,5 +1,13 @@
 # MC Agent Server
 
+[![GitHub last commit](https://img.shields.io/github/last-commit/Protocol314/MC-Agent-Server?logo=github&color=2563eb)](https://github.com/Protocol314/MC-Agent-Server/commits/main/)
+[![GitHub stars](https://img.shields.io/github/stars/Protocol314/MC-Agent-Server?style=flat&logo=github&color=b45309)](https://github.com/Protocol314/MC-Agent-Server/stargazers)
+[![MIT license](https://img.shields.io/github/license/Protocol314/MC-Agent-Server?color=0f766e)](LICENSE)
+[![Minecraft Java Edition](https://img.shields.io/badge/Minecraft-Java_Edition-15803d)](docs/server-provisioning.md)
+[![Six Codex agent roles](https://img.shields.io/badge/Codex-6_roles-0369a1)](docs/agent-swarm.md)
+[![Plan schema v1](https://img.shields.io/badge/Plan_schema-v1-6d28d9)](docs/plan-format.md)
+[![Python 3.11+ for the plan checker](https://img.shields.io/badge/Python-3.11%2B-306998?logo=python&logoColor=white)](#check-a-plan)
+
 [한국어 시작 안내](docs/quickstart-ko.md) · [Protocol](docs/architecture.md) · [Codex prompts](examples/sample-agent-roles.md) · [Example plan](examples/sample-city-config.json)
 
 ![MC Agent Server across a mountain valley where agents turn binary terrain into grass, cliffs and rivers.](assets/og.jpg)
