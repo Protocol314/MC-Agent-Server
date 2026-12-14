@@ -1,0 +1,20 @@
+{
+  "mode": "plan-only",
+  "server_id": "harbor",
+  "world_id": "old-town",
+  "dimension": "minecraft:overworld",
+  "base_revision": "survey-0042",
+  "task_id": "lamps",
+  "step_id": "lamp-02-cap",
+  "operation": "place_block",
+  "position": [24, 67, -30],
+  "expected": "minecraft:air",
+  "required_support": {
+    "position": [24, 66, -30],
+    "block": "minecraft:stone_bricks"
+  },
+  "desired": {
+    "block": "minecraft:lantern",
+    "properties": {"hanging": "false", "waterlogged": "false"}
+  }
+}

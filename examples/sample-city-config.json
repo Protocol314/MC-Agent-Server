@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "mode": "plan-only",
+  "server_type": "city",
+  "style": "medieval",
+  "scale": "medium",
+  "center": {
+    "x": 0,
+    "z": 0
+  },
+  "radius_chunks": 48,
+  "features": [
+    "primary_road_grid",
+    "secondary_streets",
+    "residential_district",
+    "market_square",
+    "castle",
+    "river",
+    "city_walls"
+  ],
+  "building_templates": [
+    "house_small",
+    "house_medium",
+    "shop",
+    "tavern",
+    "warehouse"
+  ],
+  "restrictions": [
+    "no_concrete",
+    "no_modern_lighting",
+    "prefer_wood_and_stone"
+  ],
+  "agent_guidelines": {
+    "interior_detail_level": "high",
+    "population_signs_and_books": true,
+    "add_street_lamps": true
+  },
+  "target": {
+    "server_id": "harbor",
+    "world_id": "old-town",
+    "dimension": "minecraft:overworld",
+    "base_revision": "survey-0042",
+    "chunks": [-6, -4, 6, 4],
+    "y": [60, 100],
+    "protected_chunks": [
+      [-1, -1, 1, 1]
+    ]
+  },
+  "limits": {
+    "max_parallel": 2,
+    "max_attempts": 2,
+    "max_changed_blocks": 18000
+  },
+  "tasks": [
+    {
+      "id": "quay",
+      "stage": "offline",
+      "role": "mc_world",
+      "chunks": [-5, -3, 5, -1],
+      "depends_on": [],
+      "block_budget": 10000,
+      "action": "Grade the south bank path at z=-32, from x=-64 through 63, at y=64.",
+      "acceptance": "Every path column supports two clear blocks above y=64. No water enters the path."
+    },
+    {
+      "id": "market",
+      "stage": "live",
+      "role": "mc_detail",
+      "chunks": [-5, -3, -1, -1],
+      "depends_on": ["quay"],
+      "block_budget": 240,
+      "action": "Place four timber stalls north of the path in the west parcel.",
+      "acceptance": "Four distinct entrances connect to the path and each stall has a unique address."
+    },
+    {
+      "id": "lamps",
+      "stage": "live",
+      "role": "mc_detail",
+      "chunks": [1, -3, 5, -1],
+      "depends_on": ["quay"],
+      "block_budget": 80,
+      "action": "Place six stone and lantern posts on the east parcel at z=-30.",
+      "acceptance": "Six lanterns have supports. The path at z=-32 stays clear."
+    },
+    {
+      "id": "walk",
+      "stage": "review",
+      "role": "mc_verify",
+      "chunks": [-5, -3, 5, -1],
+      "depends_on": ["lamps", "market"],
+      "block_budget": 0,
+      "action": "Inspect the whole route as a visitor. Compare the edit log to the approved footprints.",
+      "acceptance": "Both ends connect through the market. No out-of-scope changes or protected writes."
+    }
+  ]
+}
