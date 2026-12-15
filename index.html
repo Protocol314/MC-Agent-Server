@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC Agent Server</title>
+<style>
+@font-face{font-family:Jersey;src:url(assets/jersey10.ttf) format('truetype');font-display:swap}
+:root{color-scheme:dark;--green:#9aea60;--ink:#101312;--white:#f6f6ee;--muted:#c1c6c5;--line:#323735;--pixel:Jersey,Impact,sans-serif;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ol,ul{margin:0}
+body{background:var(--ink);color:var(--white);font:16px/1.55 "Segoe UI",Arial,"Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font:inherit;background:none;color:inherit;border:none;padding:0}
+:focus-visible{outline:3px solid #fff;outline-offset:5px}
+svg{display:block;flex:none}
+ol,ul{list-style:none;padding:0}
+.wrap{width:min(1180px,86%);margin:auto}
+header{background:#0e1110;border-bottom:1px solid #ffffff1c}
+header .wrap,footer .wrap,.section-head,.brand,nav,.tools,.language,.btn,.replay,.link,h2{display:flex;align-items:center}
+header .wrap,footer .wrap,.section-head{justify-content:space-between}
+header .wrap{height:76px;gap:24px}
+.brand{gap:11px;font:30px/1 var(--pixel);white-space:nowrap}
+.brand svg{width:36px;height:40px}
+nav{height:100%;gap:clamp(20px,2.5vw,42px)}
+nav a{height:100%;display:grid;align-items:center;position:relative;font-size:15px;font-weight:600;color:#c9cecc}
+nav a.active,nav a:hover,.link:hover{color:var(--green)}
+nav a.active:after{content:"";position:absolute;bottom:0;width:100%;height:3px;background:var(--green)}
+.tools{gap:22px}
+.language{gap:8px;font-size:14px;font-weight:650;color:#a7aba9}
+.language svg{color:#dfe2e0;margin-right:2px}
+.language i{height:13px;width:1px;background:#565b59}
+.language .chosen{color:var(--green)}
+.language:hover{color:white}
+.btn{justify-content:center;gap:11px;min-height:52px;padding:0 22px;background:#202422eb;box-shadow:inset 0 0 0 2px #555b56,inset 0 -6px #131714,0 3px #080a09;font-size:16px;font-weight:700;transition:filter .15s,transform .15s}
+.btn:hover{filter:brightness(1.18);transform:translateY(-2px)}
+.btn:active{transform:translateY(2px)}
+.btn.primary{background:#98e85b;color:#11190e;box-shadow:inset 0 3px #c4fa90,inset 0 -5px #4f9828,inset 3px 0 #adee76,inset -3px 0 #72bc3e,0 3px #0d1d09}
+.github{min-height:37px;padding:0 14px;gap:8px;font-size:14px;box-shadow:inset 0 0 0 1px #4b504e,inset 0 -3px #161917}
+.hero{background:linear-gradient(90deg,rgba(5,12,11,.85),rgba(7,15,14,.62) 27%,rgba(6,12,11,.1) 56%,transparent 75%),linear-gradient(0deg,#0b100f66,transparent 24%),url(assets/workshop.webp) center center/cover no-repeat}
+.hero .wrap{min-height:clamp(500px,39.4vw,650px);display:flex;align-items:center;padding-block:44px 49px}
+.eyebrow{display:flex;align-items:center;gap:12px;font:700 13px/1.4 Consolas,"Courier New",monospace;color:var(--green);letter-spacing:2px;text-transform:uppercase}
+.eyebrow:before{content:"";width:9px;height:9px;background:currentColor;box-shadow:0 0 12px #8ce75255}
+h1{font:400 clamp(110px,10.25vw,162px)/.72 var(--pixel);margin:16px 0 24px -3px;letter-spacing:-.012em;text-shadow:0 .043em #959890,0 .073em #080f0b,0 .09em .09em #0a100a}
+h1 span{display:block;color:var(--green);text-shadow:0 .043em #4b8f30,0 .073em #081208,0 .09em .09em #0a100a}
+.hero p{max-width:480px;font-size:clamp(17px,1.35vw,20px);line-height:1.52;color:#e0e5e0;text-shadow:0 2px 4px #000;text-wrap:balance}
+.actions{display:flex;gap:15px;margin-top:29px}
+section:not(.hero){padding:56px 0 64px;border-top:1px solid var(--line)}
+.grid{background-color:#121514;background-image:linear-gradient(#a2bca009 1px,transparent 1px),linear-gradient(90deg,#a2bca009 1px,transparent 1px);background-size:38px 38px}
+h2{font:400 clamp(44px,4.1vw,62px)/.95 var(--pixel);gap:15px;letter-spacing:.004em}
+h2 svg{width:.68em;height:.68em}
+.replay{font-size:14px;font-weight:600;color:#e6e9e6;gap:9px;border:1px solid #474d49;background:#212523;padding:8px 14px;box-shadow:inset 0 -3px #191c1a}
+.replay:hover{border-color:#909891;background:#292f2c}
+.replay svg{color:var(--green);width:16px;height:16px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);margin:38px -1% 0;--unit:clamp(78px,7vw,104px)}
+.flow li{text-align:center;position:relative;min-width:0}
+.item{display:block;position:relative;z-index:1;width:var(--unit);height:calc(var(--unit)*1.13);margin:auto;background:url(assets/circuit.webp) var(--pos) 50% / 500% auto no-repeat;filter:drop-shadow(0 6px 2px #0007)}
+button.item{transition:transform .15s}
+button.item:hover{transform:translateY(-4px)}
+.wire{position:absolute;left:50%;width:100%;top:calc(var(--unit)*.73);display:grid;place-items:center;height:6px;background:#b3201c;box-shadow:0 0 10px #f0232155}
+.wire:before{content:"";position:absolute;inset:-3px 0;background:linear-gradient(#f42d25 25%,#ff6248 50%,#ff2418 69%);clip-path:polygon(0 34%,19% 34%,19% 0,22% 0,22% 34%,34% 34%,34% 20%,41% 20%,41% 34%,64% 34%,64% 0,67% 0,67% 34%,100% 34%,100% 66%,77% 66%,77% 100%,73% 100%,73% 66%,30% 66%,30% 100%,27% 100%,27% 66%,0 66%)}
+.wire svg{position:absolute;bottom:-12px;width:clamp(40px,4vw,57px);filter:drop-shadow(0 -4px 7px #ed1c1c55)}
+.flow h3,.role h3{font:400 31px/1 var(--pixel)}
+.flow h3 b{font-weight:inherit}
+.flow h3{margin:19px 0 8px}
+.flow h3 span{color:var(--green);font-size:.78em;margin-right:8px}
+.flow p,.role p,.example-copy p{color:var(--muted);font-size:15px;line-height:1.6}
+.flow p{max-width:26ch;margin:auto;padding-inline:9px;text-wrap:balance}
+.running .item,.running .wire{animation:signal .36s both;animation-delay:calc(var(--step) * .66s)}
+.running .wire{animation-delay:calc(var(--step) * .66s + .34s)}
+.running .item{animation-name:signal,hop}
+.running button.item{animation-name:lever;animation-timing-function:steps(1)}
+.off .item,.off .wire{filter:grayscale(.94) brightness(.48)}
+.off button.item{transform:scaleX(-1);filter:none}
+@keyframes signal{from{filter:grayscale(.94) brightness(.42)}to{filter:none}}
+@keyframes hop{50%{transform:translateY(-9px)}}
+@keyframes lever{from{transform:scaleX(-1)}to{transform:scaleX(1)}}
+.link{gap:9px;font-weight:600;color:#e1e5df;font-size:15px}
+.link svg{width:16px;height:16px;color:var(--green)}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 30px;margin-top:32px}
+.role{display:grid;align-items:start;grid-template-columns:64px 1fr;gap:18px;border-top:1px solid var(--line);padding:24px 0 8px}
+.role i{width:64px;aspect-ratio:1;background:url(assets/agents.webp) var(--pos) / 300% 200% no-repeat}
+.role h3{margin-bottom:6px}
+.example{display:grid;grid-template-columns: .92fr 1.6fr;align-items:center;gap:6%}
+.example-copy p{margin:18px 0}
+.example-copy h2{margin-top:12px}
+.example-copy .link{width:fit-content}
+.branch{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:11%;align-items:center;position:relative}
+.branch .tracks{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px #ff39394d)}
+.node{position:relative;text-align:center;padding:14px 4px;background:#232824;border:2px solid #525951;box-shadow:0 4px #090b0a,inset 0 -4px #171a18;font-size:16px;font-weight:650}
+.node small{display:block;color:var(--green);font:14px/1.5 Consolas,monospace;margin-top:4px}
+.fork{display:grid;gap:32px}
+footer{border-top:1px solid var(--line)}
+footer .wrap{min-height:90px;gap:16px}
+footer .brand{font-size:24px}
+footer .brand svg{width:28px}
+:lang(ko) body{word-break:keep-all}
+html[lang=ko] h2,html[lang=ko] h3{font-family:"Malgun Gothic",sans-serif;font-weight:800;letter-spacing:-.04em;line-height:1.3}
+html[lang=ko] h2{font-size:clamp(30px,3vw,40px)}
+html[lang=ko] h3{font-size:21px}
+html[lang=ko] .flow p{max-width:22ch}
+html[lang=ko] .hero p{max-width:460px}
+@media(max-width:1050px){
+  .wrap{width:90%}
+  .tools{gap:14px}
+  nav{gap:18px}
+  header .wrap{gap:14px}
+  .brand{font-size:26px;gap:8px}
+  .hero p,html[lang=ko] .hero p{max-width:420px}
+  .hero{background-position:60% center}
+  .roles{grid-template-columns:1fr 1fr}
+  .flow h3{font-size:27px}
+  .flow p{font-size:14px}
+  .example{grid-template-columns:1fr;gap:32px}
+}
+@media(max-width:880px){
+  header .wrap{height:66px}
+  nav{display:none}
+  .hero{background-position:63% center;box-shadow:inset 35vw 0 25vw -15vw #07100e91}
+  .hero p,html[lang=ko] .hero p{max-width:385px}
+  .flow{--unit:68px}
+  .flow h3 span{display:block;margin:0 0 4px}
+  .wire svg{width:36px;bottom:-9px}
+}
+@media(max-width:700px){
+  .wrap{width:89%}
+  .brand{font-size:24px}
+  .brand svg{width:29px;height:34px}
+  .language{gap:7px;font-size:13px}
+  .language svg,.github span,.github .external{display:none}
+  .github{min-height:34px;padding:0 7px}
+  .hero{background:linear-gradient(0deg,#0d1412 3%,#0d1412ed 32%,#0d1412bd 55%,#0d141217 79%,transparent 95%),url(assets/workshop.webp) 78% top/auto 68% no-repeat,#0d1412;box-shadow:none}
+  .hero .wrap{padding-block:clamp(180px,43vw,265px) 37px;min-height:0}
+  h1{font-size:clamp(76px,24vw,114px);margin:11px 0 19px}
+  .hero p,html[lang=ko] .hero p{font-size:16px;max-width:450px}
+  .eyebrow{font-size:11px;letter-spacing:1.5px;text-shadow:1px 1px 3px #081007}
+  .actions{gap:10px;margin-top:23px}
+  .actions .btn{min-height:47px;font-size:14px;padding:0 13px;gap:7px}
+  .actions svg{width:17px}
+  section:not(.hero){padding:36px 0 41px}
+  h2{font-size:40px;gap:10px}
+  .replay{font-size:12px;padding:7px 10px;gap:6px}
+  .flow{grid-template-columns:1fr;gap:55px;margin:30px 0 0;--unit:70px}
+  .flow li{display:flex;text-align:left;align-items:center;gap:21px}
+  .item{flex:none;margin:0}
+  .flow h3{font-size:29px;margin:0 0 6px}
+  .flow h3 span{display:inline;margin:0 9px 0 0}
+  .flow p,html[lang=ko] .flow p{max-width:100%;padding:0;margin:0;text-wrap:pretty}
+  .wire{left:calc(var(--unit)*.5 - 3px);top:50%;width:6px;height:calc(100% + 55px);background:#f73727}
+  .wire:before{display:none}
+  .wire svg{width:39px;bottom:calc(50% - 12px)}
+  .roles{grid-template-columns:1fr;margin-top:21px;gap:8px}
+  .role{grid-template-columns:52px 1fr;padding:17px 0 9px;gap:16px}
+  .role i{width:52px}
+  .role h3{font-size:27px}
+  .link,.role p{font-size:14px}
+  .branch{gap:8%}
+  .node{font-size:14px}
+  .node small{font-size:12px}
+  footer .wrap{min-height:72px}
+}
+@media(max-width:390px){
+  .wrap{width:92%}
+  .brand{font-size:22px}
+  .tools{gap:8px}
+  .actions .btn{padding:0 10px;font-size:13px}
+  .replay svg{display:none}
+  .section-head h2{font-size:34px}
+  html[lang=ko] .section-head h2{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){
+  :root{scroll-behavior:auto}
+  .running .item,.running .wire{animation:none}
+  .replay{display:none}
+}
+</style>
+</head>
+<body id="overview">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cube" viewBox="0 0 32 36" shape-rendering="crispEdges">
+    <path fill="#91de54" d="M0 8 16 0l16 8-16 8Z"/>
+    <path fill="#5aab37" d="M0 8l16 8v19L0 27Z"/>
+    <path fill="#317032" d="M16 16l16-8v19l-16 8Z"/>
+    <path fill="#78c640" d="m5 6 6-3 4 2-6 3zm9 5 6-3 4 2-6 3z"/>
+    <path fill="#d4fa86" d="m13 4 4-2 6 3-4 2zM4 9l4-2 4 2-4 2z"/>
+    <path fill="#995d36" d="m0 15 4 2v3l4 2v-3l4 2v3l4 2v9L0 27Z"/>
+    <path fill="#5b3928" d="m16 26 4-2v-4l6-3v3l3-2v-3l3-2v14l-16 8Z"/>
+    <path fill="#ca8752" d="m3 21 3 1.5v3L3 24zm7 6 3 1.5v3L10 30z"/>
+    <path fill="#875536" d="m21 26 4-2v3l-4 2zm6-4 3-1.5v3L27 25z"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 20 20">
+    <path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="2" fill="none"/>
+  </symbol>
+  <symbol id="github" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M12 .8a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.18 1.77 1.18 1.02 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.11-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.42.36.78 1.05.78 2.13v3.16c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .8Z"/>
+  </symbol>
+  <symbol id="dust" viewBox="0 0 18 17" shape-rendering="crispEdges">
+    <path fill="#5a0d13" d="M7 1h5v3h2v3h2v3h2v4h-3v2H4v-2H1v-4h2V7h2V4h2Z"/>
+    <path fill="#b61018" d="M7 1h5v3h2v3h2v3h1v3h-4v2H5v-2H2v-3h2V7h2V4h1Z"/>
+    <path fill="#fa2a21" d="M7 1h4v3h2v3h-2v2h3v2h-4v2H5v-2H2v-1h2V7h2V4h1Z"/>
+    <path fill="#ff7560" d="M7 2h3v2H7zM5 7h3v2H5zm3 3h2v1H8z"/>
+  </symbol>
+  <symbol id="repeater" viewBox="0 0 30 23" shape-rendering="crispEdges">
+    <path fill="#211e20" d="M0 13h2v-3h2V8h22v2h2v3h2v9H0z"/>
+    <path fill="#898181" d="M1 15h28v6H1z"/>
+    <path fill="#c1b5a9" d="M2 17h6v2H2zm13 0h12v2H15z"/>
+    <path fill="#e1d9c8" d="M1 14h2v-3h2V9h20v2h2v3h2v2H1z"/>
+    <path fill="#ca3127" d="M4 12h17v-2h2v2h3v2h-3v1h-2v-1H4z"/>
+    <path fill="#783828" d="M7 6h4v8H7zm12 0h4v8h-4z"/>
+    <path fill="#d78957" d="M7 7h2v5H7zm12 0h2v5h-2z"/>
+    <path fill="#db1415" d="M6 1h6v6H6zm12 0h6v6h-6z"/>
+    <path fill="#ff6043" d="M6 1h5v5H6zm12 0h5v5h-5z"/>
+    <path fill="#ffe781" d="M7 1h3v3H7zm12 0h3v3h-3z"/>
+  </symbol>
+</svg>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#overview"><svg aria-hidden="true"><use href="#cube"/></svg>MC Agent Server</a>
+    <nav>
+      <a href="#overview" class="active" data-ko="소개">Overview</a>
+      <a href="#workflow" data-ko="작동 방식">Workflow</a>
+      <a href="#agents" data-ko="에이전트">Agents</a>
+      <a href="#example" data-ko="예시">Example</a>
+    </nav>
+    <div class="tools">
+      <button class="language" aria-label="한국어로 전환">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>
+        <span class="chosen" lang="en">EN</span><i></i><span lang="ko">한국어</span>
+      </button>
+      <a class="btn github" href="https://github.com/Protocol314/MC-Agent-Server" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg class="external" width="15" height="15" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow" data-ko="마인크래프트 자바 에디션">Minecraft Java Edition</div>
+        <h1>MC Agent <span>Server</span></h1>
+        <p data-ko="여러 Codex 에이전트가 마인크래프트 서버 구축과 월드 생성, 편집, 유지보수를 분담하는 자동화 규약입니다.">A protocol for Codex agents to set up Minecraft servers, build worlds, and keep them running.</p>
+        <div class="actions">
+          <a class="btn primary" href="#workflow"><span data-ko="작동 방식 보기">How it works</span><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 2h2v12h2v-2h2v-2h2v3h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3v-3h2v2h2v2h2z" fill="currentColor"/></svg></a>
+          <a class="btn docs" href="https://github.com/Protocol314/MC-Agent-Server#operator-guide">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 5Q7 3 1.5 3.5v12Q7 15 10 17q3-2 8.5-1.5v-12Q13 3 10 5v12"/></svg><span data-ko="시작 안내">Read the docs</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="workflow" class="grid">
+    <div class="wrap">
+      <div class="section-head">
+        <h2><svg aria-hidden="true"><use href="#dust"/></svg><span data-ko="작동 방식">How it works</span></h2>
+        <button class="replay"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2h2v2h2V2h6v2h2v2h2v6h-2v2h-2v2H6v-2H4v-2H2v-2h3v2h2v1h4v-1h2V7h-1V5H7v1H6v1h2v2H2z"/></svg><span data-ko="신호 다시 보기">Replay signal</span></button>
+      </div>
+      <ol class="flow">
+        <li style="--step:0;--pos:0%">
+          <button class="item" aria-label="Redstone lever" aria-pressed="true"></button>
+          <div><h3><span>01</span><b data-ko="목표 설정">Define</b></h3><p data-ko="운영자가 만들 대상과 보호할 구역을 정합니다.">The operator sets the goal and marks protected land.</p></div>
+          <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
+        </li>
+        <li style="--step:1;--pos:25%">
+          <i class="item"></i>
+          <div><h3><span>02</span><b data-ko="계획 수립">Plan</b></h3><p data-ko="Codex가 구역별로 작업을 나누고 순서를 정합니다.">Codex assigns regions and sets the task order.</p></div>
+          <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
+        </li>
+        <li style="--step:2;--pos:50%">
+          <i class="item"></i>
+          <div><h3><span>03</span><b data-ko="월드 편집">Build</b></h3><p data-ko="서버 제어기가 승인된 지형과 건축물 변경을 적용합니다.">A server controller applies approved terrain and building edits.</p></div>
+          <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
+        </li>
+        <li style="--step:3;--pos:75%">
+          <i class="item"></i>
+          <div><h3><span>04</span><b data-ko="독립 검수">Verify</b></h3><p data-ko="독립적인 검수자가 공개 전에 결과를 확인합니다.">An independent reviewer checks the world before release.</p></div>
+          <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
+        </li>
+        <li style="--step:4;--pos:100%">
+          <i class="item"></i>
+          <div><h3><span>05</span><b data-ko="유지보수">Maintain</b></h3><p data-ko="에이전트가 문제를 찾아 수리 방법을 제안합니다.">Agents flag problems and propose repairs.</p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+  <section id="agents">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-ko="에이전트 역할">Agent roles</h2>
+        <a class="link" href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/sample-agent-roles.md"><span data-ko="역할별 프롬프트">Role prompts</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <ul class="roles">
+        <li class="role"><i style="--pos:0% 0%"></i><div><h3 data-ko="계획 담당">Planner</h3><p data-ko="요청을 구역과 작업량이 명확한 작업으로 나눕니다.">Turns a brief into tasks with clear boundaries and budgets.</p></div></li>
+        <li class="role"><i style="--pos:50% 0%"></i><div><h3 data-ko="서버 운영 담당">Server operator</h3><p data-ko="서버 버전과 플러그인 호환성, 백업 상태를 확인합니다.">Checks server versions, plugin compatibility, and backups.</p></div></li>
+        <li class="role"><i style="--pos:100% 0%"></i><div><h3 data-ko="월드 설계 담당">World designer</h3><p data-ko="정지된 월드 복사본에서 적용할 지형과 도로, 건물 외형을 설계합니다.">Designs terrain, roads, and structures for an offline world copy.</p></div></li>
+        <li class="role"><i style="--pos:0% 100%"></i><div><h3 data-ko="세부 건축 담당">Detail builder</h3><p data-ko="배정받은 구역의 실내 장식과 조명, 표지판 배치를 제안합니다.">Plans interiors, lighting, and signs within an assigned area.</p></div></li>
+        <li class="role"><i style="--pos:50% 100%"></i><div><h3 data-ko="검수 담당">Verifier</h3><p data-ko="관측한 결과를 계획과 비교하고 확인이 필요한 부분을 보고합니다.">Compares observations with the plan and flags gaps in the evidence.</p></div></li>
+        <li class="role"><i style="--pos:100% 100%"></i><div><h3 data-ko="유지보수 담당">Maintainer</h3><p data-ko="플레이어의 변경 이력을 확인하고 건축물을 보존할 수리안을 제안합니다.">Reviews ownership and proposes repairs that preserve player builds.</p></div></li>
+      </ul>
+    </div>
+  </section>
+  <section id="example" class="grid">
+    <div class="wrap example">
+      <div class="example-copy">
+        <div class="eyebrow" data-ko="예시 계획">Example plan</div>
+        <h2 data-ko="강변 조성">The riverfront</h2>
+        <p data-ko="부두 길을 먼저 조성합니다. 두 에이전트가 서쪽 노점과 동쪽 조명을 동시에 설계하고, 두 작업이 끝나면 검수자가 전체 동선을 확인합니다.">Once the quay is ready, one agent plans the western market while another designs the lighting in the east. The verifier checks the full route after both jobs finish.</p>
+        <a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/sample-city-config.json" class="link"><span data-ko="도시 계획 JSON 보기">View the city plan</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="branch">
+        <svg class="tracks" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M80 100H173V41H427V100H520M173 100V159H427V100" stroke="#b31e1a" stroke-width="7" fill="none"/>
+          <path d="M80 100H173V41H427V100H520M173 100V159H427V100" stroke="#ff5641" stroke-width="3" fill="none"/>
+          <path fill="#ffb38a" d="M168 95h10v10h-10zM422 95h10v10h-10z"/>
+          <path fill="none" stroke="#ffc7a1" stroke-width="4" d="m189 32 9 9-9 9m0 100 9 9-9 9m245-77 9 9-9 9"/>
+        </svg>
+        <div class="node"><span data-ko="부두 길">Quay path</span><small>quay</small></div>
+        <div class="fork">
+          <div class="node"><span data-ko="노점 4곳">4 stalls</span><small>market</small></div>
+          <div class="node"><span data-ko="가로등 6개">6 lamps</span><small>lamps</small></div>
+        </div>
+        <div class="node"><span data-ko="동선 검수">Route check</span><small>walk</small></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#overview"><svg aria-hidden="true"><use href="#cube"/></svg>MC Agent Server</a>
+    <a class="link" href="https://github.com/Protocol314/MC-Agent-Server">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+</footer>
+<script>
+const language = document.querySelector('.language');
+const docs = document.querySelector('.docs');
+const flow = document.querySelector('.flow');
+const lever = flow.querySelector('button');
+const labels = document.querySelectorAll('[data-ko]');
+for (const label of labels) label.dataset.en = label.textContent;
+language.onclick = () => {
+  const ko = document.documentElement.lang === 'en';
+  const lang = ko ? 'ko' : 'en';
+  document.documentElement.lang = lang;
+  for (const label of labels) label.textContent = label.dataset[lang];
+  for (const choice of language.querySelectorAll('span')) choice.classList.toggle('chosen', choice.lang === lang);
+  language.ariaLabel = ko ? 'Switch to English' : '한국어로 전환';
+  lever.ariaLabel = ko ? '레드스톤 레버' : 'Redstone lever';
+  docs.href = 'https://github.com/Protocol314/MC-Agent-Server' + (ko ? '/blob/main/docs/quickstart-ko.md' : '#operator-guide');
+};
+function replay() {
+  lever.setAttribute('aria-pressed', 'true');
+  flow.classList.remove('running','off');
+  void flow.offsetWidth;
+  flow.classList.add('running');
+}
+lever.onclick = () => {
+  if (flow.classList.contains('off')) return replay();
+  flow.classList.remove('running');
+  flow.classList.add('off');
+  lever.setAttribute('aria-pressed', 'false');
+};
+document.querySelector('.replay').onclick = replay;
+flow.lastElementChild.querySelector('.item').onanimationend = () => flow.classList.remove('running');
+const links = document.querySelectorAll('nav a');
+function syncNav() {
+  for (const link of links) link.classList.toggle('active', link.hash === (location.hash || '#overview'));
+}
+window.addEventListener('hashchange', syncNav);
+syncNav();
+</script>
+</body>
+</html>
