@@ -29,7 +29,7 @@ python -m pip install -r requirements-check.txt
 
 ### 2. Open the folder in Codex
 
-Open `MC-Agent-Server` as a local project. Review [AGENTS.md](AGENTS.md), the [mc-server skill](.agents/skills/mc-server/SKILL.md) and the [six agent definitions](.codex/agents/) before trusting the project. Clients with project skills and agents load them directly from the clone.
+Open `MC-Agent-Server` as a local project. Review [AGENTS.md](AGENTS.md), the [mc-server skill](.agents/skills/mc-server/SKILL.md) and the [six roles in .codex/agents](.codex/agents/) before trusting the project. Codex loads them directly from the clone.
 
 Paste this into **Codex chat**.
 
@@ -39,29 +39,36 @@ Use only --dry-run checks. Report city_sha256, planned and protected chunks,
 available resources and any blockers. Do not install or start a server.
 ```
 
-Codex coordinates the [six roles](docs/agent-swarm.md) and returns the design for your review. Keep passwords, operator approvals and server files out of chat.
+The skill reviews the supplied file without changing it and stops after reporting the design and any blockers. Keep passwords, operator approvals and server files out of chat.
 
-### 3. Check the design locally
+### 3. Preview on the server host
 
-Run the same preview on the machine that will host the server.
+Run the preview on the machine that will host the server, using the operator account.
 
 ```sh
 python -B -m mcagent deploy examples/city.json --dry-run
 ```
 
-For the [example city](examples/city.json), expect `"dry_run":true`, a **1,024 × 1,024** block square, **4,092** chunks to generate and **4** protected central chunks. Review `districts` and compare the 64-character `city_sha256` with the value Codex returned. [Changing the city](#customize-the-city) requires a fresh preview.
+The [example city](examples/city.json) covers **1,024 × 1,024 blocks**. Expect `"dry_run":true`, **4,092** chunks to generate across **4** regions and **4** protected central chunks.
 
-Check `java_source` and resolve every entry in `blockers` before deploying. The preview checks local ports, Java availability and capacity. Installation requires at least **4 GiB free disk** and **2 GiB available RAM**. Allow extra space for world copies and backups. **Stop here for a preview only.**
+| Preview field | What to check |
+| --- | --- |
+| `blockers` | Resolve any issues and repeat the preview until the list is empty (`[]`). |
+| `java_source` | `system` uses local Java 21+. `temurin` means the installer can fetch a private runtime. If the value is `null`, set `JAVA_HOME` to a compatible Java installation. |
+| `capacity` | At least 4 GiB free disk and 2 GiB available RAM. Leave extra space for world copies and backups. |
+| `districts` and `city_sha256` | Check for omitted features. Compare the 64-character hash with the one Codex returned. [Editing the city](#customize-the-city) requires a fresh preview. |
+
+The default ports are `25565` for the game and `25575` for RCON. If either is busy, choose two distinct free ports and pass the same `--port` and `--rcon-port` values to both preview and deployment. **Stop here for a preview only.**
 
 ### 4. Deploy a new server
 
-Use a **private operator terminal** in the repository root. Check that local ports `25565` (game) and `25575` (RCON) are free. Replace `CITY_SHA256` with the `city_sha256` from step 3. Run this command only if you approve the design and accept the [Minecraft EULA](https://www.minecraft.net/en-us/eula).
+In a **private operator terminal** at the repository root, replace `CITY_SHA256` with the reviewed `city_sha256` from step 3. Run this command only after clearing the blockers, approving the design and accepting the [Minecraft EULA](https://www.minecraft.net/en-us/eula).
 
 ```sh
 python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula
 ```
 
-The controller installs Vanilla and uses Java 21+ if available. On supported platforms it can download a private Temurin runtime. It backs up the initial flat world, builds and verifies the city on a stopped copy, then starts the server. Once it checks the central crossing, it starts the supervisor. Server files and backups stay in `~/.mcagent/managed` under the operator's home directory.
+The controller verifies the Vanilla download, backs up a new flat world and builds the city on a stopped copy. It checks each region, preserves protected chunks and backs up the verified city before its first start. The supervisor starts after the server confirms the central crossing. Files stay under `~/.mcagent/managed`.
 
 ### 5. Check the server and supervisor
 
@@ -72,7 +79,10 @@ python -B -m mcagent status
 python -B -m mcagent daemon status
 ```
 
-Look for `"running":true` and `"supervisor":true`. `No active window.` refers to block placement jobs. The server listens on `127.0.0.1:25565` with an empty allowlist. Keep RCON private and complete [verification and player admission](docs/verification.md) separately.
+- `status` shows `"running":true` and the latest `backup` ID. `No active window.` means no block placement job is open.
+- `daemon status` shows `"supervisor":true`. After the first observation, check that `health.healthy` is `true` and no jobs in `queue` are `held`.
+
+By default the server listens on `127.0.0.1:25565` with an empty allowlist. Keep RCON private and complete [verification and player admission](docs/verification.md) separately.
 
 ## Customize the city
 
@@ -97,16 +107,27 @@ Use `my-city.json` in **both** the preview and deploy commands. Check for skippe
 
 ## Operate the server
 
-Use `deploy` for the first build. After an intentional stop, use `start`. The [supervisor](docs/maintenance.md) checks health every minute, limits crash restarts to three per hour and schedules backups when the server is healthy and empty. Block repairs require separate `watch` approval.
+Use `start` after an intentional stop. The [supervisor](docs/maintenance.md) runs independently of Codex, checks health every minute and limits crash restarts to three per hour. It counts `backup_hours` from the last backup and waits for a healthy, empty server before taking the next one. Block repairs need separate `watch` approval.
 
 | Task | Operator command |
 | --- | --- |
 | Stop or start the server | `python -B -m mcagent stop` or `python -B -m mcagent start` |
 | Stop or start monitoring | `python -B -m mcagent daemon stop` or `python -B -m mcagent daemon` |
 | Back up an empty server | `python -B -m mcagent backup` |
-| Restore a backup after stopping the server | `python -B -m mcagent restore BACKUP_ID` |
 
-Use the `backup` ID from `status` to restore the latest recovery point. Reconcile any active repair watch and run `python -B -m mcagent unwatch` before restoring. You can close Codex while monitoring continues. After a host reboot, start the server and supervisor again. See [installation and generation](docs/server-provisioning.md) for separate stages and recovery after interrupted generation.
+After a host reboot, start the server and then the supervisor. If the server is already running but `daemon status` shows `"supervisor":false`, run only `python -B -m mcagent daemon`.
+
+## Recovery
+
+- **Generation interrupted.** Repeat step 4 with the same city file and reviewed hash. The generator rechecks completed regions before continuing. If a different generation is in progress, return to the original specification.
+- **Central crossing check failed.** The controller marks the release `held` and requests shutdown. Confirm it stopped with `status` and investigate the mismatch before restoring the backup taken before startup.
+- **Supervisor job held.** Inspect `daemon status` and reconcile the job's effects before running `python -B -m mcagent daemon resume`. This releases the queue hold. Start a stopped supervisor separately.
+
+### Restore a backup
+
+1. Choose the `backup` ID from `status` or another verified recovery point. If a repair watch is active, reconcile it and run `python -B -m mcagent unwatch`.
+2. Run `python -B -m mcagent stop`, then `python -B -m mcagent restore BACKUP_ID` with the chosen ID.
+3. Restore selects a verified copy and leaves it stopped. New backups preserve the city's protected chunks and backup interval. Check the restored release, then use `start` and confirm both processes as in step 5.
 
 ## Existing servers
 

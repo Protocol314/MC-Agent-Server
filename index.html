@@ -111,6 +111,14 @@ pre{margin:0;padding:16px 18px;white-space:pre-wrap;word-break:normal;overflow-w
 code{font:14px/1.65 Consolas,"Liberation Mono",monospace;color:#e5eee6;overflow-wrap:anywhere}
 code strong{color:#ffc56e}
 code em{color:var(--green);font-style:normal}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;padding:14px 18px;margin:0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.readout dt{font:14px/1.6 Consolas,monospace;color:var(--green)}
+.readout dd{margin:0;overflow-wrap:anywhere}
+.readout code,.recovery code{padding:1px 4px;background:#232b25;color:var(--white)}
+.recovery{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:38px 0 18px;padding-top:26px;border-top:1px solid var(--line)}
+.recovery strong{display:block;color:var(--white);font-size:16px;margin-bottom:6px}
+.recovery p{font-size:15px;color:var(--muted)}
+#workflow .link{width:fit-content}
 .example-copy p{margin:16px 0}
 .example-copy h2{margin-top:12px}
 .example-copy .link{width:fit-content}
@@ -186,6 +194,10 @@ html[lang=ko] .hero p{max-width:460px}
   .role h3{font-size:27px}
   .link,.role p{font-size:14px}
   .guide li{padding:22px 0}
+  .readout{padding:12px 13px;gap:6px 12px}
+  .readout,.readout dt{font-size:13px}
+  .recovery{grid-template-columns:1fr;gap:18px;margin-top:30px;padding-top:20px}
+  .recovery p{font-size:14px}
   .guide h3{font-size:28px;gap:10px}
   .guide p,.needs,.example-copy p{font-size:14px}
   .guide h3 span:first-child{min-width:30px;line-height:29px}
@@ -202,6 +214,8 @@ html[lang=ko] .hero p{max-width:460px}
   .tools{gap:8px}
   .actions .btn{padding:0 10px;font-size:13px}
   .replay svg{display:none}
+  .readout{grid-template-columns:1fr;gap:2px}
+  .readout dt:not(:first-child){margin-top:6px}
   .section-head h2{font-size:32px}
   .section-head{flex-wrap:wrap;gap:12px}
   html[lang=ko] .section-head h2{font-size:25px}
@@ -315,18 +329,24 @@ python -m pip install -r requirements-check.txt</code></pre>
         </li>
         <li>
           <div>
-            <h3><span>03</span><span data-ko="도시 미리보기">Preview the city</span></h3>
-            <p><span data-ko="서버를 설치할 PC에서 실행하세요. ">Run this on the host machine. The </span><a href="#example" data-ko="예제 도시">example city</a><span data-ko="는 1,024 × 1,024 블록이며 4,092청크를 생성하고 중앙 4청크를 보호합니다. 설정을 바꾸면 다시 확인하세요."> spans 1,024 × 1,024 blocks, with 4,092 chunks to generate and four protected at the center. Repeat after edits.</span></p>
+            <h3><span>03</span><span data-ko="배포 전 점검">Check before deployment</span></h3>
+            <p><span data-ko="서버를 설치할 PC에서 실행하세요. ">Run this on the server host. The </span><a href="#example" data-ko="예제 도시">example city</a><span data-ko="는 1,024 × 1,024 블록입니다. 4개 리전에 걸쳐 4,092청크를 만들고 중앙 4청크를 보호합니다."> spans 1,024 × 1,024 blocks. It covers 4,092 chunks across four regions and protects four central chunks.</span></p>
+            <p class="needs" data-ko="디스크 여유 4 GiB 이상, 가용 메모리 2 GiB 이상과 백업 공간이 필요합니다. 기본 포트는 게임 25565, RCON 25575입니다.">Allow at least 4 GiB free disk, 2 GiB available RAM and extra backup space. The default ports are 25565 for the game and 25575 for RCON.</p>
           </div>
           <div class="console">
             <div class="console-head"><span data-ko="터미널 · 설치 없이 확인">Terminal · Preview only</span></div>
             <pre><code>python -B -m mcagent deploy examples/city.json <em>--dry-run</em></code></pre>
+            <dl class="readout">
+              <dt>blockers</dt><dd data-ko="문제를 해결하고 빈 목록([])이 나올 때까지 다시 점검하세요.">Resolve any issues and repeat the preview until the list is empty ([]).</dd>
+              <dt>java_source</dt><dd><code>system</code><span data-ko="은 설치된 Java 21 이상을 사용합니다. "> uses local Java 21+. </span><code>temurin</code><span data-ko="이면 배포할 때 전용 JRE를 받습니다."> downloads a private runtime during deployment.</span></dd>
+              <dt>city_sha256</dt><dd data-ko="Codex가 검토한 64자리 값과 대조하세요. 설정을 바꾸면 다시 검토하세요.">Match the 64 characters against the hash from Codex. Preview again after edits.</dd>
+            </dl>
           </div>
         </li>
         <li>
           <div>
             <h3><span>04</span><span data-ko="새 서버 설치">Deploy a new server</span></h3>
-            <p><span data-ko="디스크 여유 4 GiB 이상, 가용 메모리 2 GiB 이상과 백업 공간을 확보하세요. 설계를 검토하고 ">Allow at least 4 GiB free disk, 2 GiB available RAM and extra backup space. Review the design and </span><a href="https://www.minecraft.net/en-us/eula" data-ko="마인크래프트 약관">Minecraft EULA</a><span data-ko="에 동의한 경우에만 CITY_SHA256을 미리보기의 city_sha256 값 64자리로 바꿔 직접 실행하세요.">. Only if you agree, replace CITY_SHA256 with the 64-character city_sha256 from your preview and run it yourself.</span></p>
+            <p><span data-ko="설계를 승인하고 ">Approve the design and review the </span><a href="https://www.minecraft.net/en-us/eula" data-ko="마인크래프트 약관">Minecraft EULA</a><span data-ko="에 동의한 경우에만 실행하세요. 운영자 전용 터미널에서 CITY_SHA256을 확인한 city_sha256 값으로 바꾸세요.">. Only if you agree, replace CITY_SHA256 with the reviewed city_sha256 and run the command in a private terminal.</span></p>
           </div>
           <div class="console">
             <div class="console-head"><span data-ko="운영자 터미널 · 실제 설치">Private terminal · Server install</span></div>
@@ -336,12 +356,17 @@ python -m pip install -r requirements-check.txt</code></pre>
         <li>
           <div>
             <h3><span>05</span><span data-ko="서버 상태 확인">Check server status</span></h3>
-            <p><span data-ko="running과 supervisor가 모두 true인지 확인하세요. 서버는 로컬 주소 127.0.0.1:25565에서만 열리고, 플레이어 허용 목록은 비어 있습니다. ">Check that both running and supervisor are true. Only local connections to 127.0.0.1:25565 are possible. The player allowlist starts empty. </span><a href="https://github.com/Protocol314/MC-Agent-Server#operate-the-server" data-ko="종료와 재시작 방법">Stop and restart commands</a></p>
+            <p><span data-ko="기본 주소는 로컬 전용 127.0.0.1:25565이며 플레이어 허용 목록은 비어 있습니다. status에서 복원에 쓸 backup ID를 확인하세요. ">The default address is 127.0.0.1:25565 with an empty player allowlist. Save the backup ID from status for recovery. </span><a href="https://github.com/Protocol314/MC-Agent-Server#operate-the-server" data-ko="운영 명령 보기">Server commands</a></p>
           </div>
           <div class="console">
             <div class="console-head"><span data-ko="운영자 전용 터미널">Private terminal</span></div>
             <pre><code>python -B -m mcagent status
 python -B -m mcagent daemon status</code></pre>
+            <dl class="readout">
+              <dt>running</dt><dd><code>true</code><span data-ko="이면 서버가 실행 중입니다."> means the server process is running.</span></dd>
+              <dt>supervisor</dt><dd><code>true</code><span data-ko="이면 감시 프로세스가 실행 중입니다."> means the supervisor is running.</span></dd>
+              <dt>health.healthy</dt><dd data-ko="첫 점검 후 true인지, queue에 held 상태인 작업이 없는지 확인하세요.">After the first check, confirm this is true and no jobs in the queue are held.</dd>
+            </dl>
           </div>
         </li>
       </ol>
@@ -367,19 +392,34 @@ python -B -m mcagent daemon status</code></pre>
         </li>
         <li style="--step:2;--pos:50%">
           <i class="item"></i>
-          <div><h3><span>03</span><b data-ko="지형 생성">Generate</b></h3><p data-ko="보호 청크를 제외하고 복사본에 지형과 건물을 만듭니다.">Build terrain and structures on a copy, skipping protected chunks.</p></div>
+          <div><h3><span>03</span><b data-ko="지형 생성">Generate</b></h3><p data-ko="보호 청크를 건너뛰고 생성한 리전마다 검증 결과를 저장합니다.">Skip protected chunks and save progress after verifying each region.</p></div>
           <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
         </li>
         <li style="--step:3;--pos:75%">
           <i class="item"></i>
-          <div><h3><span>04</span><b data-ko="검증">Verify</b></h3><p data-ko="생성한 구역을 다시 읽고 서버를 시작해 중앙 교차로를 확인합니다.">Read back each region, start the private server and check the central crossing.</p></div>
+          <div><h3><span>04</span><b data-ko="검증">Verify</b></h3><p data-ko="완성한 도시를 백업하고 서버를 시작해 중앙 교차로를 확인합니다.">Back up the city, start the server and check the central crossing.</p></div>
           <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
         </li>
         <li style="--step:4;--pos:100%">
           <i class="item"></i>
-          <div><h3><span>05</span><b data-ko="상시 관리">Monitor</b></h3><p data-ko="매분 상태를 확인하고 장애 시 시간당 최대 3회 재시작합니다. 백업은 접속자가 없을 때 진행합니다.">Check health every minute, restart up to three times per hour and back up when empty.</p></div>
+          <div><h3><span>05</span><b data-ko="상시 관리">Monitor</b></h3><p data-ko="매분 상태를 확인하고 장애 시 시간당 최대 3회 재시작합니다. 서버가 정상이고 접속자가 없을 때 백업합니다.">Check health every minute, limit crash restarts to three per hour and back up when healthy and empty.</p></div>
         </li>
       </ol>
+      <ul class="recovery">
+        <li>
+          <strong data-ko="지형 생성이 중단됐다면">Generation interrupted</strong>
+          <p data-ko="원래 도시 파일과 승인한 해시로 4단계를 다시 실행하세요. 완료된 리전을 재검증하고 남은 구역부터 작업합니다.">Repeat step 4 with the original city file and approved hash. The generator rechecks finished regions and resumes the remaining work.</p>
+        </li>
+        <li>
+          <strong data-ko="서버만 실행 중이라면">Server running without monitoring</strong>
+          <p><span data-ko="supervisor가 false이면 운영자 터미널에서 다음 명령으로 감시를 시작하세요.">If supervisor is false, start monitoring from the operator terminal.</span><br><code>python -B -m mcagent daemon</code></p>
+        </li>
+        <li>
+          <strong data-ko="백업을 복원하려면">Restoring a backup</strong>
+          <p data-ko="등록된 자동 복구 작업을 확인하고 unwatch로 철회한 뒤 서버를 정지하세요. 새 백업에는 보호 구역과 백업 주기가 보존됩니다. 복원 후 start로 다시 시작하세요.">Review and revoke any repair watch with unwatch, then stop the server. New backups preserve protected chunks and backup intervals. Run start after restoring.</p>
+        </li>
+      </ul>
+      <a class="link" href="https://github.com/Protocol314/MC-Agent-Server#recovery"><span data-ko="복구 절차와 명령 보기">Recovery steps and commands</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </section>
   <section id="example" class="grid">
@@ -411,7 +451,7 @@ python -B -m mcagent daemon status</code></pre>
       </div>
       <ul class="roles">
         <li class="role"><i style="--pos:0% 0%"></i><div><h3 data-ko="계획 담당">Planner</h3><code>mc_plan</code><p data-ko="도시 크기와 보호 구역, 완료 조건을 검토합니다.">Checks city size, protected areas and acceptance criteria.</p></div></li>
-        <li class="role"><i style="--pos:50% 0%"></i><div><h3 data-ko="서버 환경 담당">Server advisor</h3><code>mc_ops</code><p data-ko="설치에 필요한 디스크와 가용 메모리를 확인합니다.">Reviews available memory and disk space for installation.</p></div></li>
+        <li class="role"><i style="--pos:50% 0%"></i><div><h3 data-ko="서버 환경 담당">Server advisor</h3><code>mc_ops</code><p data-ko="Java 준비 방식, 포트 충돌, 디스크와 메모리 부족 여부를 확인합니다.">Checks Java availability, port conflicts, free disk and available RAM.</p></div></li>
         <li class="role"><i style="--pos:100% 0%"></i><div><h3 data-ko="월드 설계 담당">World designer</h3><code>mc_world</code><p data-ko="산맥과 강, 도로와 교량의 배치를 검토합니다.">Reviews terrain, riverbanks, roads and bridge crossings.</p></div></li>
         <li class="role"><i style="--pos:0% 100%"></i><div><h3 data-ko="세부 건축 담당">Detail designer</h3><code>mc_detail</code><p data-ko="주택과 시장, 성의 위치와 출입 동선을 검토합니다.">Checks plots and entrances for houses, markets and castles.</p></div></li>
         <li class="role"><i style="--pos:50% 100%"></i><div><h3 data-ko="검수 담당">Verifier</h3><code>mc_verify</code><p data-ko="설계가 요청과 일치하는지 독립적으로 검토하고 확인이 필요한 부분을 알립니다.">Independently compares the design with the brief and flags missing evidence.</p></div></li>
@@ -455,7 +495,7 @@ for (const panel of document.querySelectorAll('.console')) {
   label.textContent = label.dataset[document.documentElement.lang];
   let timer;
   button.onclick = async () => {
-    const code = panel.querySelector('code');
+    const code = panel.querySelector('pre code');
     const ko = document.documentElement.lang === 'ko';
     try {
       await navigator.clipboard.writeText(code.textContent);
