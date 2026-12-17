@@ -1,6 +1,10 @@
 # Provision a Java Edition server
 
-Use this as an operator runbook for a deployment implementation. The repository contains no server distribution, installer or launcher. During a planning review, fill the inventory and stop before any runtime action.
+Run `python -B -m mcagent deploy examples/city.json --dry-run` for an offline review. The city format uses a signed 64-bit seed, a square side of 128 to 4096 blocks in multiples of 32, [features and protected chunk boxes](../examples/city.json), and a backup interval of 1 to 168 hours. It is separate from plan v1.
+
+After reviewing the digest and accepting the [EULA](https://www.minecraft.net/en-us/eula), the operator can run `python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula` with the actual digest. This provisions a loopback-only Vanilla 1.21.7 instance under `~/.mcagent/managed`, uses a compatible Java or downloads a [pinned Temurin JRE](https://github.com/adoptium/temurin21-binaries/releases), boots and backs up the initial flat world, builds and verifies an isolated candidate, starts it privately and starts the supervisor. Keep RCON firewalled and the directory private.
+
+For separate stages use `install --accept-eula --seed 42`, `generate examples/city.json --approve CITY_SHA256`, `start` and `daemon` with the same CLI prefix. Only a stopped, unused matching baseline is eligible. Repeat the same generation after interruption to resume verified regions. Use `backup` on an empty instance. After `stop`, `restore BACKUP_ID` selects a new verified copy and preserves the previous release.
 
 ## 1. Resolve the target
 

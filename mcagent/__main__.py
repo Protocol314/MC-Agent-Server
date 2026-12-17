@@ -1,4 +1,4 @@
-"""Plan and run small, operator-approved Minecraft Java placements."""
+"""Manage a private Vanilla server and rehearse or apply bounded placements."""
 import argparse
 import getpass
 import os
@@ -12,8 +12,9 @@ from pathlib import Path
 
 try:
     from tools.check_plan import ROOT
+    from . import runtime
 except ModuleNotFoundError as exc:
-    if exc.name == "jsonschema":
+    if exc.name in {"jsonschema", "psutil"}:
         sys.exit("Install the dependency first: python -m pip install -r requirements-check.txt")
     raise
 
@@ -32,6 +33,39 @@ def arguments(argv):
         return commands.add_parser(name, help=help_text, description=help_text, allow_abbrev=False)
 
     command("demo", "Rehearse the two-post example offline")
+    install = command("install", "Provision a private Vanilla 1.21.7 instance and its first backup")
+    install.add_argument("--accept-eula", action="store_true", help="accept https://www.minecraft.net/en-us/eula")
+    install.add_argument("--seed", type=int, default=42)
+    install.add_argument("--port", type=int, default=25565)
+    install.add_argument("--rcon-port", type=int, default=25575)
+    install.add_argument("--dry-run", action="store_true", help="inspect requirements without writing or connecting")
+    generate = command("generate", "Stage and verify a city on a stopped, unused managed world")
+    deploy = command("deploy", "Install, generate, verify and supervise a private city")
+    deploy.add_argument("--accept-eula", action="store_true", help="accept https://www.minecraft.net/en-us/eula")
+    deploy.add_argument("--port", type=int, default=25565)
+    deploy.add_argument("--rcon-port", type=int, default=25575)
+    for city in (generate, deploy):
+        city.add_argument("city", type=Path)
+        city.add_argument("--workers", type=int, default=2)
+        city.add_argument("--approve", metavar="CITY_SHA256")
+        city.add_argument("--dry-run", action="store_true")
+    for action in ("start", "stop", "restart", "backup", "restore"):
+        control = command(action, f"{action.capitalize()} the managed instance")
+        if action == "restore":
+            control.add_argument("backup_id")
+    supervisor = command("daemon", "Manage the persistent supervisor")
+    supervisor.add_argument("mode", nargs="?", default="start",
+                            choices=("start", "status", "stop", "once", "serve", "resume"))
+    watch = command("watch", "Authorize supervised restoration of a known intact placement job")
+    watch.add_argument("job", type=Path)
+    watch.add_argument("--approve", required=True, metavar="JOB_SHA256")
+    watch.add_argument("--protection", required=True)
+    boundary = watch.add_mutually_exclusive_group(required=True)
+    boundary.add_argument("--protect", nargs=4, action="append", type=int)
+    boundary.add_argument("--clear", action="store_true")
+    watch.add_argument("--limit", type=int, default=1)
+    watch.add_argument("--hours", type=int, default=24)
+    command("unwatch", "Withdraw the active repair authorization")
     create = command("draft", "Generate a single placement in a new directory offline")
     create.add_argument("job", type=Path)
     for key in ("server", "world", "revision", "support"):
@@ -147,6 +181,57 @@ def live(db, action, approval=None, secret=None):
 
 
 def run(args):
+    if args.action == "daemon":
+        from .daemon import control
+        print(encode(control(runtime.managed_home(), args.mode)))
+        return
+    if args.action in ("watch", "unwatch"):
+        from . import maintenance
+        home = runtime.managed_home()
+        with runtime.locked(home):
+            if args.action == "unwatch":
+                path = home / "watch.json"
+                if path.exists():
+                    path.replace(home / f"revoked-{time.time_ns()}.json")
+                print("Repair authorization withdrawn.")
+                return
+            runtime.require_idle(home)
+            protected = runtime.read(home / "active.json").get("protected_chunks", [])
+            info = maintenance.enroll(home, runtime.selected(home), load_job(args.job), args.approve,
+                                      protected + (args.protect or []), args.protection, args.limit, args.hours)
+            print(encode(info))
+        return
+    if args.action in ("generate", "deploy"):
+        from .world.generator import design, generate, specification
+        spec = specification(args.city)
+        if args.action == "deploy":
+            from .deploy import deploy
+            print(encode(deploy(runtime.managed_home(), spec, args)))
+            return
+        if args.dry_run:
+            print(encode({"dry_run": True, **design(spec)}))
+            return
+        home = runtime.managed_home()
+        with runtime.locked(home):
+            runtime.require_idle(home)
+            print(encode(generate(home, spec, args.approve, args.workers)))
+        return
+    if args.action in ("install", "start", "stop", "restart", "backup", "restore"):
+        home = runtime.managed_home()
+        if args.action == "install" and args.dry_run:
+            print(encode({"dry_run": True, "version": "1.21.7", "java": 21,
+                          "min_free_mb": 4096, **runtime.capacity(home)}))
+            return
+        with runtime.locked(home):
+            if args.action != "stop":
+                runtime.require_idle(home)
+            if args.action == "install":
+                result = runtime.install(home, seed=args.seed, port=args.port,
+                                         rcon_port=args.rcon_port, accept_eula=args.accept_eula)
+            else:
+                result = runtime.lifecycle(home, args.action, getattr(args, "backup_id", None))
+            print(encode(result))
+        return
     if args.action == "draft":
         summary(draft(args.job, args.server, args.world, args.revision, args.at, args.support, args.block))
         print("Draft only. No server access.")
@@ -158,9 +243,10 @@ def run(args):
         if args.action in ("prepare", "run"):
             if args.action == "run":
                 require(sys.stdin.isatty(), "run requires an interactive operator terminal")
-            window = ledger.prepare(db, load_job(args.job), build=args.build, backup=args.backup,
-                                    protection=args.protection, protected_chunks=args.protect or [],
-                                    port=args.port, limit=args.limit)
+            with runtime.locked(runtime.managed_home()):
+                window = ledger.prepare(db, load_job(args.job), build=args.build, backup=args.backup,
+                                        protection=args.protection, protected_chunks=args.protect or [],
+                                        port=args.port, limit=args.limit)
             report(db, window.ticket)
             if args.action == "run":
                 print("Confirm the target, backup, ownership and isolation. Install the marker above.")
@@ -174,6 +260,9 @@ def run(args):
                 print("After independent review and drain, record closure locally:")
                 print(f"python -m mcagent close --revoked {window.ticket} --outcome reviewed")
         elif args.action == "status":
+            home = runtime.managed_home()
+            if (home / "active.json").is_file():
+                print(encode(runtime.status(home)))
             report(db, args.ticket)
         elif args.action == "close":
             ledger.close_window(db, args.revoked, args.outcome)

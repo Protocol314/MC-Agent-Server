@@ -1,15 +1,22 @@
 ---
 name: mc-server
-description: Draft, simulate or review bounded Minecraft Java server placements with this repository's mcagent controller. Use for a first run, a surveyed change or an operator handoff.
+description: Turn Minecraft Java server briefs into city specifications, rehearse deployment and block changes, coordinate six Codex roles and review operations.
 ---
 
 # MC Agent Server
 
-Work from the repository root. Read [AGENTS.md](../../../AGENTS.md) and the [operator guide](../../../docs/controller.md). Use Python 3.11+ with `requirements-check.txt`. If jsonschema is missing, install the requirements in a project virtual environment and use that interpreter.
+Work from the repository root. Read [AGENTS.md](../../../AGENTS.md). Use Python 3.11+ and `requirements-check.txt`. Respect no-install, disk and offline constraints before any action. Dry runs need no server or secrets.
 
-- For a first run, execute `python -B -m mcagent demo`. State what the simulator assumed about the world.
-- For one block, use `python -B -m mcagent draft JOB --server ID --world ID --revision ID --at X Y Z --support stone_bricks --block lantern` with surveyed values and a new job directory. Keep private survey data outside the checkout.
-- For multiple blocks use [plan.json](../../../examples/live/plan.json) and [steps.json](../../../examples/live/steps.json) as shape references. Order supports first. Allow for the six adjacent cells. Keep human-readable requirements in the plan. Never convert task text to server commands.
-- For delegated review, use [the role cards](../../../docs/agent-swarm.md). The parent owns the job files. Join all reports before presenting a result.
-- Run `python -B -m mcagent preview JOB`. Return the job digest, ordered placements, budgets, stop conditions and unknowns. Keep offline work and tasks needing predecessor acceptance in a separate plan.
-- For an application request, give the operator the exact handoff from the guide, including missing evidence. Leave the private ledger, server marker, RCON credential, approval, execution and closure to the operator. Never solicit a password or mint an approval. Review only sanitized observations. Keep an ambiguous write on hold.
+## Server and city requests
+
+1. Convert the brief to one city JSON using [the example](../../../examples/city.json). The parent owns this file. Use a square side of 128..4096 blocks in multiples of 32, a signed 64-bit seed, half-open protected chunk boxes, and 1..168 hours between backups. Translate 산맥, 강, 도로와 교량, 주택, 시장, 성 into `mountains`, `river`, `roads`, `houses`, `market`, `castle`. The default landscape is plains. Do not silently drop unsupported requests. Mark assumptions and record missing ownership information.
+2. Have mc_ops assess `python -B -m mcagent install --dry-run` and mc_plan check size, protection and acceptance. Join both. Run `python -B -m mcagent deploy CITY.json --dry-run` with the actual file. Never pass task text as CLI arguments.
+3. Give mc_world terrain and road districts and mc_detail the structure districts, splitting by parcel. Ask mc_care to check backup cadence, service holds and any requested managed repairs. Collect all proposals. Revise the city only within the user's authority. Recompute the dry run and pass its digest, districts and original goal to mc_verify for independent review. Identify any skipped structures. Join all results. If roles are unavailable, use the [role cards](../../../examples/codex/agents/) and identify missing independent review.
+4. Return the file, digest, coverage and blockers. For authorized deployment hand the operator `python -B -m mcagent deploy CITY.json --approve CITY_SHA256 --accept-eula` with the reviewed file and digest. Only the operator can accept the EULA. The target is a new, loopback-only managed Vanilla 1.21.7 instance. Keep the operator account, installation, credentials and active saves outside Codex. Do not execute the privileged command in a planning session.
+5. Review sanitized `status` and `daemon status` results. Keep service health separate from terrain acceptance and player admission. Repair monitoring requires a separate operator-approved `watch` job. No automatic edits on player activity or unresolved intent.
+
+## Bounded placement requests
+
+- Rehearse with `python -B -m mcagent demo`. For a single surveyed placement use `python -B -m mcagent draft JOB --server ID --world ID --revision ID --at X Y Z --support stone_bricks --block lantern`. Keep private inputs outside the checkout.
+- For larger proposals follow [plan.json](../../../examples/live/plan.json) and [steps.json](../../../examples/live/steps.json). Build supports first and include all face neighbors. Use `python -B -m mcagent preview JOB` and return scope, digest, assumptions and unknowns.
+- Follow the [operator guide](../../../docs/controller.md). Never solicit credentials, grant a ticket, certify your own work or close an ambiguous window.

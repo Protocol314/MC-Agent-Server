@@ -2,7 +2,7 @@
 
 A request such as "build a medieval market and keep it lit" spans two timescales. Codex decomposes the request and reviews evidence during a session. A service run by the operator owns persistent state, deadlines and authorized actions between sessions.
 
-The [bundled controller](controller.md) implements a serial live path with a SQLite ledger, typed placements, RCON guards and read-back. The diagram describes the wider design. Host lifecycle, stopped-save editing, continuous maintenance and release authority stay with the deployment.
+The [bundled controller](controller.md) implements serial live placements with SQLite, RCON guards and read-back. The [managed workflow](server-provisioning.md) stages new flat worlds, generates cities offline and supervises the selected release. The operator owns player admission and release authority.
 
 ```text
 Operator goal, protection map and change policy

@@ -1,6 +1,8 @@
 # Ongoing maintenance
 
-An operator-owned supervisor schedules observations and persists state between sessions. Codex can review a bounded report and propose a repair. Closing a conversation must leave a known dispatch state. This repository installs no background jobs.
+The operator can start the detached supervisor with `python -B -m mcagent daemon`. It checks health each minute, limits restarts to three per hour and backs up empty instances. Use `daemon status`, `daemon stop` and, after reconciling held effects, `daemon resume`. The supervisor does not register for OS startup.
+
+To authorize a separate repair scope, verify the intact placement job and run `python -B -m mcagent watch JOB --approve JOB_SHA256 --protection REVISION --protect X0 Z0 X1 Z1 --limit N --hours 24`. Use the digest from `preview`, a budget covering the job and the actual protection map. Use `--clear` only for surveyed clear land. Keep the watch chunks loaded. The service requires empty operator and player allowlists, no players and unchanged player records. Only one missing block can be restored per check. Repeated damage, unknown changes or expiry hold work. Withdraw authorization with `unwatch`.
 
 ## Observation policy
 

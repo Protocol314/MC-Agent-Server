@@ -2,7 +2,18 @@
 
 [영문 README](../README.md) · [도시 계획 예시](../examples/sample-city-config.json) · [역할별 지시문](../examples/sample-agent-roles.md)
 
-MC Agent Server는 Codex가 작성한 배치안을 검토하고 운영자가 기존 마인크래프트 Java Edition 서버에 적용하는 도구입니다. Python 컨트롤러, 메모리 시뮬레이터, SQLite 작업 기록, RCON 어댑터가 들어 있습니다. 실제 적용 범위는 플레이어가 없는 점검 시간에 오버월드의 빈칸에 블록을 놓는 작업입니다. 서버 설치, 오프라인 지형 생성, 상시 유지보수는 설계 문서에서 다룹니다.
+MC Agent Server는 기존 서버의 블록 배치와 신규 Vanilla Java 1.21.7 서버의 설치, 도시 생성, 상시 관리를 지원합니다.
+
+## 신규 서버와 도시
+
+Python 3.11 이상에서 의존성을 준비한 뒤 `python -B -m mcagent deploy examples/city.json --dry-run`으로 [도시 명세](../examples/city.json)를 확인하세요. 이 명령은 설치나 월드 생성을 수행하지 않습니다. 크기는 128~4,096 블록 사이의 32 배수이며 백업 간격은 1~168시간입니다.
+
+[약관](https://www.minecraft.net/en-us/eula)을 검토하고 동의한 운영자는 전용 터미널에서 `python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula`의 해시를 검토한 값으로 바꿔 실행합니다. `~/.mcagent/managed`에 로컬 전용 서버를 설치하고 호환 Java가 없으면 전용 JRE를 받습니다. 서버와 RCON의 외부 접근을 차단하고 운영 폴더를 비공개로 유지하세요.
+
+- 단계별 실행은 `install --accept-eula --seed 42`, `generate examples/city.json --approve CITY_SHA256`, `start`, `daemon` 순입니다. 각 명령 앞에 `python -B -m mcagent`를 붙입니다. 지형 생성은 처음 설치한 미사용 평지 월드가 정지된 상태에서만 가능하며 같은 명세로 다시 실행하면 검증한 구역부터 이어집니다.
+- `backup`은 플레이어가 없는 서버를 정지하고 복사한 뒤 원래 실행 상태로 되돌립니다. 복원할 때는 `stop` 후 `restore BACKUP_ID`로 검증한 새 복사본을 선택합니다.
+- `daemon status`에서 1분 간격의 상태 검사와 예약 백업을 확인합니다. 비정상 종료 시 시간당 최대 3회 재시작합니다. `daemon stop`으로 감시를 중단합니다. OS 재부팅 후에는 다시 실행해야 합니다.
+- [자동 복구](maintenance.md)는 별도 `watch` 승인으로 등록한 블록만 관리합니다. 접속자, 운영자 목록, 허용 목록이 비어 있고 대상 청크가 로드되어야 합니다. 플레이어 기록 변경, 반복 손상, 승인 만료 시 작업을 보류합니다. `unwatch`로 철회하고 실제 결과를 대조한 뒤 `daemon resume`으로 보류를 해제합니다.
 
 ## 클론한 뒤 바로 시작하기
 

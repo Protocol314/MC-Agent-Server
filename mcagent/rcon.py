@@ -78,7 +78,7 @@ class Rcon:
             sock.settimeout(self._timeout)
             sock.sendall(request + payload + b"\0\0")
             size, = struct.unpack("<i", _read(sock, 4, deadline))
-            # The adapter expects one short line. Reject large replies before
+            # The adapter expects one short frame. Reject large replies before
             # the server's 4096-byte split point instead of guessing the end.
             if not 10 <= size <= 10 + 1024:
                 raise RconError("Unexpected RCON frame size")
@@ -93,7 +93,11 @@ class Rcon:
             text = frame[8:-2].decode("utf-8")
             if text.endswith("\n"):
                 text = text[:-1].removesuffix("\r")
-            if not text.isprintable():
+            lines = [text]
+            if kind == 2 and payload == b"tick query":
+                text = text.replace("\r\n", "\n")
+                lines = text.split("\n")
+            if len(lines) > 4 or any(not line.isprintable() for line in lines):
                 raise RconError("Unexpected control character in RCON reply")
             return text
         except RconError:

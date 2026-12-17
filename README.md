@@ -14,7 +14,7 @@
 
 **MC Agent Server** lets Codex draft Minecraft Java Edition changes and lets an operator apply reviewed block placements to an existing server. The Python controller includes an offline simulator, a SQLite journal and a guarded RCON adapter.
 
-The live path targets Vanilla Java 1.21.7 with English responses, an isolated Overworld and no players online. Tests use simulated blocks and RCON packets. Verify your exact build on a disposable candidate first. Server provisioning, offline terrain generation and continuous maintenance remain design guides.
+The managed path targets Vanilla Java 1.21.7 with English responses. `python -B -m mcagent deploy examples/city.json --dry-run` checks the [city design](examples/city.json) without installing anything. The [operator workflow](docs/server-provisioning.md) combines installation, offline generation, backup and supervision. Runtime tests use simulated blocks and RCON packets.
 
 Independent community project. Unofficial Minecraft tooling with no endorsement by or affiliation with Mojang, Microsoft or OpenAI.
 
@@ -42,7 +42,7 @@ python -B -m mcagent draft ../lamp-job --server harbor --world old-town --revisi
 python -B -m mcagent preview ../lamp-job
 ```
 
-**To apply a job**, follow the [operator setup and guided run](docs/controller.md). In a private terminal, `python -m mcagent run` guides you through a frozen job, server marker, approval, preflight, conditional writes and read-back over a fresh connection. Keep passwords out of Codex. The CLI accepts only typed placements in air above known supports. No game client or additional plugin is required for this path.
+**To apply a placement job**, follow the [operator setup and guided run](docs/controller.md). In a private terminal, `python -m mcagent run` guides you through a frozen job, server marker, approval, preflight, conditional writes and read-back over a fresh connection. Keep passwords out of Codex. Live placement accepts only typed changes in air above known supports. No game client or additional plugin is required for this path.
 
 ## Plan a district
 
