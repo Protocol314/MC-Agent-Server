@@ -8,7 +8,7 @@ from pathlib import Path
 
 import psutil
 
-from .installer import VERSION, _sha256
+from .installer import SERVER_SHA256, VERSION, _sha256
 from .job import require
 from .rcon import Rcon, RconError
 from .runtime import read, store
@@ -54,14 +54,15 @@ def _command(home, *, verify=False):
     require(java.is_absolute() and jar.is_absolute() and type(heap) is int and heap > 0
             and assets["version"] == VERSION, "invalid managed installation")
     if verify:
-        require(_sha256(jar) == assets["sha256"], "server JAR digest mismatch")
+        require(_sha256(jar) == assets["sha256"] == SERVER_SHA256, "server JAR digest mismatch")
         require(_sha256(java) == assets["java_sha256"], "Java launcher digest mismatch")
     return [str(java.resolve(strict=True)), f"-Xmx{heap}M", "-Djava.net.preferIPv4Stack=true",
             "-jar", str(jar), "nogui"]
 
 
-def _unused(release):
-    game, admin, _ = _settings(release)
+def check_ports(game, admin):
+    require(all(type(p) is int and 1024 <= p <= 65535 for p in (game, admin)) and game != admin,
+            "choose two different ports in 1024..65535")
     for port in (game, admin):
         try:
             with socket.socket() as sock:
@@ -94,7 +95,7 @@ def process(home: Path, release: Path) -> psutil.Process | None:
         except psutil.Error:
             raise RuntimeError("Cannot verify managed process identity") from None
     # A lost or stale PID file alone cannot establish that the ports are free.
-    _unused(release)
+    check_ports(*_settings(release)[:2])
     return None
 
 
@@ -116,11 +117,15 @@ def client(release: Path) -> Rcon:
     return Rcon(port, password)
 
 
-def ready(home: Path, release: Path) -> bool:
+def ready(home: Path, release: Path, ports: tuple[int, int] | None = None) -> bool:
     proc = process(home, release)
-    game, admin, password = _settings(release)
-    if not proc or not _listening(proc, game) or not _listening(proc, admin):
+    if ports is None:
+        ports = _settings(release)[:2]
+    if not proc or not all(_listening(proc, port) for port in ports):
         return False
+    # Vanilla rewrites server.properties during startup.
+    game, admin, password = _settings(release)
+    require((game, admin) == ports, "managed ports changed during startup")
     try:
         with Rcon(admin, password) as rcon:
             return bool(re.fullmatch("The time is [0-9]+", rcon.command("time query gametime")))
@@ -133,6 +138,7 @@ def start(home: Path, release: Path) -> None:
     require("eula=true" in (release / "eula.txt").read_text(encoding="utf-8").splitlines(),
             "missing operator EULA acceptance")
     require((release / "world").resolve() == release / "world", "linked world directory")
+    ports = _settings(release)[:2]
     argv = _command(home, verify=True)
     detached = (dict(creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP)
                 if os.name == "nt" else dict(start_new_session=True))
@@ -153,12 +159,15 @@ def start(home: Path, release: Path) -> None:
     try:
         created = psutil.Process(child.pid).create_time()
     except psutil.Error:
+        if child.poll() is not None:
+            record.unlink()
+            raise RuntimeError("server exited during startup, inspect private console.log") from None
         raise RuntimeError("Unable to record JVM identity, reconcile process.json") from None
     store(record, {"release": release.name, "pid": child.pid, "created": created})
     deadline = time.monotonic() + START_TIMEOUT
     while time.monotonic() < deadline:
         require(child.poll() is None, "server exited during startup, inspect private console.log")
-        if ready(home, release):
+        if ready(home, release, ports):
             return
         time.sleep(0.5)
     raise RuntimeError("Startup timed out. Check the managed process and private console.log")

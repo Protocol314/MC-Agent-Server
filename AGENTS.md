@@ -4,8 +4,8 @@ This repository contains a planning protocol and an operator controller for Mine
 
 ## First run and controller handoff
 
-- Use the [mc-server skill](.agents/skills/mc-server/SKILL.md) and [controller guide](docs/controller.md) for a rehearsal or bounded placement. The six [project agents](.codex/agents/) are available without copying role files.
-- Run `python -B -m mcagent demo` offline. Generate a new job with `draft` or review a supplied job with `preview`. Return the digest, assumptions, scope and missing observations. Keep operator policy separate.
+- Use the [mc-server skill](.agents/skills/mc-server/SKILL.md) and [six project agents](.codex/agents/) directly from the clone. For a new server, preview the supplied city file with `python -B -m mcagent deploy examples/city.json --dry-run`. Report the digest, scope, capacity and blockers. Leave installation and EULA acceptance to the operator.
+- For [existing server placements](docs/controller.md), run `python -B -m mcagent demo` offline. Generate a job with `draft` or review a supplied job with `preview`. Return the digest, assumptions, scope and missing observations. Keep operator policy separate.
 - Operators run the privileged CLI in a private terminal. Never request passwords or put RCON access, operator approvals or the ledger in a Codex session. Do not install the server marker, execute a job or close a window during planning, tests or documentation work.
 
 ## When editing the specification

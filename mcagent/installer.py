@@ -66,10 +66,22 @@ def _system_java():
         if (java.is_relative_to(ROOT) or not java.is_file() or not os.access(java, os.X_OK)
                 or not release.is_file()):
             continue
-        metadata = release.read_text(encoding="utf-8")
+        try:
+            metadata = release.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
         version = re.search(r'^JAVA_VERSION="(\d+(?:\.\d+)*)"$', metadata, re.M)
         if version and int(version[1].split(".")[0]) >= 21:
             return {"java": str(java), "java_version": version[1], "java_sha256": _sha256(java)}
+
+
+def java_source():
+    if _system_java():
+        return "system"
+    target = _platform()
+    if target in JRE_SHA256 and (target.endswith("_windows") or hasattr(tarfile, "data_filter")):
+        return "temurin"
+    return None
 
 
 def _extract(archive, destination):
@@ -98,12 +110,11 @@ def _tree_sha256(root):
 
 
 def _java(assets):
+    system = _system_java()
+    if system:
+        return system
     target = _platform()
     runtime = assets / f"temurin-{TEMURIN}-{target}"
-    if not runtime.exists():
-        system = _system_java()
-        if system:
-            return system
     require(target in JRE_SHA256, "no portable JRE for this platform, set JAVA_HOME to Java 21")
     require(runtime.resolve() == runtime, "linked JRE directory")
     extension = "zip" if target.endswith("_windows") else "tar.gz"

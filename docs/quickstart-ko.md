@@ -1,36 +1,41 @@
 # MC Agent Server 한국어 시작 안내
 
-[영문 README](../README.md) · [도시 계획 예시](../examples/sample-city-config.json) · [역할별 지시문](../examples/sample-agent-roles.md)
+[영문 README](../README.md) · [도시 설정 예시](../examples/city.json) · [역할별 지시문](../examples/sample-agent-roles.md)
 
 MC Agent Server는 기존 서버의 블록 배치와 신규 Vanilla Java 1.21.7 서버의 설치, 도시 생성, 상시 관리를 지원합니다.
 
+## 클론한 뒤 바로 시작하기
+
+Git과 Python 3.11 이상이 설치된 PC에서 실행하세요.
+
+```sh
+git clone https://github.com/Protocol314/MC-Agent-Server.git
+cd MC-Agent-Server
+python -m pip install -r requirements-check.txt
+```
+
+Codex에서 `MC-Agent-Server` 폴더를 열고 [프로젝트 스킬](../.agents/skills/mc-server/SKILL.md)과 [역할 6개](../.codex/agents/)를 확인한 뒤 채팅에 입력하세요. 별도로 복사할 필요가 없습니다.
+
+```text
+$mc-server로 프로젝트 에이전트 6명과 examples/city.json을 검토하세요.
+--dry-run으로만 확인하고 city_sha256, 생성 대상과 보호 청크 수, 가용 자원,
+배포를 막는 문제를 알려주세요. 서버를 설치하거나 시작하지 마세요.
+```
+
 ## 신규 서버와 도시
 
-Python 3.11 이상에서 의존성을 준비한 뒤 `python -B -m mcagent deploy examples/city.json --dry-run`으로 [도시 명세](../examples/city.json)를 확인하세요. 이 명령은 설치나 월드 생성을 수행하지 않습니다. 크기는 128~4,096 블록 사이의 32 배수이며 백업 간격은 1~168시간입니다.
+서버를 설치할 PC에서 `python -B -m mcagent deploy examples/city.json --dry-run`으로 [도시 명세](../examples/city.json)를 확인하세요. 이 명령은 설치나 월드 생성을 수행하지 않습니다. `java_source`와 `blockers`에서 Java, 포트, 디스크 여유 4 GiB, 가용 메모리 2 GiB 조건을 확인하고 문제를 해결하세요. 크기는 128~4,096 블록 사이의 32 배수이며 백업 간격은 1~168시간입니다.
 
-[약관](https://www.minecraft.net/en-us/eula)을 검토하고 동의한 운영자는 전용 터미널에서 `python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula`의 해시를 검토한 값으로 바꿔 실행합니다. `~/.mcagent/managed`에 로컬 전용 서버를 설치하고 호환 Java가 없으면 전용 JRE를 받습니다. 서버와 RCON의 외부 접근을 차단하고 운영 폴더를 비공개로 유지하세요.
+[약관](https://www.minecraft.net/en-us/eula)을 검토하고 동의한 운영자는 전용 터미널에서 `python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula`의 `CITY_SHA256`을 미리보기에서 검토한 `city_sha256` 64자리로 바꿔 실행합니다. `~/.mcagent/managed`에 로컬 전용 서버를 설치하고 호환 Java가 없으면 전용 JRE를 받습니다. 서버와 RCON의 외부 접근을 차단하고 운영 폴더를 비공개로 유지하세요.
 
 - 단계별 실행은 `install --accept-eula --seed 42`, `generate examples/city.json --approve CITY_SHA256`, `start`, `daemon` 순입니다. 각 명령 앞에 `python -B -m mcagent`를 붙입니다. 지형 생성은 처음 설치한 미사용 평지 월드가 정지된 상태에서만 가능하며 같은 명세로 다시 실행하면 검증한 구역부터 이어집니다.
-- `backup`은 플레이어가 없는 서버를 정지하고 복사한 뒤 원래 실행 상태로 되돌립니다. 복원할 때는 `stop` 후 `restore BACKUP_ID`로 검증한 새 복사본을 선택합니다.
+- `backup`은 플레이어가 없는 서버를 정지하고 복사한 뒤 원래 실행 상태로 되돌립니다. `status`에서 최근 백업 ID를 확인하세요. 복원할 때는 등록한 자동 복구 작업을 대조하고 `unwatch`로 철회한 뒤 `stop`과 `restore BACKUP_ID`를 차례로 실행하세요.
 - `daemon status`에서 1분 간격의 상태 검사와 예약 백업을 확인합니다. 비정상 종료 시 시간당 최대 3회 재시작합니다. `daemon stop`으로 감시를 중단합니다. OS 재부팅 후에는 다시 실행해야 합니다.
 - [자동 복구](maintenance.md)는 별도 `watch` 승인으로 등록한 블록만 관리합니다. 접속자, 운영자 목록, 허용 목록이 비어 있고 대상 청크가 로드되어야 합니다. 플레이어 기록 변경, 반복 손상, 승인 만료 시 작업을 보류합니다. `unwatch`로 철회하고 실제 결과를 대조한 뒤 `daemon resume`으로 보류를 해제합니다.
 
-## 클론한 뒤 바로 시작하기
+## 기존 서버의 블록 배치 연습
 
-저장소 최상위 폴더를 Codex로 열고 [프로젝트 스킬](../.agents/skills/mc-server/SKILL.md)과 [역할 6개](../.codex/agents/)를 검토하세요. 프로젝트 스킬과 사용자 정의 에이전트를 지원하는 환경에서는 별도로 복사할 필요가 없습니다. 아래 문장을 Codex에 입력하면 됩니다.
-
-```text
-$mc-server로 오프라인 데모를 실행하세요. mc_detail은 가로등 2개의 배치 순서를,
-mc_verify는 범위와 검증 조건을 독립적으로 확인하세요. 모든 결과를 모아 실제 서버에서
-확인해야 할 사항을 한국어로 정리하세요. 서버에 접속하지 마세요.
-```
-
-직접 실행할 때는 Python 3.11 이상에서 아래 두 줄을 실행하세요. 첫 줄은 의존성을 설치합니다. 데모는 [계획](../examples/live/plan.json)과 [배치 4건](../examples/live/steps.json)을 읽고 돌 받침 위에 석재 벽돌과 랜턴을 놓습니다. 주변이 비어 있다고 가정하며 서버나 계정 없이 메모리에서만 동작합니다.
-
-```sh
-python -m pip install -r requirements-check.txt
-python -B -m mcagent demo
-```
+`python -B -m mcagent demo`는 [예제 작업](../examples/live/)의 석재 벽돌과 랜턴 배치 4건을 서버나 계정 없이 메모리에서 검증합니다.
 
 ## 내 서버용 작업 만들기
 

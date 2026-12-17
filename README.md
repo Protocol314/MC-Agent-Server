@@ -51,7 +51,7 @@ python -B -m mcagent deploy examples/city.json --dry-run
 
 For the [example city](examples/city.json), expect `"dry_run":true`, a **1,024 × 1,024** block square, **4,092** chunks to generate and **4** protected central chunks. Review `districts` and compare the 64-character `city_sha256` with the value Codex returned. [Changing the city](#customize-the-city) requires a fresh preview.
 
-The preview reports capacity. Installation requires at least **4 GiB free disk** (`capacity.disk_free_mb` ≥ 4096) and **2 GiB available RAM** (`capacity.available_mb` ≥ 2048). Allow extra space for world copies and backups. **Stop here for a preview only.**
+Check `java_source` and resolve every entry in `blockers` before deploying. The preview checks local ports, Java availability and capacity. Installation requires at least **4 GiB free disk** and **2 GiB available RAM**. Allow extra space for world copies and backups. **Stop here for a preview only.**
 
 ### 4. Deploy a new server
 
@@ -106,7 +106,7 @@ Use `deploy` for the first build. After an intentional stop, use `start`. The [s
 | Back up an empty server | `python -B -m mcagent backup` |
 | Restore a backup after stopping the server | `python -B -m mcagent restore BACKUP_ID` |
 
-You can close Codex while monitoring continues. After a host reboot, start the server and supervisor again. See [installation and generation](docs/server-provisioning.md) for separate stages and recovery after interrupted generation.
+Use the `backup` ID from `status` to restore the latest recovery point. Reconcile any active repair watch and run `python -B -m mcagent unwatch` before restoring. You can close Codex while monitoring continues. After a host reboot, start the server and supervisor again. See [installation and generation](docs/server-provisioning.md) for separate stages and recovery after interrupted generation.
 
 ## Existing servers
 

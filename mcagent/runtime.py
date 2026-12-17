@@ -31,12 +31,51 @@ def capacity(home):
                 disk_free_mb=shutil.disk_usage(volume).free >> 20)
 
 
+def preflight(home, seed, port, rcon_port, city=None):
+    from . import installer, server
+
+    info = capacity(home)
+    blockers = []
+    if not -(2**63) <= seed < 2**63:
+        blockers.append("invalid world seed")
+    if info["disk_free_mb"] < 4096:
+        blockers.append("installation requires 4 GiB free")
+    if info["available_mb"] < 2048:
+        blockers.append("installation requires 2 GiB available memory")
+    try:
+        server.check_ports(port, rcon_port)
+    except (ValueError, RuntimeError) as exc:
+        blockers.append(str(exc))
+    if (home / "active.json").is_file():
+        state = read(home / "active.json")
+        stage = state["state"]
+        if city and stage == "new" and state["seed"] == seed:
+            from .world.generator import revision_for
+            progress = home / "generation.json"
+            if progress.exists() and read(progress)["revision"] != revision_for(state, city):
+                blockers.append("different generation in progress, resume with the original city")
+        elif not ((stage == "initializing" and state["seed"] == seed)
+                  or (city and stage == "generated" and state["city_sha256"] == digest(city))):
+            blockers.append("managed installation exists, inspect mcagent status")
+    java = installer.java_source()
+    if java is None:
+        blockers.append("no portable JRE for this platform, set JAVA_HOME to Java 21")
+    return {"version": installer.VERSION, "java": 21, "java_source": java,
+            "min_free_mb": 4096, "min_available_mb": 2048, "capacity": info,
+            "blockers": blockers}
+
+
 def store(path, value):
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
-        stream.write(encode(value).encode("ascii"))
-        stream.flush()
-        os.fsync(stream.fileno())
-    os.replace(stream.name, path)
+    stream = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    try:
+        with stream:
+            stream.write(encode(value).encode("ascii"))
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(stream.name, path)
+    except BaseException:
+        Path(stream.name).unlink(missing_ok=True)
+        raise
 
 
 def read(path):
@@ -70,7 +109,7 @@ def selected(home):
     return release
 
 
-def world_digest(release):
+def world_files(release):
     root = release / "world"
     require(root.is_dir() and root.resolve() == root and (root / "level.dat").is_file(),
             "world is missing or linked")
@@ -80,7 +119,11 @@ def world_digest(release):
         if path.is_file() and path.name != "session.lock":
             with path.open("rb") as stream:
                 files[path.relative_to(root).as_posix()] = hashlib.file_digest(stream, "sha256").hexdigest()
-    return digest(files)
+    return files
+
+
+def world_digest(release):
+    return digest(world_files(release))
 
 
 def configure(release, seed, port, rcon_port):
@@ -112,12 +155,9 @@ def install(home, *, seed, port, rcon_port, accept_eula):
         release = selected(home)
         require(server.process(home, release) is None, "stop interrupted initialization first")
         require(server._settings(release)[:2] == (port, rcon_port), "initialization ports changed")
-    require(1024 <= port <= 65535 and 1024 <= rcon_port <= 65535 and port != rcon_port,
-            "choose two different ports in 1024..65535")
-    require(-(2**63) <= seed < 2**63, "invalid world seed")
-    info = capacity(home)
-    require(info["disk_free_mb"] >= 4096, "installation requires 4 GiB free")
-    require(info["available_mb"] >= 2048, "installation requires 2 GiB available memory")
+    checks = preflight(home, seed, port, rcon_port)
+    require(not checks["blockers"], ", ".join(checks["blockers"]))
+    info = checks["capacity"]
     assets = installer.install_assets(home)
     assets["memory_mb"] = min(4096, info["available_mb"] // 2)
     store(home / "assets.json", assets)
@@ -145,8 +185,20 @@ def require_idle(home):
                     "close the open placement window first")
 
 
-def launch(home, release):
+def _observe_spawn(release, block):
     from . import server
+
+    require(block in ("grass_block", "smooth_stone"), "invalid central crossing")
+    with server.client(release) as client:
+        response = client.command(
+            "execute in minecraft:overworld unless entity @a if loaded 0 64 0 "
+            f"if block 0 64 0 minecraft:{block} if block 0 65 0 minecraft:air "
+            "if block 0 66 0 minecraft:air run time query gametime")
+    require(re.fullmatch("The time is [0-9]+", response), "central crossing read-back failed")
+
+
+def launch(home, release):
+    from . import backup, server
 
     state = read(home / "active.json")
     require(state["state"] in {"new", "generated", "serving", "restored"},
@@ -156,14 +208,34 @@ def launch(home, release):
         require(world_digest(release) == state["pristine"], "initial world changed")
     if state["state"] == "generated":
         require(world_digest(release) == state["world_sha256"], "candidate changed")
+        require("spawn_block" in state, "run deploy with the matching reviewed city to check the crossing")
+        if "last_backup" in state:
+            backup.verify_backup(home, state["last_backup"])
+        else:
+            snapshot(home, release)
+            state = read(home / "active.json")
+    first_start = state["state"] in {"generated", "restored"} and "spawn_block" in state
+    try:
+        server.start(home, release)
+        if first_start:
+            _observe_spawn(release, state["spawn_block"])
+    except (ValueError, OSError, RuntimeError, KeyboardInterrupt):
+        if first_start:
+            state.update(state="held", desired="stopped")
+            store(home / "active.json", state)
+            server.stop(home, release)
+        raise
     state.update(state="serving", desired="running")
     store(home / "active.json", state)
-    server.start(home, release)
+    return state
 
 
 def snapshot(home, release):
     from . import backup, server
 
+    state = read(home / "active.json")
+    require(state["state"] in {"new", "generated", "serving", "restored"}, "release is not ready for backup")
+    require(state["state"] != "generated" or "spawn_block" in state, "deploy the reviewed city first")
     restart = server.process(home, release) is not None
     if restart:
         with server.client(release) as rcon:
@@ -171,8 +243,7 @@ def snapshot(home, release):
             require(re.fullmatch("The time is [0-9]+", reply), "backup deferred until server is empty")
         server.stop(home, release)
     try:
-        backup_id = backup.backup(home, release)
-        state = read(home / "active.json")
+        backup_id = backup.backup(home, release, state=state)
         state.update(last_backup=backup_id, backed_up_at=int(time.time()))
         store(home / "active.json", state)
         return backup_id
@@ -199,10 +270,12 @@ def lifecycle(home, action, backup_id=None):
         return {"backup": snapshot(home, release)}
     elif action == "restore":
         require(server.process(home, release) is None, "stop before restoring")
+        require(not (home / "watch.json").exists(), "reconcile and unwatch before restoring")
         restored = backup.restore(home, backup_id)
         world_digest(restored)
-        store(home / "active.json", {"release": restored.name, "previous": release.name,
-                                     "baseline": backup_id, "state": "restored"})
+        settings = backup.manifest(home, backup_id).get("settings", {"protected_chunks": None})
+        store(home / "active.json", {**settings, "release": restored.name, "previous": release.name,
+                                     "baseline": backup_id, "state": "restored", "desired": "stopped"})
         return {"restored": restored.name, "previous": release.name, "state": "stopped"}
     else:
         raise ValueError("unknown lifecycle action")
@@ -214,5 +287,7 @@ def status(home):
 
     release = selected(home)
     proc = server.process(home, release)
-    return {"release": release.name, "stage": read(home / "active.json")["state"],
+    state = read(home / "active.json")
+    return {"release": release.name, "stage": state["state"],
+            "backup": state.get("last_backup", state.get("baseline")),
             "pid": proc.pid if proc else None, "running": proc is not None, **capacity(home)}

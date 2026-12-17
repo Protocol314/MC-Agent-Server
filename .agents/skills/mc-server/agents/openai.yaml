@@ -1,4 +1,4 @@
 interface:
   display_name: "MC Agent Server"
-  short_description: "Draft and rehearse Minecraft Java edits"
-  default_prompt: "Use $mc-server to rehearse the two-post example offline and report what the operator still needs to verify."
+  short_description: "Design and preview a private Minecraft Java server"
+  default_prompt: "Review examples/city.json with $mc-server and all six project agents. Use only --dry-run checks. Report city_sha256, planned and protected chunks, available resources and any blockers. Do not install or start a server."

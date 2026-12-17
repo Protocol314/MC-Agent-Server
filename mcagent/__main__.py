@@ -89,7 +89,7 @@ def arguments(argv):
                         help="Freeze a job and a 30-minute maintenance policy offline")
     commands.add_parser("run", parents=[prep], allow_abbrev=False,
                         help="Guide the operator through preparation, live approval, placement and verification")
-    command("status", "Inspect the active or a previous local window and receipts").add_argument("--ticket")
+    command("status", "Inspect the managed server and placement receipts").add_argument("--ticket")
     command("probe", "Check all preconditions via local RCON without writing blocks")
     command("apply", "Apply the frozen job via local RCON once").add_argument("--approve", required=True)
     command("verify", "Read all final states on a fresh RCON connection")
@@ -196,8 +196,11 @@ def run(args):
                 print("Repair authorization withdrawn.")
                 return
             runtime.require_idle(home)
-            protected = runtime.read(home / "active.json").get("protected_chunks", [])
-            info = maintenance.enroll(home, runtime.selected(home), load_job(args.job), args.approve,
+            release = runtime.selected(home)
+            state = runtime.read(home / "active.json")
+            protected = state.get("protected_chunks", [])
+            require(protected is not None, "backup has no protection map, watch unavailable")
+            info = maintenance.enroll(home, release, load_job(args.job), args.approve,
                                       protected + (args.protect or []), args.protection, args.limit, args.hours)
             print(encode(info))
         return
@@ -219,8 +222,8 @@ def run(args):
     if args.action in ("install", "start", "stop", "restart", "backup", "restore"):
         home = runtime.managed_home()
         if args.action == "install" and args.dry_run:
-            print(encode({"dry_run": True, "version": "1.21.7", "java": 21,
-                          "min_free_mb": 4096, **runtime.capacity(home)}))
+            checks = runtime.preflight(home, args.seed, args.port, args.rcon_port)
+            print(encode({"dry_run": True, **checks.pop("capacity"), **checks}))
             return
         with runtime.locked(home):
             if args.action != "stop":

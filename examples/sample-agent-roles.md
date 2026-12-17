@@ -1,6 +1,6 @@
 # Copyable Codex assignments
 
-Use with [the sample](sample-city-config.json). The [role definitions](codex/agents/) are optional. With no custom roles installed, describe each specialty in the prompt. Use fewer threads in successive rounds when resources are limited.
+Use with [the sample](sample-city-config.json). The [role definitions](../.codex/agents/) are optional. With no custom roles installed, describe each specialty in the prompt. Use fewer threads in successive rounds when resources are limited.
 
 ## Parent session
 

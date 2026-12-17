@@ -44,7 +44,7 @@ def _inventory(root, *, omit_cache=False):
             size = _entry(path)
             key = path.relative_to(root).as_posix()
             if size is None:
-                if omit_cache and key in {"logs", "cache", "libraries"}:
+                if omit_cache and key in {"logs", "cache", "libraries", "versions"}:
                     continue
                 entries[key] = None
                 pending.append(path)
@@ -92,10 +92,18 @@ def _copy(source, destination, entries):
     return destination
 
 
-def backup(home: Path, release: Path) -> str:
+def backup(home: Path, release: Path, *, state=None) -> str:
     entries = _release(home, release)
+    settings = {}
+    if state is not None:
+        if state["release"] != release.name:
+            raise ValueError("backup release changed")
+        settings = {k: state[k] for k in ("city_sha256", "backup_hours", "protected_chunks") if k in state}
+        if state["state"] in {"generated", "restored"} and "spawn_block" in state:
+            settings["spawn_block"] = state["spawn_block"]
     manifest = json.dumps({
         "source_release": release.name,
+        "settings": settings,
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "entries": entries,
     }, sort_keys=True, separators=(",", ":")).encode("ascii")
@@ -112,7 +120,7 @@ def backup(home: Path, release: Path) -> str:
     return backup_id
 
 
-def _verified(home, backup_id):
+def manifest(home, backup_id):
     folder = _member(home, "backups", backup_id)
     if {item.name for item in folder.iterdir()} != {"manifest.json", "release"}:
         raise ValueError("invalid backup directory")
@@ -122,10 +130,17 @@ def _verified(home, backup_id):
     manifest = path.read_bytes()
     if hashlib.sha256(manifest).hexdigest()[:32] != backup_id:
         raise ValueError("backup manifest digest mismatch")
-    source = folder / "release"
-    entries = _inventory(source)
     record = json.loads(manifest)
-    if not isinstance(record, dict) or record.get("entries") != entries:
+    if not isinstance(record, dict):
+        raise ValueError("invalid backup manifest")
+    return record
+
+
+def _verified(home, backup_id):
+    record = manifest(home, backup_id)
+    source = home / "backups" / backup_id / "release"
+    entries = _inventory(source)
+    if record.get("entries") != entries:
         raise ValueError("backup contents differ from manifest")
     return source, entries
 

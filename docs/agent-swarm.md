@@ -9,7 +9,7 @@ lamps parcel. Wait for both. Give their findings to mc_verify and report what
 still needs a live observation. Plan only. Do not edit files or contact a server.
 ```
 
-For the full workflow use the [coordinator prompt](../examples/sample-agent-roles.md). Name each assignment, its inputs, its output owner and its stop condition. If your client lacks custom roles, give the parent the relevant instructions from the [example copies](../examples/codex/agents/).
+For the full workflow use the [coordinator prompt](../examples/sample-agent-roles.md). Name each assignment, its inputs, its output owner and its stop condition. If your client lacks custom roles, give the parent the relevant instructions from the [project agents](../.codex/agents/).
 
 ## Project roles
 

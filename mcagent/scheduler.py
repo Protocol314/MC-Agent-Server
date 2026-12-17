@@ -27,11 +27,15 @@ def jobs(db, release):
             for row in rows}
 
 
-def initialize(db, release, now, interval, resume=False):
+def initialize(db, release, now, interval, resume=False, backed_up_at=None):
+    backup_due = (backed_up_at if backed_up_at is not None else now) + interval
     with db:
         for kind in ("restart", "backup", "repair"):
-            due = now + interval if kind == "backup" else now
+            due = backup_due if kind == "backup" else now
             db.execute("INSERT OR IGNORE INTO jobs VALUES(?,?,?,'pending','{}')", (release, kind, due))
+        if backed_up_at is not None:
+            db.execute("""UPDATE jobs SET due=? WHERE release=? AND kind='backup'
+                          AND state='pending' AND due!=?""", (backup_due, release, backup_due))
         db.execute("UPDATE jobs SET state='held' WHERE release=? AND state='running'", (release,))
         if resume:
             db.execute("UPDATE jobs SET state='pending',due=? WHERE release=? AND state='held'", (now, release))

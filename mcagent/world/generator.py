@@ -97,6 +97,18 @@ def _check_spawn(spec, spawn):
             "generated terrain would obstruct the initial spawn")
 
 
+def crossing_block(spec):
+    from .terrain import BLOCKS, columns
+
+    crossing = columns(spec, 0, 0)[0]
+    require(len(crossing) == 129, "unexpected ground at the central crossing")
+    return BLOCKS[crossing[-1]]
+
+
+def revision_for(state, spec):
+    return digest([state["release"], state["pristine"], spec, 1])
+
+
 def _candidate(home, source, revision):
     path = home / "generation.json"
     if path.exists():
@@ -123,13 +135,15 @@ def generate(home, spec, approval, workers):
     require(state["state"] == "new" and state["seed"] == spec["seed"],
             "generation requires an unused matching flat installation")
     require(server.process(home, source) is None, "stop the server before generation")
-    require(runtime.world_digest(source) == state["pristine"], "initial world changed")
+    expected = runtime.world_files(source)
+    require(digest(expected) == state["pristine"], "initial world changed")
     backup.verify_backup(home, state["baseline"])
     initial = source / "world"
     observed = survey(initial, spec["seed"])
     _check_spawn(spec, observed["spawn"])
+    spawn_block = crossing_block(spec)
     areas = regions(spec)
-    revision = digest([source.name, state["pristine"], spec, 1])
+    revision = revision_for(state, spec)
     candidate, progress = _candidate(home, source, revision)
     target = candidate / "world"
     require(target.resolve() == target, "invalid candidate world")
@@ -148,12 +162,17 @@ def generate(home, spec, approval, workers):
             require(len(updates) == len(coords), "incomplete proposal batch")
             done[key] = writer.replace_region(initial, target, rx, rz, updates)
             runtime.store(home / "generation.json", progress)
+    for rx, rz in areas:
+        for store, checksum in done[f"{rx},{rz}"].items():
+            expected[f"{store}/r.{rx}.{rz}.mca"] = checksum
     require(runtime.world_digest(source) == state["pristine"], "source changed during generation")
+    world_sha256 = digest(expected)
+    require(runtime.world_digest(candidate) == world_sha256, "candidate changed outside verified regions")
     require(survey(target, spec["seed"]) == observed, "candidate metadata changed")
     result = {"release": candidate.name, "previous": source.name, "state": "generated",
               "city_sha256": approval, "backup_hours": spec["backup_hours"],
               "protected_chunks": spec["protected_chunks"],
-              "baseline": state["baseline"], "world_sha256": runtime.world_digest(candidate)}
+              "spawn_block": spawn_block, "baseline": state["baseline"], "world_sha256": world_sha256}
     runtime.store(home / "active.json", result)
     (home / "generation.json").unlink()
     return result

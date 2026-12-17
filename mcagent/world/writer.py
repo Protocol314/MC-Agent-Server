@@ -4,6 +4,7 @@ import os
 import struct
 import tempfile
 import zlib
+from pathlib import Path
 
 from ..job import require
 
@@ -16,6 +17,8 @@ def slot(cx, cz):
 
 
 def parse(data):
+    if not data:
+        return {}
     require(len(data) >= HEADER and len(data) % SECTOR == 0, "invalid region length")
     used = {0, 1}
     result = {}
@@ -79,11 +82,15 @@ def replace_region(source, target, rx, rz, updates):
             else:
                 records.pop(index, None)
         output.parent.mkdir(exist_ok=True)
-        with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as stream:
-            stream.write(serialize(records))
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(stream.name, output)
+        stream = tempfile.NamedTemporaryFile(dir=target.parent, delete=False)
+        try:
+            with stream:
+                stream.write(serialize(records))
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(stream.name, output)
+        finally:
+            Path(stream.name).unlink(missing_ok=True)
         observed = parse(output.read_bytes())
         require(observed == records, "region read-back mismatch")
         if blocks:

@@ -19,35 +19,35 @@ def cycle(home, db, now):
     key = release.name
     state = runtime.read(home / "active.json")
     interval = 3600 * state.get("backup_hours", 24)
-    scheduler.initialize(db, key, now, interval)
+    scheduler.initialize(db, key, now, interval, backed_up_at=state.get("backed_up_at"))
     queue = scheduler.jobs(db, key)
     if any(job["state"] == "held" for job in queue.values()):
         return {"state": "held"}
     if state.get("desired") != "running":
         return {"state": "paused"}
     observation = monitor.observe(home, release)
-    observation["time"] = now
+    observation.update(time=now, release=key)
     runtime.store(home / "health.json", observation)
     try:
         runtime.require_idle(home)
     except ValueError:
         return {"state": "operator window"}
-    if observation["disk_free_mb"] < 1024 or observation["available_mb"] < 512:
+    if (observation["disk_free_mb"] < monitor.MIN_DISK_MB
+            or observation["available_mb"] < monitor.MIN_AVAILABLE_MB):
         return {"state": "resource limit"}
     if not observation["running"]:
         def restart():
-            require(scheduler.restarts(db, key, now) <= 3, "restart limit")
             runtime.launch(home, release)
             return {"started": True}
 
-        if queue["restart"]["due"] <= now:
+        if queue["restart"]["due"] <= now and scheduler.restarts(db, key, now) < 3:
             return scheduler.execute(db, key, "restart", now, 60, restart)
         return {"state": "backoff"}
     if not observation["healthy"] or not observation["empty"]:
         return {"state": "deferred"}
     age = now - state.get("backed_up_at", 0)
     watch = (home / "watch.json").is_file()
-    if queue["backup"]["due"] <= now or (watch and not 0 <= age < interval):
+    if queue["backup"]["due"] <= now or (watch and ("last_backup" not in state or not 0 <= age < interval)):
         def maintain_backup():
             ref = runtime.snapshot(home, release)
             backup.verify_backup(home, ref)
@@ -66,22 +66,27 @@ def cycle(home, db, now):
     return {"state": "monitoring"}
 
 
+def _supervisor_pid(home):
+    try:
+        meta = runtime.read(home / "daemon.json")
+        proc = psutil.Process(meta["pid"])
+        if proc.create_time() == meta["created"] and proc.status() != psutil.STATUS_ZOMBIE:
+            return proc.pid
+    except (FileNotFoundError, psutil.NoSuchProcess):
+        return None
+
+
 def status(home):
-    pidfile = home / "daemon.json"
-    running = False
-    if pidfile.is_file():
-        meta = runtime.read(pidfile)
-        try:
-            proc = psutil.Process(meta["pid"])
-            running = proc.create_time() == meta["created"] and proc.is_running()
-        except psutil.NoSuchProcess:
-            pass
-    result = {"supervisor": running}
-    if (home / "health.json").exists():
-        result["health"] = runtime.read(home / "health.json")
+    state = runtime.read(home / "active.json")
+    result = {"supervisor": _supervisor_pid(home) is not None, "release": state["release"],
+              "desired": state.get("desired", "stopped")}
+    if result["desired"] == "running" and (home / "health.json").exists():
+        health = runtime.read(home / "health.json")
+        if health.get("release") == result["release"]:
+            result["health"] = health
     if (home / "operations.sqlite3").exists():
         with closing(scheduler.connect(home)) as db:
-            result["queue"] = scheduler.jobs(db, runtime.selected(home).name)
+            result["queue"] = scheduler.jobs(db, result["release"])
     return result
 
 
@@ -90,23 +95,25 @@ def serve(home):
         marker = home / "daemon.json"
         halt = home / "daemon.stop"
         runtime.store(marker, {"pid": os.getpid(), "created": psutil.Process().create_time()})
-        failures = 0
+        failures, failed_release = 0, None
         try:
             while not halt.exists():
+                key = None
                 try:
                     with runtime.locked(home):
+                        key = runtime.selected(home).name
                         cycle(home, db, int(time.time()))
                     failures = 0
                 except (OSError, RuntimeError, ValueError, psutil.Error) as exc:
                     if str(exc) != "operator already active":
-                        failures += 1
-                        runtime.store(home / "health.json", {"time": int(time.time()),
+                        failures = failures + 1 if key == failed_release else 1
+                        failed_release = key
+                        runtime.store(home / "health.json", {"time": int(time.time()), "release": key,
                                                             "error": type(exc).__name__, "failures": failures})
-                        if failures >= 3:
+                        if key and failures == 3:
                             with db:
                                 db.execute("UPDATE jobs SET state='held' WHERE release=?",
-                                           (runtime.selected(home).name,))
-                            break
+                                           (key,))
                 for _ in range(60):
                     if halt.exists():
                         break
@@ -116,12 +123,12 @@ def serve(home):
 
 
 def control(home, mode):
-    release = runtime.selected(home)
-    if mode == "status":
-        return status(home)
     if mode == "stop":
         (home / "daemon.stop").touch()
         return {"supervisor": "stop requested"}
+    runtime.selected(home)
+    if mode == "status":
+        return status(home)
     if mode == "serve":
         serve(home)
         return {"supervisor": "stopped"}
@@ -130,12 +137,13 @@ def control(home, mode):
             if mode == "resume":
                 runtime.require_idle(home)
                 state = runtime.read(home / "active.json")
-                scheduler.initialize(db, release.name, int(time.time()), state.get("backup_hours", 24)*3600, True)
+                scheduler.initialize(db, state["release"], int(time.time()), state.get("backup_hours", 24)*3600,
+                                     resume=True, backed_up_at=state.get("backed_up_at"))
                 return {"queue": "resumed"}
             return cycle(home, db, int(time.time()))
     require(mode == "start", "unknown supervisor action")
     with runtime.locked(home, "daemon-start"):
-        require(not status(home)["supervisor"], "supervisor already running")
+        require(_supervisor_pid(home) is None, "supervisor already running")
         (home / "daemon.stop").unlink(missing_ok=True)
         detached = (dict(creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP)
                     if os.name == "nt" else dict(start_new_session=True))
@@ -146,7 +154,9 @@ def control(home, mode):
                                      stderr=subprocess.STDOUT, **detached)
         for _ in range(100):
             require(child.poll() is None, "supervisor exited, inspect supervisor.log")
-            if (home / "daemon.json").exists() and runtime.read(home / "daemon.json")["pid"] == child.pid:
-                return {"supervisor": child.pid}
+            # A Windows virtual environment may launch Python through a redirector.
+            pid = _supervisor_pid(home)
+            if pid is not None:
+                return {"supervisor": pid}
             time.sleep(0.1)
         raise RuntimeError("supervisor start unconfirmed")

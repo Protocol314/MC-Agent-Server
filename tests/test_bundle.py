@@ -15,10 +15,8 @@ class BundleTests(unittest.TestCase):
 
     def test_role_files(self):
         roles = set()
-        for path in (self.examples / "codex/agents").glob("*.toml"):
-            project_role = ROOT / ".codex" / "agents" / path.name
-            definition = project_role.read_text(encoding="utf-8")
-            self.assertEqual(definition, path.read_text(encoding="utf-8"), path.name)
+        for path in (ROOT / ".codex" / "agents").glob("*.toml"):
+            definition = path.read_text(encoding="utf-8")
             agent = tomllib.loads(definition)
             self.assertEqual(set(agent), {"name", "description", "developer_instructions"})
             self.assertEqual(agent["name"], path.stem)
