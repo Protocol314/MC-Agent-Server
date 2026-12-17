@@ -12,13 +12,39 @@
 
 ![MC Agent Server across a mountain valley where agents turn binary terrain into grass, cliffs and rivers.](assets/og.jpg)
 
-**MC Agent Server** is a specification for coordinating Codex subagents across the lifecycle of a Minecraft Java Edition server. It covers provisioning, map generation, live editing, verification, maintenance and recovery.
+**MC Agent Server** lets Codex draft Minecraft Java Edition changes and lets an operator apply reviewed block placements to an existing server. The Python controller includes an offline simulator, a SQLite journal and a guarded RCON adapter.
 
-This repository includes role definitions, a plan format and an offline checker. The server controller, world editor, scheduler and live adapters are responsibilities of a deployment implementation. No game installation, account or running server is needed to review a plan.
+The live path targets Vanilla Java 1.21.7 with English responses, an isolated Overworld and no players online. Tests use simulated blocks and RCON packets. Verify your exact build on a disposable candidate first. Server provisioning, offline terrain generation and continuous maintenance remain design guides.
 
 Independent community project. Unofficial Minecraft tooling with no endorsement by or affiliation with Mojang, Microsoft or OpenAI.
 
-## Start with one district
+## Quick start
+
+Clone and open the repository root in Codex. Review the [local skill](.agents/skills/mc-server/SKILL.md) and [six project agents](.codex/agents/). No role copying or global configuration is needed on clients with [repo skills](https://developers.openai.com/codex/skills/) and [project agents](docs/agent-swarm.md).
+
+```text
+Use $mc-server to run the offline demo. Have mc_detail explain the four
+placements and mc_verify check the proposal independently. Report what
+the operator still needs to observe. Do not contact a server.
+```
+
+Or run it yourself from the clone with Python 3.11 or newer.
+
+```sh
+python -m pip install -r requirements-check.txt
+python -B -m mcagent demo
+```
+
+The [two-post job](examples/live/) places two stone brick blocks and two lanterns in memory and checks each result. To design a placement for your own survey, substitute the actual IDs, block coordinates and support below.
+
+```sh
+python -B -m mcagent draft ../lamp-job --server harbor --world old-town --revision survey-0042 --at 24 67 -30 --support stone_bricks --block lantern
+python -B -m mcagent preview ../lamp-job
+```
+
+**To apply a job**, follow the [operator setup and guided run](docs/controller.md). In a private terminal, `python -m mcagent run` guides you through a frozen job, server marker, approval, preflight, conditional writes and read-back over a fresh connection. Keep passwords out of Codex. The CLI accepts only typed placements in air above known supports. No game client or additional plugin is required for this path.
+
+## Plan a district
 
 The [sample city](examples/sample-city-config.json) has a protected spawn and a proposed riverfront. A single offline worker designs the quay. Two live tasks can then furnish the market and light the path in disjoint parcels. An independent reviewer checks the entire route.
 
@@ -31,7 +57,7 @@ survey -> quay --+            +--> walk -> release decision
 1. Select a [server profile](docs/server-types.md) and record what must stay untouched.
 2. Give Codex the [parent prompt](examples/sample-agent-roles.md). It splits the work into bounded assignments, collects proposals and distinguishes assumptions from evidence.
 3. Check the proposed schedule locally. The sample release stays [on hold](examples/release-record.json) because no runtime observations are supplied.
-4. For a deployment, use the guides below to implement the controller and collect the required evidence.
+4. Complete the offline work and independent acceptance separately. Create a fresh live job for the next surveyed revision. The controller rejects mixed-stage city plans.
 
 ## Check a plan
 
@@ -58,6 +84,7 @@ The checker rejects malformed plans, missing dependencies, cycles, unordered ove
 
 | Work | Reference |
 | --- | --- |
+| Apply an isolated placement | [Controller and recovery](docs/controller.md) · [Job](examples/live/plan.json) · [Typed steps](examples/live/steps.json) |
 | Define authority and release stages | [Architecture](docs/architecture.md) · [Provisioning](docs/server-provisioning.md) |
 | Delegate work to Codex | [Agent roles](docs/agent-swarm.md) · [Six TOML examples](examples/codex/agents/) · [Repository instructions](AGENTS.md) |
 | Describe and schedule a change | [Plan v1](docs/plan-format.md) · [JSON Schema](schemas/plan.schema.json) · [Claims, leases and retries](docs/coordination.md) |

@@ -1,5 +1,7 @@
 # Coordination and recovery of work
 
+The [local controller](controller.md) reserves the whole maintenance window for one job. It uses an exclusive SQLite claim, a server-side ticket and one attempt per surveyed baseline. It requires manual reconciliation after ambiguity. The remainder describes coordination for more general schedulers.
+
 The [plan](plan-format.md) is immutable input. Keep changing status, leases, counters and evidence in a separate durable ledger. Only the scheduler changes task status. Workers submit proposals or receipts. Signs, chat, filenames and Markdown checkboxes are never a lock service.
 
 ## Claim scope

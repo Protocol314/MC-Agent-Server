@@ -1,6 +1,6 @@
 # Plan v1
 
-[The sample](../examples/sample-city-config.json) is a proposed change inside a larger city. [JSON Schema](../schemas/plan.schema.json) defines shape and roles. [The checker](../tools/check_plan.py) enforces cross-field rules and prints a possible schedule. The only accepted mode is `plan-only`. There is no apply command.
+[The sample](../examples/sample-city-config.json) is a proposed change inside a larger city. [JSON Schema](../schemas/plan.schema.json) defines shape and roles. [The checker](../tools/check_plan.py) enforces cross-field rules and prints a possible schedule. The only accepted mode is `plan-only`. The [operator controller](controller.md) requires separate typed steps, policy, a matching server marker and approval to apply its supported live subset.
 
 ## Units and identity
 

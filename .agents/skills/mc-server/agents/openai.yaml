@@ -1,0 +1,4 @@
+interface:
+  display_name: "MC Agent Server"
+  short_description: "Draft and rehearse Minecraft Java edits"
+  default_prompt: "Use $mc-server to rehearse the two-post example offline and report what the operator still needs to verify."

@@ -16,7 +16,11 @@ class BundleTests(unittest.TestCase):
     def test_role_files(self):
         roles = set()
         for path in (self.examples / "codex/agents").glob("*.toml"):
-            agent = tomllib.loads(path.read_text(encoding="utf-8"))
+            project_role = ROOT / ".codex" / "agents" / path.name
+            definition = project_role.read_text(encoding="utf-8")
+            self.assertEqual(definition, path.read_text(encoding="utf-8"), path.name)
+            agent = tomllib.loads(definition)
+            self.assertEqual(set(agent), {"name", "description", "developer_instructions"})
             self.assertEqual(agent["name"], path.stem)
             self.assertTrue(agent["description"].strip())
             self.assertTrue(agent["developer_instructions"].strip())
@@ -49,7 +53,7 @@ class BundleTests(unittest.TestCase):
     def test_local_links_and_examples(self):
         for path in ROOT.glob("*.md"):
             self.check_markdown(path)
-        for folder in ("docs", "assets", "examples"):
+        for folder in ("docs", "assets", "examples", ".agents/skills"):
             for path in (ROOT / folder).rglob("*.md"):
                 self.check_markdown(path)
 

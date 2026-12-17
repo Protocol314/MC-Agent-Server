@@ -237,10 +237,10 @@ html[lang=ko] .hero p{max-width:460px}
       <div>
         <div class="eyebrow" data-ko="마인크래프트 자바 에디션">Minecraft Java Edition</div>
         <h1>MC Agent <span>Server</span></h1>
-        <p data-ko="여러 Codex 에이전트가 마인크래프트 서버 구축과 월드 생성, 편집, 유지보수를 분담하는 자동화 규약입니다.">A protocol for Codex agents to set up Minecraft servers, build worlds, and keep them running.</p>
+        <p data-ko="Codex와 블록 배치를 설계하고 미리 시험하세요. 운영자가 승인하면 컨트롤러가 기존 Java 서버에 적용하고 결과를 확인합니다.">Plan block placements with Codex, rehearse them offline, and apply approved changes to a private Java server.</p>
         <div class="actions">
           <a class="btn primary" href="#workflow"><span data-ko="작동 방식 보기">How it works</span><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 2h2v12h2v-2h2v-2h2v3h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3v-3h2v2h2v2h2z" fill="currentColor"/></svg></a>
-          <a class="btn docs" href="https://github.com/Protocol314/MC-Agent-Server#operator-guide">
+          <a class="btn docs" href="https://github.com/Protocol314/MC-Agent-Server#quick-start">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 5Q7 3 1.5 3.5v12Q7 15 10 17q3-2 8.5-1.5v-12Q13 3 10 5v12"/></svg><span data-ko="시작 안내">Read the docs</span>
           </a>
         </div>
@@ -266,7 +266,7 @@ html[lang=ko] .hero p{max-width:460px}
         </li>
         <li style="--step:2;--pos:50%">
           <i class="item"></i>
-          <div><h3><span>03</span><b data-ko="월드 편집">Build</b></h3><p data-ko="서버 제어기가 승인된 지형과 건축물 변경을 적용합니다.">A server controller applies approved terrain and building edits.</p></div>
+          <div><h3><span>03</span><b data-ko="월드 편집">Build</b></h3><p data-ko="컨트롤러가 승인된 빈칸에 블록을 놓고 결과를 다시 읽습니다.">The controller places approved blocks in air and checks each result.</p></div>
           <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
         </li>
         <li style="--step:3;--pos:75%">
@@ -343,7 +343,7 @@ language.onclick = () => {
   for (const choice of language.querySelectorAll('span')) choice.classList.toggle('chosen', choice.lang === lang);
   language.ariaLabel = ko ? 'Switch to English' : '한국어로 전환';
   lever.ariaLabel = ko ? '레드스톤 레버' : 'Redstone lever';
-  docs.href = 'https://github.com/Protocol314/MC-Agent-Server' + (ko ? '/blob/main/docs/quickstart-ko.md' : '#operator-guide');
+  docs.href = 'https://github.com/Protocol314/MC-Agent-Server' + (ko ? '/blob/main/docs/quickstart-ko.md' : '#quick-start');
 };
 function replay() {
   lever.setAttribute('aria-pressed', 'true');

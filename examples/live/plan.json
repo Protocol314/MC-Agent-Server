@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "mode": "plan-only",
+  "server_type": "city",
+  "style": "medieval",
+  "center": {"x": 22, "z": -30},
+  "radius_chunks": 1,
+  "features": ["riverfront_lamps"],
+  "restrictions": [
+    "Keep both stone supports at y=65 intact.",
+    "Require air at each placement, above it and on all four horizontal sides before placing."
+  ],
+  "target": {
+    "server_id": "harbor",
+    "world_id": "old-town",
+    "dimension": "minecraft:overworld",
+    "base_revision": "survey-0042",
+    "chunks": [1, -2, 2, -1],
+    "y": [65, 69],
+    "protected_chunks": []
+  },
+  "limits": {
+    "max_parallel": 1,
+    "max_attempts": 1,
+    "max_changed_blocks": 4
+  },
+  "tasks": [
+    {
+      "id": "lamps",
+      "stage": "live",
+      "role": "mc_detail",
+      "chunks": [1, -2, 2, -1],
+      "depends_on": [],
+      "block_budget": 4,
+      "action": "At x=20 and x=24 along z=-30, place stone bricks at y=66 and a standing lantern at y=67.",
+      "acceptance": "Both lanterns stand dry on stone bricks above the original stone. Each post has air on all four sides and above."
+    },
+    {
+      "id": "walk",
+      "stage": "review",
+      "role": "mc_verify",
+      "chunks": [1, -2, 2, -1],
+      "depends_on": ["lamps"],
+      "block_budget": 0,
+      "action": "Inspect both posts independently and compare the before and after observations with all four steps.",
+      "acceptance": "Exactly the four proposed blocks changed. Both stone supports and all neighboring air blocks remain unchanged."
+    }
+  ]
+}

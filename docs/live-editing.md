@@ -1,5 +1,7 @@
 # Live editing through a controlled adapter
 
+For a runnable isolated placement, start with the [controller guide](controller.md). The [four-step example](../examples/live/steps.json) includes the lantern below in a smaller live-only plan. The city workflow on this page describes the broader protocol.
+
 Use a live edit when the result depends on the current scene, such as furnishing a shop or replacing a missing light. Keep bulk terrain changes in the [offline workflow](external-generation.md). A request passes through a policy gateway that can decline it without affecting the world.
 
 ## From a task to one proposed effect
