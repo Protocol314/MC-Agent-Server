@@ -150,15 +150,52 @@ code em{color:var(--green);font-style:normal}
 .type-picker label:hover span{color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
 .type-picker input:checked+span{background:var(--green);color:var(--ink);box-shadow:inset 0 3px #bcfa93,inset 0 -5px #569830}
 #example .profile-info h3{font-size:20px;line-height:1.35}
+.profile-info p{margin:6px 0}
+.map-editor{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.editor-heading,.map-editor button,.seed-row,.map-coverage:not([hidden]),.download-map:not([hidden]){display:flex;align-items:center;gap:8px}
+.editor-heading{justify-content:space-between}
+#example .editor-heading h3{font-size:18px}
+.map-editor button,.download-map{font-size:13px;font-weight:600;color:var(--green)}
+.map-editor button:hover,.download-map:hover{color:var(--white)}
+.map-editor svg,.download-map svg{width:16px;height:16px}
+.map-field,.map-features{margin:14px 0 0;min-width:0}
+.map-field label,.map-features legend{display:block;font-size:14px;font-weight:600;padding:0;margin-bottom:6px}
+.map-field input,.map-field select,.random-seed{height:42px;border:1px solid #455348;background:#0c100e;padding:0 11px}
+.map-field input,.map-field select{min-width:0;width:100%;color:var(--white);font:16px/1.4 Consolas,monospace}
+.map-field select{font-family:inherit;cursor:pointer}
+.map-field input:focus,.map-field select:focus{outline:1px solid var(--green);outline-offset:0;border-color:var(--green)}
+.random-seed{flex:none;background:#222b24;box-shadow:inset 0 -3px #151c16}
+.random-seed:hover{border-color:var(--green)}
+.field-pair,.feature-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.map-editor small:not([hidden]){display:block;margin-top:5px;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.map-field input[aria-invalid=true]{border-color:#ff967a;outline-color:#ff967a}
+.map-field input[aria-invalid=true]+small,.map-editor .field-error:not([hidden]),.invalid-map{color:#ffb59d}
+.map-features{padding:0;border:0}
+.feature-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.feature-options label{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:40px;cursor:pointer;border:1px solid #3a443d;background:#1c231e;font-size:14px;color:var(--muted)}
+.feature-options input{width:16px;height:16px;cursor:pointer;margin:0;accent-color:var(--green);flex:none}
+.feature-options label:has(:checked){color:var(--white);background:#243021;border-color:#527043}
+.feature-options label:hover{border-color:var(--green)}
+.feature-options input:focus-visible{outline-offset:2px}
+.map-coverage{margin-top:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.map-coverage strong,.map-coverage b{color:var(--green);font:600 14px Consolas,monospace}
+.chunk-count{border-left:1px solid #57665b;margin-left:4px;padding-left:12px}
+.map-commands p{font-size:14px;color:var(--muted);margin-top:16px}
+.config .console-head{gap:12px}
+#example-path{margin-right:auto}
+.config .copy{margin:0}
+.config button:disabled{cursor:not-allowed;opacity:.5;color:var(--muted);background:none}
+.invalid-map{padding:24px 18px;font-size:15px}
 .example-command,.deploy-command{display:block;color:var(--green);padding:10px 14px;background:#0c100e;border-left:3px solid currentColor;margin-top:12px;font-size:13px;text-wrap:balance}
 .deploy-command{color:#ffc56e}
 .deploy-guide{margin-top:12px}
-.deploy-guide summary{cursor:pointer;width:fit-content;font-weight:600;font-size:14px}
-.deploy-guide summary::marker,.deploy-guide summary:hover,.deploy-guide a{color:var(--green)}
+#example summary{cursor:pointer;width:fit-content;font-weight:600;font-size:14px}
+#example summary::marker,#example summary:hover,.deploy-guide a{color:var(--green)}
 .deploy-guide a{text-decoration:underline;text-underline-offset:3px}
 .example-links{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:18px}
 .example-links a:last-child{color:var(--muted);font-size:14px}
 .example-links a:hover{color:var(--green)}
+.jump-config{display:none}
 .config .console-head span{overflow-wrap:anywhere}
 .example-settings{min-width:0}
 .version-head{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-bottom:12px}
@@ -212,7 +249,13 @@ html[lang=ko] .hero p{max-width:460px}
   .version-row{grid-template-columns:1fr}
   .version-row strong{line-height:1.4}
 }
+@media(min-width:881px) and (max-width:1080px),(max-width:420px){
+  .feature-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .map-field label{font-size:13px}
+}
 @media(max-width:880px){
+  .jump-config:not([hidden]){display:flex;color:var(--green)}
+  .example-settings .jump-config{margin-top:16px}
   .guide li,.example{grid-template-columns:minmax(0,1fr);gap:16px}
   .guide{margin-top:24px}
   .hero{background-position:63% center;box-shadow:inset 35vw 0 25vw -15vw #07100e91}
@@ -278,6 +321,13 @@ html[lang=ko] .hero p{max-width:460px}
   .type-picker svg{width:22px;height:22px}
   .config .console-head{gap:5px}
   .config .copy{padding-inline:3px}
+  .config .console-head{padding-left:10px;gap:8px}
+  .download-map{font-size:12px;gap:4px}
+  .feature-options label{gap:6px;padding:8px;font-size:13px}
+  .map-field label{font-size:13px}
+  .field-pair{gap:9px}
+  .map-field input,.map-field select,.random-seed{padding-inline:8px}
+  .random-seed{gap:5px}
   .example-links{gap:8px 14px}
   .version-row ul{grid-template-columns:repeat(4,minmax(0,1fr))}
   .version-row li{line-height:38px}
@@ -288,6 +338,11 @@ html[lang=ko] .hero p{max-width:460px}
   #server-types .section-head{flex-wrap:wrap;gap:10px}
 }
 @media(max-width:390px){
+  .config .console-head:before{display:none}
+  .config button svg{display:none}
+  .seed-row{flex-wrap:wrap}
+  .seed-row input{flex:1 1 205px}
+  .map-coverage{font-size:12px}
   .wrap{width:92%}
   .brand{font-size:22px}
   .tools{gap:8px}
@@ -586,33 +641,85 @@ python -B -m mcagent daemon status</code></pre>
         </div>
         <div aria-live="polite">
           <div class="profile-info" data-type="city" data-file="city.json">
-            <h3 data-ko="강변 도시 설계">River city</h3>
-            <p data-ko="1,024 × 1,024 블록의 새 평지에 산맥과 강을 만들고, 도로로 주택가와 시장, 성을 연결합니다. 중앙 4청크를 보호하고 24시간마다 백업합니다.">Shape mountains and a river on a new 1,024 × 1,024 flat map. Roads connect homes, a market and a castle. Protect the four central chunks and back up the map every 24 hours.</p>
+            <h3 data-ko="도시 설계">City layout</h3>
+            <p data-ko="중앙 4청크를 보호하고 주변에 도시를 만듭니다. 강과 도로를 함께 선택하면 교량도 놓입니다.">Build around four protected central chunks. Select both river and roads to add bridges.</p>
           </div>
           <div class="profile-info" data-type="village" data-file="village.json" hidden>
-            <h3 data-ko="장터가 있는 마을">Market village</h3>
-            <p data-ko="128 × 128 블록의 새 평지에서 중앙 4청크를 비워 두고 주변에 길과 주택, 장터를 배치합니다. 백업 간격은 12시간입니다. 주민과 거래는 따로 설정하세요.">Build roads, houses and a market around four protected chunks on a new 128 × 128 flat map. Backups run every 12 hours. Add villagers and trades separately.</p>
+            <h3 data-ko="마을 설계">Village layout</h3>
+            <p data-ko="중앙 4청크를 비워 두고 마을에 필요한 건물을 고르세요. 주민과 거래는 별도로 설정합니다.">Choose buildings around four protected central chunks. Add villagers and trades separately.</p>
           </div>
           <div class="profile-info" data-type="survival" data-file="survival.json" hidden>
             <h3 data-ko="자연 지형 서바이벌">Wilderness survival</h3>
-            <p data-ko="바닐라가 시드 42로 지형과 구조물을 생성합니다. 서바이벌 모드와 보통 난이도로 시작하고 12시간마다 백업합니다.">Vanilla generates terrain and structures from seed 42. Start in survival mode on normal difficulty with backups every 12 hours.</p>
-            <p><span data-ko="난이도는 ">Set </span><code>difficulty</code><span data-ko="에 peaceful, easy, normal, hard 중 하나를 입력해 변경하세요."> to peaceful, easy, normal or hard.</span></p>
+            <p data-ko="시드에 따라 바닐라가 지형과 구조물을 생성합니다. 맵 크기는 고정하지 않고 탐험에 따라 월드가 확장됩니다.">Vanilla uses the seed to generate terrain and structures. The world grows as you explore, without a preset map size.</p>
           </div>
           <div class="profile-info" data-type="quest" data-file="quest.json" hidden>
             <h3 data-ko="유적 탐사 퀘스트">Ruins expedition</h3>
-            <p data-ko="산맥과 도로가 있는 256 × 256 맵을 평화로움 난이도의 모험 모드로 탐사합니다. 백업 간격은 12시간입니다.">Explore a 256 × 256 map of mountains and roads in adventure mode on peaceful difficulty. Backups run every 12 hours.</p>
-            <p data-ko="Z=0 도로를 따라 동쪽으로 가세요. 표식 세 곳(X=24, 56, 88)과 유적(X=104)에서 각각 1초 정도 멈추면 ‘태양의 문’ 발전 과제를 달성합니다. 출발점(X=0)으로 돌아오면 ‘귀환’도 달성합니다.">Head east along Z=0. Pause for about a second at each lit marker (X=24, 56, 88) and the ruins (X=104) to earn Sun Gate. Return to the start (X=0) to earn Home.</p>
+            <p data-ko="평화로움 난이도의 모험 모드입니다. 중앙 4청크를 보호하고 산맥, 도로, 퀘스트 경로를 고정합니다.">Play in peaceful adventure mode. Mountains, roads and the quest route are required. Four central chunks stay protected.</p>
+            <details class="quest-guide">
+              <summary data-ko="퀘스트 진행 방법">How to play</summary>
+              <p data-ko="Z=0 도로를 따라 동쪽으로 가세요. 표식 세 곳(X=24, 56, 88)과 유적(X=104)에서 각각 잠시 멈추면 ‘태양의 문’을 달성합니다. 출발점(X=0)으로 돌아오면 ‘귀환’도 달성합니다.">Head east along Z=0. Pause at each marker (X=24, 56, 88) and the ruins (X=104) to earn Sun Gate. Return to the start (X=0) to earn Home.</p>
+            </details>
           </div>
         </div>
-        <p class="size-guide" data-ko="한 변은 128블록부터 4,096블록까지 32블록 단위로, 백업 간격은 1시간부터 168시간까지 설정할 수 있습니다.">Choose a side length of 128 to 4,096 blocks in multiples of 32 and a backup interval of 1 to 168 hours.</p>
-        <p data-ko="버전을 선택하면 예제 JSON과 명령이 함께 바뀝니다. 표시된 경로에 JSON을 저장한 뒤 아래 명령으로 배포 설정을 검토하세요.">Selecting a version updates the JSON and commands. Save the JSON at the path shown and preview your deployment with this command.</p>
-        <code class="example-command">python -B -m mcagent deploy examples/city.json --dry-run</code>
-        <details class="deploy-guide">
-          <summary data-ko="승인 후 배포 명령 보기">Show deployment command</summary>
-          <p><span data-ko="점검 결과의 blockers가 비어 있고 설계를 승인한 뒤 ">Clear all blockers and approve the design. If you agree to the </span><a href="https://www.minecraft.net/en-us/eula" data-ko="마인크래프트 약관">Minecraft EULA</a><span data-ko="에 동의한 경우에만 실행하세요. 운영자 전용 터미널에서 CITY_SHA256을 검토한 city_sha256 값으로 바꾸세요.">, replace CITY_SHA256 with the reviewed city_sha256 and run this in a private terminal.</span></p>
-          <code class="deploy-command">python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula</code>
-        </details>
+        <div class="map-editor" role="group" aria-labelledby="settings-title" hidden>
+          <div class="editor-heading">
+            <h3 id="settings-title" data-ko="월드 설정">World settings</h3>
+            <button type="button" class="reset-map">
+              <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2v5h5M2 7a6 6 0 1 1 1 5"/></svg>
+              <span data-ko="기본값 복원">Reset settings</span>
+            </button>
+          </div>
+          <div class="map-field">
+            <label for="map-seed" data-ko="월드 시드">World seed</label>
+            <div class="seed-row">
+              <input id="map-seed" name="seed" type="text" autocomplete="off" spellcheck="false" required aria-describedby="seed-error">
+              <button type="button" class="random-seed">
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M1 1h14v14H1zm3 3v2h2V4zm6 0v2h2V4zM7 7v2h2V7zm-3 3v2h2v-2zm6 0v2h2v-2z"/></svg>
+                <span data-ko="무작위">Random</span>
+              </button>
+            </div>
+            <small id="seed-error" class="field-error" hidden data-ko="-9223372036854775808부터 9223372036854775807까지의 정수를 입력하세요.">Enter an integer from -9223372036854775808 to 9223372036854775807.</small>
+          </div>
+          <div class="field-pair">
+            <div class="map-field">
+              <label for="map-size" data-ko="맵 한 변 (블록)">Map side (blocks)</label>
+              <input id="map-size" name="size" type="number" min="128" max="4096" step="32" required aria-describedby="size-hint">
+              <small id="size-hint"><span id="min-size">128</span><span data-ko="부터 4,096까지 · 32 단위"> to 4,096 in steps of 32</span></small>
+            </div>
+            <div class="map-field" hidden>
+              <label for="map-difficulty" data-ko="난이도">Difficulty</label>
+              <select id="map-difficulty" name="difficulty">
+                <option value="peaceful" data-ko="평화로움">Peaceful</option>
+                <option value="easy" data-ko="쉬움">Easy</option>
+                <option value="normal" data-ko="보통">Normal</option>
+                <option value="hard" data-ko="어려움">Hard</option>
+              </select>
+            </div>
+            <div class="map-field">
+              <label for="backup-hours" data-ko="백업 간격 (시간)">Backup interval (hours)</label>
+              <input id="backup-hours" name="backup_hours" type="number" min="1" max="168" step="1" required aria-describedby="backup-hint">
+              <small id="backup-hint" data-ko="1시간부터 168시간까지">1 to 168 whole hours</small>
+            </div>
+          </div>
+          <fieldset class="map-features">
+            <legend data-ko="지형 및 건축물">Terrain and structures</legend>
+            <div class="feature-options">
+              <label><input name="features" type="checkbox" value="mountains"><span data-ko="산맥">Mountains</span></label>
+              <label><input name="features" type="checkbox" value="river"><span data-ko="강">River</span></label>
+              <label><input name="features" type="checkbox" value="roads"><span data-ko="도로">Roads</span></label>
+              <label><input name="features" type="checkbox" value="houses"><span data-ko="주택">Houses</span></label>
+              <label><input name="features" type="checkbox" value="market"><span data-ko="시장">Market</span></label>
+              <label><input name="features" type="checkbox" value="castle"><span data-ko="성">Castle</span></label>
+            </div>
+            <small class="flat-hint" hidden data-ko="모두 해제하면 평지만 생성합니다.">With nothing selected, the map stays flat.</small>
+          </fieldset>
+          <div class="map-coverage" aria-live="polite">
+            <strong></strong><span data-ko="블록">blocks</span>
+            <span class="chunk-count"><b></b> <span data-ko="청크 생성">chunks to generate</span></span>
+          </div>
+        </div>
         <div class="example-links">
+          <a class="link jump-config" href="#map-preview" data-ko="JSON 보기 ↓" hidden>View JSON ↓</a>
           <a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/city.json" class="link example-file"><span data-ko="원본 예제 열기">Open original example</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
           <a class="link" href="#modpacks" data-ko="모드팩 설치와 호환성 검사">Install and check modpacks</a>
         </div>
@@ -643,8 +750,15 @@ python -B -m mcagent daemon status</code></pre>
             </ul>
           </div>
         </div>
-        <div class="console config">
-          <div class="console-head"><span id="example-path">examples/city.json</span></div>
+        <div class="console config" id="map-preview">
+          <div class="console-head">
+            <span id="example-path">examples/city.json</span>
+            <button class="download-map" type="button" hidden>
+              <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4"/></svg>
+              <span data-ko="저장">Save JSON</span>
+            </button>
+          </div>
+          <p class="invalid-map" role="alert" hidden data-ko="표시된 입력값을 수정하면 JSON과 배포 명령이 다시 표시됩니다.">Check the highlighted fields to preview the JSON and deployment commands.</p>
           <pre id="example-json" aria-labelledby="example-path"><code data-example="city">{
   "minecraft_version": <em id="map-version">"26.4.1"</em>,
   "size": <em>1024</em>,
@@ -654,6 +768,17 @@ python -B -m mcagent daemon status</code></pre>
   "backup_hours": <em>24</em>
 }</code></pre>
         </div>
+        <div class="map-commands">
+          <p class="original-hint" data-ko="프로젝트 폴더에서 아래 명령으로 배포 설정을 검토하세요.">Preview this configuration from the project folder.</p>
+          <p class="custom-hint" hidden data-ko="위 파일명으로 JSON을 프로젝트 폴더에 저장한 뒤 아래 명령으로 다시 검토하세요.">Save the JSON in the project folder with the filename above, then run a new preview.</p>
+          <code class="example-command">python -B -m mcagent deploy examples/city.json --dry-run</code>
+          <details class="deploy-guide">
+            <summary data-ko="승인 후 배포 명령 보기">Show deployment command</summary>
+            <p><span data-ko="점검 결과의 blockers가 비어 있고 설계를 승인한 뒤 ">Clear all blockers and approve the design. If you agree to the </span><a href="https://www.minecraft.net/en-us/eula" data-ko="마인크래프트 약관">Minecraft EULA</a><span data-ko="에 동의한 경우에만 실행하세요. 운영자 전용 터미널에서 CITY_SHA256을 검토한 city_sha256 값으로 바꾸세요.">, replace CITY_SHA256 with the reviewed city_sha256 and run this in a private terminal.</span></p>
+            <code class="deploy-command">python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula</code>
+          </details>
+        </div>
+        <a class="link jump-config" href="#example" data-ko="설정으로 돌아가기 ↑" hidden>Back to settings ↑</a>
         <!-- Keep full examples available offline. tests/test_bundle.py checks them against examples/. -->
         <template data-example="village">{
   "minecraft_version": <em id="map-version">"26.4.1"</em>,
@@ -735,22 +860,104 @@ const picker = example.querySelector('.type-picker');
 const versions = example.querySelector('.versions');
 const codeSample = example.querySelector('#example-json code');
 const exampleFile = example.querySelector('.example-file');
-const samples = new Map([['city', codeSample.cloneNode(true)]]);
+const editor = example.querySelector('.map-editor');
+const seed = editor.querySelector('[name="seed"]');
+const size = editor.querySelector('[name="size"]');
+const hours = editor.querySelector('[name="backup_hours"]');
+const difficulty = editor.querySelector('[name="difficulty"]');
+const features = editor.querySelector('.map-features');
+const choices = [...features.querySelectorAll('input')];
+const coverage = editor.querySelector('.map-coverage');
+const pathLabel = example.querySelector('#example-path');
+const download = example.querySelector('.download-map');
+const samples = new Map([['city', JSON.parse(codeSample.textContent)]]);
 for (const template of example.querySelectorAll('template[data-example]')) {
-  samples.set(template.dataset.example, template.content);
+  samples.set(template.dataset.example, JSON.parse(template.content.textContent));
 }
-const initialVersion = JSON.parse(codeSample.querySelector('#map-version').textContent);
-function updateMapVersion() {
+const initialVersion = samples.get('city').minecraft_version;
+const drafts = new Map();
+let currentType;
+
+// A signed 64-bit seed can exceed Number's exact range. Only emit its validated
+// decimal digits as a JSON number, including in clipboard and downloaded text.
+function renderMap(settings) {
+  const lines = document.createDocumentFragment();
+  lines.append('{\n');
+  const entries = Object.entries(settings);
+  entries.forEach(([key, value], index) => {
+    lines.append('  "' + key + '": ');
+    if (Array.isArray(value)) {
+      lines.append(JSON.stringify(value).replaceAll(',', ', '));
+    } else {
+      const token = document.createElement('em');
+      if (key === 'minecraft_version') token.id = 'map-version';
+      token.textContent = key === 'seed' ? value : JSON.stringify(value);
+      lines.append(token);
+    }
+    lines.append(index === entries.length - 1 ? '\n}' : ',\n');
+  });
+  codeSample.replaceChildren(lines);
+}
+
+function updateMap() {
+  const sample = samples.get(currentType);
+  const draft = {seed: seed.value, backup_hours: hours.value};
+  if (!size.disabled) draft.size = size.value;
+  if (!difficulty.disabled) draft.difficulty = difficulty.value;
+  if (!features.disabled) {
+    draft.features = choices.filter(box => box.checked).map(box => box.value);
+    editor.querySelector('.flat-hint').hidden = draft.features.length !== 0;
+  }
+  drafts.set(currentType, draft);
+
+  const raw = seed.value.trim();
+  const number = /^[+-]?\d{1,19}$/.test(raw) ? BigInt(raw) : null;
+  const seedOK = number !== null && BigInt.asIntN(64, number) === number;
+  const sizeOK = size.disabled || (/^\d+$/.test(size.value) && size.validity.valid);
+  const hoursOK = /^\d+$/.test(hours.value) && hours.validity.valid;
+  const valid = seedOK && sizeOK && hoursOK;
+  seed.setAttribute('aria-invalid', String(!seedOK));
+  size.setAttribute('aria-invalid', String(!sizeOK));
+  hours.setAttribute('aria-invalid', String(!hoursOK));
+  editor.querySelector('#seed-error').hidden = seedOK;
+  coverage.hidden = size.disabled || !sizeOK;
+  if (!coverage.hidden) {
+    const side = Number(size.value);
+    const formatted = side.toLocaleString('en-US');
+    coverage.querySelector('strong').textContent = formatted + ' × ' + formatted;
+    // All three bounded examples reserve the central four chunks.
+    coverage.querySelector('b').textContent = ((side / 16) ** 2 - 4).toLocaleString('en-US');
+  }
+
+  const panel = example.querySelector('.map-commands');
+  panel.hidden = !valid;
+  panel.querySelector('.deploy-guide').open = false;
+  example.querySelector('.invalid-map').hidden = valid;
+  example.querySelector('.config pre').hidden = !valid;
+  download.disabled = example.querySelector('.config .copy').disabled = !valid;
+  if (!valid) {
+    codeSample.replaceChildren();
+    pathLabel.textContent = 'my-' + currentType + '.json';
+    return;
+  }
+
+  const settings = {...sample, ...draft, seed: number.toString(), backup_hours: Number(hours.value)};
+  if (!size.disabled) settings.size = Number(size.value);
+  const edited = JSON.stringify(settings) !== JSON.stringify({...sample, seed: String(sample.seed)});
   const selected = versions.querySelector('input:checked').value;
-  codeSample.querySelector('#map-version').textContent = JSON.stringify(selected);
-  const file = example.querySelector('#example-path').textContent;
+  settings.minecraft_version = selected;
+  renderMap(settings);
+  const file = edited ? 'my-' + currentType + '.json' : 'examples/' + currentType + '.json';
+  pathLabel.textContent = file;
+  panel.querySelector('.custom-hint').hidden = !edited;
+  panel.querySelector('.original-hint').hidden = edited;
   const override = selected === initialVersion ? '' : ' --version ' + selected;
   const command = 'python -B -m mcagent deploy ' + file + override;
-  example.querySelector('.example-command').textContent = command + ' --dry-run';
-  example.querySelector('.deploy-command').textContent = command + ' --approve CITY_SHA256 --accept-eula';
-  example.querySelector('.deploy-guide').open = false;
+  panel.querySelector('.example-command').textContent = command + ' --dry-run';
+  panel.querySelector('.deploy-command').textContent = command + ' --approve CITY_SHA256 --accept-eula';
 }
-for (const item of document.querySelectorAll('.version-row li')) {
+
+for (const item of versions.querySelectorAll('li')) {
   const label = document.createElement('label');
   const radio = document.createElement('input');
   const number = document.createElement('span');
@@ -759,26 +966,47 @@ for (const item of document.querySelectorAll('.version-row li')) {
   radio.value = number.textContent = item.textContent;
   radio.checked = radio.value === initialVersion;
   radio.setAttribute('aria-describedby', item.parentElement.getAttribute('aria-labelledby'));
-  radio.onchange = updateMapVersion;
+  radio.onchange = updateMap;
   label.append(radio, number);
   item.replaceChildren(label);
 }
 function showExample() {
-  const type = picker.querySelector('input:checked').value;
+  currentType = picker.querySelector('input:checked').value;
   for (const profile of example.querySelectorAll('.profile-info')) {
-    profile.hidden = profile.dataset.type !== type;
+    profile.hidden = profile.dataset.type !== currentType;
   }
   const file = example.querySelector('.profile-info:not([hidden])').dataset.file;
-  codeSample.replaceChildren(...samples.get(type).cloneNode(true).childNodes);
-  codeSample.dataset.example = type;
-  example.querySelector('.size-guide').hidden = type !== 'city' && type !== 'village';
-  example.querySelector('#example-path').textContent = 'examples/' + file;
   exampleFile.href = new URL(file, exampleFile.href).href;
-  updateMapVersion();
+  codeSample.dataset.example = currentType;
+  const values = drafts.get(currentType) || samples.get(currentType);
+  seed.value = values.seed;
+  hours.value = values.backup_hours;
+  size.disabled = size.parentElement.hidden = currentType === 'survival';
+  size.min = editor.querySelector('#min-size').textContent = currentType === 'quest' ? '256' : '128';
+  size.value = values.size ?? '';
+  difficulty.disabled = difficulty.parentElement.hidden = currentType !== 'survival';
+  difficulty.value = values.difficulty || 'normal';
+  features.disabled = features.hidden = currentType !== 'city' && currentType !== 'village';
+  for (const box of choices) box.checked = values.features?.includes(box.value) ?? false;
+  updateMap();
 }
 picker.onchange = showExample;
-picker.hidden = false;
-showExample();
+editor.oninput = updateMap;
+editor.querySelector('.reset-map').onclick = () => {
+  drafts.delete(currentType);
+  showExample();
+};
+editor.querySelector('.random-seed').onclick = () => {
+  seed.value = crypto.getRandomValues(new BigInt64Array(1))[0].toString();
+  updateMap();
+};
+download.onclick = () => {
+  const link = document.createElement('a');
+  link.download = pathLabel.textContent.split('/').pop();
+  link.href = URL.createObjectURL(new Blob([codeSample.textContent + '\n'], {type: 'application/json'}));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
 // The quick start links specifically to the city walkthrough.
 document.querySelector('#quick-start a[href="#example"]').onclick = () => {
   picker.querySelector('[value="city"]').click();
@@ -793,7 +1021,12 @@ for (const panel of document.querySelectorAll('.console')) {
   label.textContent = label.dataset[document.documentElement.lang];
   let timer;
   const resetCopy = () => { label.textContent = label.dataset[document.documentElement.lang]; };
-  if (panel.classList.contains('config')) example.addEventListener('change', resetCopy);
+  if (panel.classList.contains('config')) {
+    example.addEventListener('input', resetCopy);
+    editor.addEventListener('click', event => {
+      if (event.target.closest('button')) resetCopy();
+    });
+  }
   button.onclick = async () => {
     const code = panel.querySelector('pre code');
     const text = code.textContent;
@@ -817,6 +1050,9 @@ for (const panel of document.querySelectorAll('.console')) {
   panel.querySelector('.console-head').append(button);
   labels.push(label);
 }
+showExample();
+picker.hidden = editor.hidden = download.hidden = false;
+for (const link of example.querySelectorAll('.jump-config')) link.hidden = false;
 function replay() {
   lever.setAttribute('aria-pressed', 'true');
   flow.classList.remove('running','off');

@@ -28,7 +28,7 @@ The map examples target **Java Edition 26.4.1** with Java 25. Choose from [27 ma
 
 ## Quick start
 
-Use **Git**, **Python 3.11+** with pip and a local **Codex** client. Choose one file from the table above. Replace `examples/city.json` with your chosen path in the prompt and commands below. Steps 1-3 run without downloading Minecraft, creating a world or connecting to a server.
+Use **Git**, **Python 3.11+** with pip and a local **Codex** client. Choose an example above or [customize a map](#customize-the-map). Replace `examples/city.json` with your chosen path in the prompt and commands below. Steps 1-3 run without downloading Minecraft, creating a world or connecting to a server.
 
 ### 1. Clone the repository
 
@@ -56,7 +56,7 @@ The skill reviews the supplied file without changing it and stops after reportin
 
 ### 3. Preview on the server host
 
-Run the line for your chosen world on the server host, using the operator account.
+On the server host, use the operator account to run the editor's preview command or the line for your chosen example.
 
 ```sh
 python -B -m mcagent deploy examples/city.json --dry-run
@@ -65,7 +65,7 @@ python -B -m mcagent deploy examples/survival.json --dry-run
 python -B -m mcagent deploy examples/quest.json --dry-run
 ```
 
-Expect `"dry_run":true`. City, village and quest protect four central chunks and generate 4,092, 60 and 252 chunks respectively. Survival reports **zero offline chunks** because Vanilla generates its terrain and structures.
+Expect `"dry_run":true`. The default city, village and quest examples protect four central chunks and generate 4,092, 60 and 252 chunks respectively. Resizing the map changes these generation counts. Survival reports **zero offline chunks** because Vanilla generates its terrain and structures.
 
 | Preview field | What to check |
 | --- | --- |
@@ -105,7 +105,13 @@ By default the server listens on `127.0.0.1:25565` with an empty allowlist. Keep
 
 ## Customize the map
 
-Before deployment, ask Codex to adapt your chosen file. For example, paste this into chat.
+Open [Design your map](https://protocol314.github.io/MC-Agent-Server/?lang=en#example) and choose a server type and Minecraft version. The JSON updates as you edit. Switching types keeps each draft while the page stays open. Reset restores the current type's defaults and keeps the shared version.
+
+Set the seed and backup interval for any profile. For city and village, choose the side length and toggle terrain and buildings. For survival, select a difficulty for the natural world. For quest, change the side length while keeping the fixed route. The editor preserves the four central chunks on all three flat maps.
+
+Correct any errors to enable copying and downloading. Save the edited JSON in the repository root as shown in the editor (`my-city.json`, `my-village.json`, `my-survival.json` or `my-quest.json`). Run the matching `--dry-run` command after every change and review the new `city_sha256` before deployment.
+
+You can also ask Codex to adapt a file. For example, paste this into chat.
 
 ```text
 Use $mc-server to create my-city.json from examples/city.json.
@@ -121,10 +127,10 @@ Use `my-city.json` in **both** the preview and deploy commands. Check for skippe
 | `minecraft_version` | Exact [supported release](docs/server-provisioning.md#managed-versions) string such as `"1.20.1"` or `"26.4.1"`. Required for survival and quest. Legacy city and village files without it keep their 1.21.7 target and digest. |
 | `server_type` | Use `"survival"` or `"quest"` for those profiles. Omit for city and village. |
 | `seed` | Signed 64-bit integer for repeatable terrain |
-| `backup_hours` | 1 to 168 hours, default 24 |
+| `backup_hours` | 1 to 168 whole hours. Defaults to 24 if omitted. |
 | `difficulty` | Survival only. Choose `peaceful`, `easy`, `normal` (default) or `hard`. Quest uses peaceful adventure mode. |
 | `size` | City and village start at 128 blocks per side, quest at 256. Maximum 4,096 in multiples of 32. |
-| `features` | City and village allow any subset of `mountains`, `river`, `roads`, `houses`, `market` and `castle`. Quest requires exactly `mountains`, `roads` and `quest_route`. |
+| `features` | City and village allow any subset of `mountains`, `river`, `roads`, `houses`, `market` and `castle`, including `[]` for a plain flat map. Quest requires exactly `mountains`, `roads` and `quest_route`. |
 | `protected_chunks` | Boxes `[x0, z0, x1, z1]` in chunks. Include the start and exclude the end. Keep the [quest route](docs/server-types.md#play-the-quest) clear. |
 
 Omit `size`, `features` and `protected_chunks` for survival. Use `deploy` directly for both survival and quest so the installer sets up the correct world and game mode.

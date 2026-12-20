@@ -6,6 +6,7 @@ import unittest
 from html.parser import HTMLParser
 
 from mcagent.modpack import MANIFESTS, MODRINTH_LOADERS
+from mcagent.profiles import DIFFICULTIES
 from mcagent.versions import RELEASES
 from mcagent.world import generator
 from tools.check_plan import ROOT, SAMPLE, check, load_plan, unique_keys
@@ -17,6 +18,10 @@ class MapExamples(HTMLParser):
         super().__init__()
         self.choices = []
         self.profiles = []
+        self.fields = {}
+        self.features = []
+        self.difficulties = []
+        self.in_difficulty = False
         self.version_fields = []
         self.snippets = []
         self.capture = None
@@ -25,6 +30,14 @@ class MapExamples(HTMLParser):
         attrs = dict(attrs)
         if tag == "input" and attrs.get("type") == "radio" and attrs.get("name") == "server-type":
             self.choices.append((attrs.get("value"), "checked" in attrs))
+        if tag == "input" and attrs.get("name") in ("seed", "size", "backup_hours"):
+            self.fields[attrs["name"]] = attrs
+        if tag == "input" and attrs.get("name") == "features" and attrs.get("type") == "checkbox":
+            self.features.append(attrs.get("value"))
+        if tag == "select":
+            self.in_difficulty = attrs.get("name") == "difficulty"
+        if tag == "option" and self.in_difficulty:
+            self.difficulties.append(attrs.get("value"))
         if "profile-info" in attrs.get("class", "").split():
             self.profiles.append((attrs.get("data-type"), attrs.get("data-file")))
         if tag in ("code", "template") and "data-example" in attrs:
@@ -39,6 +52,8 @@ class MapExamples(HTMLParser):
             self.snippets[-1][1].append(data)
 
     def handle_endtag(self, tag):
+        if tag == "select":
+            self.in_difficulty = False
         if tag == self.capture:
             self.capture = None
 
@@ -105,6 +120,27 @@ class BundleTests(unittest.TestCase):
                 for version in RELEASES:
                     pieces[version_fields[kind]] = json.dumps(version)
                     self.assertEqual(json.loads("".join(pieces)), {**shown, "minecraft_version": version})
+
+    def test_map_editor_matches_deployment_settings(self):
+        page = MapExamples()
+        page.feed((ROOT / "index.html").read_text(encoding="utf-8"))
+        page.close()
+        # A browser number input would round large signed 64-bit seeds.
+        self.assertEqual(page.fields["seed"]["type"], "text")
+        self.assertCountEqual(page.difficulties, DIFFICULTIES)
+        self.assertCountEqual(page.features, generator.FEATURES)
+        for name, limits in (("size", (128, 4096, 32)), ("backup_hours", (1, 168, 1))):
+            control = page.fields[name]
+            self.assertEqual(control["type"], "number")
+            self.assertEqual(tuple(int(control[key]) for key in ("min", "max", "step")), limits)
+        for kind in ("city", "village"):
+            defaults = generator.specification(self.examples / f"{kind}.json")
+            # The order of checked controls participates in the approval digest.
+            self.assertEqual([f for f in page.features if f in defaults["features"]], defaults["features"])
+        for kind in ("city", "village", "quest"):
+            spec = generator.specification(self.examples / f"{kind}.json")
+            self.assertEqual(spec["protected_chunks"], [[-1, -1, 1, 1]])
+            self.assertEqual(generator.design(spec)["chunks"], (spec["size"] // 16) ** 2 - 4)
 
     def test_homepage_marks_match_offline_pack_inspection(self):
         page = (ROOT / "index.html").read_text(encoding="utf-8")
