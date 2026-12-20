@@ -40,6 +40,20 @@ class BundleTests(unittest.TestCase):
                                  (profile.java, profile.data_version, profile.protocol))
                 self.assertNotIn("unsupported", support.lower())
 
+    def test_homepage_versions_match_java_minimums_and_city_example(self):
+        page = (ROOT / "index.html").read_text(encoding="utf-8")
+        groups = re.findall(r'<strong id="java(\d+)">Java (\d+)\+</strong>\s*'
+                            r'<ul aria-labelledby="java\1">(.*?)</ul>', page, re.S)
+        versions = []
+        for group, minimum, items in groups:
+            self.assertEqual(group, minimum)
+            for version in re.findall(r"<li>([^<]+)</li>", items):
+                self.assertEqual(RELEASES[version].java, int(minimum), version)
+                versions.append(version)
+        self.assertCountEqual(versions, RELEASES.keys())
+        example = load_plan(self.examples / "city.json")
+        self.assertIn(f'<em id="map-version">"{example["minecraft_version"]}"</em>', page)
+
     def test_homepage_marks_match_offline_pack_inspection(self):
         page = (ROOT / "index.html").read_text(encoding="utf-8")
         images = re.findall(r'<img [^>]*src="(assets/logos/[^"]+)"', page)
@@ -96,6 +110,9 @@ class BundleTests(unittest.TestCase):
         with self.subTest(path=path.relative_to(ROOT)):
             self.assertNotIn("\u2014", content)
             self.assertEqual(content.count("```") % 2, 0)
+            # GitHub treats pairs of unescaped range markers as strikethrough.
+            prose = re.sub(r"```.*?```|`[^`]*`", "", content, flags=re.S)
+            self.assertNotRegex(prose, r"\d~\d")
             for snippet in re.findall(r"```json\n(.*?)```", content, re.S):
                 json.loads(snippet)
             for destination in re.findall(r"\]\(([^)]+)\)", content):

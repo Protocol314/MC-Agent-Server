@@ -21,12 +21,12 @@
 
 | 바닐라 자바 에디션 | 필요한 Java | 상태 확인 |
 | --- | --- | --- |
-| 1.19.4, 1.20~1.20.2 | 17 이상 | 게임 시간 변화로 초당 틱 수 추정 |
-| 1.20.3~1.20.4 | 17 이상 | 틱 시간 및 백분위수 |
-| 1.20.5~1.20.6, 1.21~1.21.11 | 21 이상 | 틱 시간 및 백분위수 |
+| 1.19.4, 1.20\~1.20.2 | 17 이상 | 게임 시간 변화로 초당 틱 수 추정 |
+| 1.20.3\~1.20.4 | 17 이상 | 틱 시간 및 백분위수 |
+| 1.20.5\~1.20.6, 1.21\~1.21.11 | 21 이상 | 틱 시간 및 백분위수 |
 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4, 26.4.1 | 25 이상 | 틱 시간 및 백분위수 |
 
-[전체 정식판별 Java·DataVersion·프로토콜 대조표](server-provisioning.md#managed-versions)는 2026년 12월 20일 기준입니다. 로드된 청크를 확인하는 명령이 [1.19.4](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-19-4)부터 제공되므로 그보다 오래된 버전은 지원 범위에서 제외했습니다. 26.1~26.4.1은 모두 Java 25 이상이 필요합니다. 스냅샷, `latest` 및 다른 배포판의 자동 설치는 지원하지 않습니다.
+[전체 정식판별 Java·DataVersion·프로토콜 대조표](server-provisioning.md#managed-versions)는 2026년 12월 20일 기준입니다. 로드된 청크를 확인하는 명령이 [1.19.4](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-19-4)부터 제공되므로 그보다 오래된 버전은 지원 범위에서 제외했습니다. 26.1\~26.4.1은 모두 Java 25 이상이 필요합니다. 스냅샷, `latest` 및 다른 배포판의 자동 설치는 지원하지 않습니다.
 
 - 맵 설정 JSON에 `"minecraft_version": "1.20.1"`처럼 정확한 버전을 지정하세요. `deploy`와 `generate`에서 `--version`을 쓰면 원본 파일을 수정하지 않고 그 명령에만 지정한 버전을 우선 적용합니다. 아래 명령 중 원하는 버전으로 미리보기 후 배포·재개 명령에도 같은 옵션을 붙이세요. 버전이 바뀌면 `city_sha256`이 달라집니다.
 
@@ -40,7 +40,7 @@ python -B -m mcagent deploy examples/city.json --version 26.3 --dry-run
 
 - 버전이 없는 예전 도시 파일은 1.21.7로 해석하며 기존 해시를 유지합니다. 작업을 이어갈 때는 당시 검토한 원본을 사용하세요. 기존 월드를 자동 변환하지 않습니다. 다른 버전으로 새로 설치할 때는 운영 계정의 홈을 분리하세요.
 - 단독 설치의 기본값은 26.4.1입니다. `python -B -m mcagent install --version 1.20.1 --dry-run`처럼 도시와 같은 버전을 지정하세요. 1.21.7 설치를 재개할 때도 `--version 1.21.7`을 붙이세요. 버전 기록이 없는 기존 백업은 1.21.7 전용이며 다른 버전의 백업은 복원할 수 없습니다. Alpine Linux ARM64에서 Java 17을 쓸 때는 설치된 Java를 `JAVA_HOME`으로 지정하세요.
-- `health_probe`가 `gametime`이면 약 1초 간격으로 게임 시간을 확인해 `estimated_tps`를 계산합니다. 18~22 범위를 벗어나면 자동 작업을 보류합니다. 개별 틱 지연 시간인 `mspt`와 `p95_mspt`는 측정할 수 없어 `null`입니다. 1.20.3부터는 `tick_query`로 직접 확인합니다.
+- `health_probe`가 `gametime`이면 약 1초 간격으로 게임 시간을 확인해 `estimated_tps`를 계산합니다. 18\~22 범위를 벗어나면 자동 작업을 보류합니다. 개별 틱 지연 시간인 `mspt`와 `p95_mspt`는 측정할 수 없어 `null`입니다. 1.20.3부터는 `tick_query`로 직접 확인합니다.
 
 ## 기존 멀티플레이 모드팩 확인
 
@@ -82,7 +82,7 @@ python -B -m mcagent modpack-install ../pack.mrpack ../modded-server --with-runt
 
 ### Java와 모드 로더 자동 설치
 
-- [지원하는 게임 버전](server-provisioning.md#managed-versions)에서 **1.19.4~1.20.4는 Java 17, 1.20.5~1.21.11은 Java 21, 26.1~26.4.1은 Java 25**부터 검사합니다. 미리 검토한 17·21·25 중 모드 선언 검사에 통과한 가장 낮은 버전을 선택합니다. 팩 설명에 특정 Java가 필요하다고 적혀 있다면 양쪽 명령에 `--java 21`처럼 지정하세요. 조건에 맞는 후보가 없으면 중단합니다. 선언만으로 판단하기 어려운 항목은 `warnings`를 확인하세요.
+- [지원하는 게임 버전](server-provisioning.md#managed-versions)에서 **1.19.4\~1.20.4는 Java 17, 1.20.5\~1.21.11은 Java 21, 26.1\~26.4.1은 Java 25**부터 검사합니다. 미리 검토한 17·21·25 중 모드 선언 검사에 통과한 가장 낮은 버전을 선택합니다. 팩 설명에 특정 Java가 필요하다고 적혀 있다면 양쪽 명령에 `--java 21`처럼 지정하세요. 조건에 맞는 후보가 없으면 중단합니다. 선언만으로 판단하기 어려운 항목은 `warnings`를 확인하세요.
 - 운영체제와 CPU에 맞는 Temurin 배포본과 Mojang 서버 파일의 SHA-256을 대조합니다. Java는 `.mcagent-runtime/` 안에만 설치합니다. 시스템 Java와 `JAVA_HOME`은 그대로 유지합니다. 지원하지 않는 게임 버전이나 플랫폼에서는 모드 파일 설치와 오프라인 검사를 이용하세요.
 - [Fabric](https://fabricmc.net/use/server/)과 [Quilt](https://quiltmc.org/en/install/server/)는 고정한 공식 설치 프로그램의 해시를, [Forge](https://files.minecraftforge.net/)와 [NeoForge](https://docs.neoforged.net/user/docs/server/)는 공식 Maven의 SHA-256과 설치 파일 내부의 게임·로더 버전을 확인합니다. 팩이 지정한 조합이 실제로 배포되어 있어야 합니다. 파일이나 해시가 없거나 설치 구조가 맞지 않으면 중단합니다.
 - 지원 범위에서 Forge는 1.20.5와 1.21.2를 제외하며, NeoForge는 1.20.1부터 지원합니다. 1.20.1용 NeoForge는 CurseForge의 `neoforge-1.20.1-47.1.106`과 Modrinth의 `47.1.106` 표기를 같은 버전으로 인식합니다.
@@ -152,7 +152,7 @@ $mc-server로 프로젝트 에이전트 6명과 examples/city.json을 검토하�
 
 도시와 마을 모두 중앙 4청크를 보호합니다. 생성 대상은 도시가 4,092청크, 마을이 60청크입니다.
 
-서버를 설치할 PC에서 `python -B -m mcagent deploy examples/city.json --dry-run`으로 [도시 명세](../examples/city.json)를 확인하세요. 이 명령은 설치나 월드 생성을 수행하지 않습니다. `java_source`와 `blockers`에서 Java, 포트, 디스크 여유 4 GiB, 가용 메모리 2 GiB 조건을 확인하고 문제를 해결하세요. 크기는 128~4,096 블록 사이의 32 배수이며 백업 간격은 1~168시간입니다.
+서버를 설치할 PC에서 `python -B -m mcagent deploy examples/city.json --dry-run`으로 [도시 명세](../examples/city.json)를 확인하세요. 이 명령은 설치나 월드 생성을 수행하지 않습니다. `java_source`와 `blockers`에서 Java, 포트, 디스크 여유 4 GiB, 가용 메모리 2 GiB 조건을 확인하고 문제를 해결하세요. 크기는 128\~4,096 블록 사이의 32 배수이며 백업 간격은 1\~168시간입니다.
 
 [약관](https://www.minecraft.net/en-us/eula)을 검토하고 동의한 운영자는 전용 터미널에서 `python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula`의 `CITY_SHA256`을 미리보기에서 검토한 `city_sha256` 64자리로 바꿔 실행합니다. `~/.mcagent/managed`에 로컬 전용 서버를 설치하고 호환 Java가 없으면 전용 JRE를 받습니다. 서버와 RCON의 외부 접근을 차단하고 운영 폴더를 비공개로 유지하세요.
 
@@ -180,7 +180,7 @@ python -B -m mcagent preview ../lamp-job
 
 ## 실제 서버 준비
 
-1. 운영 권한이 있는 비공개 테스트 복사본에서 먼저 확인하세요. 기준 환경은 영문 응답을 보내는 Vanilla Java 1.19.4~1.21.11과 26.1~26.4.1입니다. `--build`는 운영자가 입력하는 식별자이며 서버 버전을 자동으로 확인하지 않습니다. [운영 가이드](controller.md)에서 지원 범위와 중단 조건을 확인하세요.
+1. 운영 권한이 있는 비공개 테스트 복사본에서 먼저 확인하세요. 기준 환경은 영문 응답을 보내는 Vanilla Java 1.19.4\~1.21.11과 26.1\~26.4.1입니다. `--build`는 운영자가 입력하는 식별자이며 서버 버전을 자동으로 확인하지 않습니다. [운영 가이드](controller.md)에서 지원 범위와 중단 조건을 확인하세요.
 2. 복구를 시험한 백업, 월드와 리비전, 보호 구역, 변경 권한을 대조하세요. 일반 접속을 차단하고 플레이어를 모두 내보낸 다음 다른 편집 작업을 중단하세요. 물, 레드스톤, 엔티티, 조명 등 주변 영향도 확인하세요. 컨트롤러는 소유권 플러그인이나 백업 상태를 조회하지 않습니다.
 3. [RCON](https://minecraft.wiki/w/Server.properties)은 비밀번호까지 평문으로 전송합니다. 방화벽으로 외부 접근부터 막고 서버의 비공개 `server.properties`에 `enable-rcon=true`, `rcon.port=25575`, `broadcast-rcon-to-ops=false`와 고유한 인쇄 가능 ASCII 비밀번호 `rcon.password`를 설정하세요. 인증은 유지합니다. 컨트롤러는 `127.0.0.1`로만 연결합니다. 원격 서버에는 인증된 암호화 터널을 사용하세요.
 4. 빈 서버에서도 틱이 진행되도록 해당 빌드에서 지원하면 점검 중 `pause-when-empty-seconds=-1`로 설정하고 서버를 재시작하세요. 대상과 주변 청크가 모두 로드되어야 합니다. 예시 좌표라면 서버 콘솔의 `execute in minecraft:overworld run forceload query 24 -30`으로 강제 로드 상태를 확인하세요. 이미 생성하고 조사한 청크에 한해 필요하면 `execute in minecraft:overworld run forceload add 24 -30`을 실행하고 로드를 기다리세요. 인수는 블록 X와 Z입니다.

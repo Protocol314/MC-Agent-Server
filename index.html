@@ -140,6 +140,22 @@ code em{color:var(--green);font-style:normal}
 .example-copy p{margin:16px 0}
 .example-copy h2{margin-top:12px}
 .example-copy .link{width:fit-content}
+.example-settings{min-width:0}
+.version-head{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-bottom:12px}
+#example .version-head h3{font-size:18px;line-height:1.4}
+.version-head .link{font-size:13px;gap:5px;color:var(--green)}
+.version-head .link:hover{color:var(--white)}
+.versions{margin-bottom:20px}
+.version-row{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.version-row strong{font:700 13px/32px Consolas,monospace;color:var(--green);white-space:nowrap}
+.version-row ul{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.version-row li{font:14px/32px Consolas,monospace;text-align:center}
+.version-row label,.version-row span{display:block;position:relative}
+.version-row span{background:#202723;box-shadow:inset 0 0 0 1px #364039;color:#e5eee6}
+.version-row input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;z-index:1;cursor:pointer}
+.version-row label:hover span{box-shadow:inset 0 0 0 1px var(--green)}
+.version-row input:focus-visible+span{outline:2px solid white;outline-offset:2px}
+.version-row input:checked+span{background:var(--green);box-shadow:inset 0 -3px #5eaa34;color:var(--ink);font-weight:700}
 footer{border-top:1px solid var(--line)}
 footer .wrap{min-height:90px;gap:16px}
 footer .brand{font-size:24px}
@@ -171,6 +187,10 @@ html[lang=ko] .hero p{max-width:460px}
 @media(max-width:940px){
   header .wrap{height:66px}
   nav{display:none}
+}
+@media(min-width:881px) and (max-width:1110px),(max-width:620px){
+  .version-row{grid-template-columns:1fr}
+  .version-row strong{line-height:1.4}
 }
 @media(max-width:880px){
   .guide li,.example{grid-template-columns:minmax(0,1fr);gap:16px}
@@ -233,6 +253,8 @@ html[lang=ko] .hero p{max-width:460px}
   footer .wrap{min-height:72px}
 }
 @media(max-width:540px){
+  .version-row ul{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .version-row li{line-height:38px}
   .profiles{grid-template-columns:1fr;gap:17px;margin-top:20px}
   .profiles a{padding-top:12px}
   .profiles h3{margin:0 0 5px}
@@ -515,22 +537,49 @@ python -B -m mcagent daemon status</code></pre>
       <div class="example-copy">
         <div class="eyebrow" data-ko="맵 설정 · 도시 예제">Map settings · City example</div>
         <h2 data-ko="나만의 맵 설계">Design your map</h2>
-        <p data-ko="배포 전에 Codex에 지형과 건물을 요청하세요. 예제에는 산맥, 강, 도로, 주택, 시장, 성이 포함되어 있습니다. 한 변의 길이는 128~4,096 블록 사이의 32 배수로, 백업 간격은 1~168시간으로 정할 수 있습니다.">Ask Codex to change the terrain and buildings before deployment. The example includes mountains, a river, roads, houses, a market and a castle. Choose a side length of 128 to 4,096 blocks in multiples of 32 and a backup interval of 1 to 168 hours.</p>
-        <p data-ko="바닐라 정식판 1.19.4~1.21.11과 26.1~26.4.1을 선택할 수 있습니다. minecraft_version에 1.20.1이나 26.3처럼 정확한 버전을 문자열로 적으세요. 생략하면 1.21.7이 유지됩니다.">Choose a Vanilla release from 1.19.4 through 1.21.11 or 26.1 through 26.4.1. Set minecraft_version to an exact string such as 1.20.1 or 26.3. Omitting it preserves 1.21.7.</p>
+        <p data-ko="배포 전에 Codex에 지형과 건물을 요청하세요. 예제에는 산맥, 강, 도로, 주택, 시장, 성이 포함되어 있습니다. 한 변의 길이는 128블록부터 4,096블록까지 32블록 단위로, 백업 간격은 1시간부터 168시간까지 설정할 수 있습니다.">Ask Codex to change the terrain and buildings before deployment. The example includes mountains, a river, roads, houses, a market and a castle. Choose a side length of 128 to 4,096 blocks in multiples of 32 and a backup interval of 1 to 168 hours.</p>
+        <p><span data-ko="목록에서 마인크래프트 버전을 선택하면 예제의 ">Choose a Minecraft version from the list to update </span><code>minecraft_version</code><span data-ko=" 값이 바뀝니다. JSON을 복사해 맵 설정 파일에 저장하세요. 버전 항목을 생략하면 1.21.7이 적용됩니다."> in the example. Copy the JSON into your map file. Omitting this field preserves 1.21.7.</span></p>
         <p><a class="link" href="#modpacks" data-ko="모드팩 설치와 호환성 검사">Install and check modpacks</a></p>
         <p data-ko="마을을 만들려면 미리보기와 배포 명령에서 examples/city.json을 examples/village.json으로 바꾸세요. 맵마다 해당 파일로 검토한 city_sha256을 사용하세요.">For the village, replace examples/city.json with examples/village.json in both preview and deployment commands. Use the city_sha256 reviewed for the chosen map.</p>
         <a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/city.json" class="link"><span data-ko="예제 파일 열기">Open the example file</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
-      <div class="console config">
-        <div class="console-head">examples/city.json</div>
-        <pre><code>{
-  "minecraft_version": <em>"26.4.1"</em>,
+      <div class="example-settings">
+        <div class="versions" role="group" aria-labelledby="version-title">
+          <div class="version-head">
+            <h3 id="version-title" data-ko="지원 버전 · 바닐라 Java 에디션">Supported versions · Vanilla Java Edition</h3>
+            <a class="link version-guide" href="https://github.com/Protocol314/MC-Agent-Server/blob/main/docs/server-provisioning.md#managed-versions"><span data-ko="버전별 사양">Version details</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+          <div class="version-row">
+            <strong id="java25">Java 25+</strong>
+            <ul aria-labelledby="java25">
+              <li>26.4.1</li><li>26.4</li><li>26.3</li><li>26.2</li><li>26.1.2</li><li>26.1.1</li><li>26.1</li>
+            </ul>
+          </div>
+          <div class="version-row">
+            <strong id="java21">Java 21+</strong>
+            <ul aria-labelledby="java21">
+              <li>1.21.11</li><li>1.21.10</li><li>1.21.9</li><li>1.21.8</li><li>1.21.7</li><li>1.21.6</li><li>1.21.5</li>
+              <li>1.21.4</li><li>1.21.3</li><li>1.21.2</li><li>1.21.1</li><li>1.21</li><li>1.20.6</li><li>1.20.5</li>
+            </ul>
+          </div>
+          <div class="version-row">
+            <strong id="java17">Java 17+</strong>
+            <ul aria-labelledby="java17">
+              <li>1.20.4</li><li>1.20.3</li><li>1.20.2</li><li>1.20.1</li><li>1.20</li><li>1.19.4</li>
+            </ul>
+          </div>
+        </div>
+        <div class="console config">
+          <div class="console-head">examples/city.json</div>
+          <pre><code>{
+  "minecraft_version": <em id="map-version">"26.4.1"</em>,
   "size": <em>1024</em>,
   "seed": <em>42</em>,
   "features": ["mountains", "river", "roads", "houses", "market", "castle"],
   "protected_chunks": [[-1, -1, 1, 1]],
   "backup_hours": <em>24</em>
 }</code></pre>
+        </div>
       </div>
     </div>
   </section>
@@ -562,6 +611,8 @@ const language = document.querySelector('.language');
 const docs = document.querySelector('.docs');
 const packGuide = document.querySelector('.pack-guide');
 const englishPackGuide = packGuide.href;
+const versionGuide = document.querySelector('.version-guide');
+const englishVersionGuide = versionGuide.href;
 const flow = document.querySelector('.flow');
 const lever = flow.querySelector('button');
 const labels = [...document.querySelectorAll('[data-ko]')];
@@ -575,10 +626,25 @@ function setLanguage(lang) {
   lever.ariaLabel = ko ? '레드스톤 레버' : 'Redstone lever';
   docs.href = 'https://github.com/Protocol314/MC-Agent-Server' + (ko ? '/blob/main/docs/quickstart-ko.md' : '#quick-start');
   packGuide.href = ko ? docs.href + '#모드팩-자동-설치와-호환성-검사' : englishPackGuide;
+  versionGuide.href = ko ? docs.href + '#버전-선택' : englishVersionGuide;
 }
 const initialLanguage = new URLSearchParams(location.search).get('lang');
 if (initialLanguage === 'ko' || (!initialLanguage && navigator.language.startsWith('ko'))) setLanguage('ko');
 language.onclick = () => setLanguage(document.documentElement.lang === 'ko' ? 'en' : 'ko');
+const mapVersion = document.getElementById('map-version');
+for (const item of document.querySelectorAll('.version-row li')) {
+  const label = document.createElement('label');
+  const radio = document.createElement('input');
+  const number = document.createElement('span');
+  radio.type = 'radio';
+  radio.name = 'minecraft_version';
+  radio.value = number.textContent = item.textContent;
+  radio.checked = JSON.stringify(radio.value) === mapVersion.textContent;
+  radio.setAttribute('aria-describedby', item.parentElement.getAttribute('aria-labelledby'));
+  radio.onchange = () => { mapVersion.textContent = JSON.stringify(radio.value); };
+  label.append(radio, number);
+  item.replaceChildren(label);
+}
 for (const panel of document.querySelectorAll('.console')) {
   const button = document.createElement('button');
   button.className = 'copy';
