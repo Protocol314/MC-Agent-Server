@@ -1,0 +1,8 @@
+{
+  "minecraft_version": "26.4.1",
+  "size": 1024,
+  "seed": 42,
+  "features": ["mountains", "river", "roads", "houses", "market", "castle"],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "backup_hours": 24
+}

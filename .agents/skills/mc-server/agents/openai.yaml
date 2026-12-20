@@ -1,0 +1,4 @@
+interface:
+  display_name: "MC Agent Server"
+  short_description: "Plan city, village, survival and quest servers for Minecraft Java"
+  default_prompt: "Use $mc-server to compare the city, village, survival and quest examples. Explain which maps I can preview and which plans I can check offline. Do not install or start a server."

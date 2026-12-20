@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "mode": "plan-only",
+  "server_type": "survival",
+  "style": "wilderness trail",
+  "center": {"x": 0, "z": 0},
+  "radius_chunks": 4,
+  "features": ["trail_lighting"],
+  "restrictions": ["preserve_claims", "preserve_storage", "preserve_portals", "no_terrain_removal"],
+  "target": {
+    "server_id": "example-survival",
+    "world_id": "woodlands",
+    "dimension": "minecraft:overworld",
+    "base_revision": "sample-01",
+    "chunks": [-4, -4, 4, 4],
+    "y": [64, 72],
+    "protected_chunks": [[-1, -1, 1, 1], [1, 1, 4, 4]]
+  },
+  "limits": {"max_parallel": 1, "max_attempts": 1, "max_changed_blocks": 4},
+  "tasks": [
+    {
+      "id": "trail-lights",
+      "stage": "live",
+      "role": "mc_detail",
+      "chunks": [1, 0, 3, 1],
+      "depends_on": [],
+      "block_budget": 4,
+      "action": "Add a stone brick base and a lantern at each of two bends on the public trail. Stop if ownership or ground support is unclear.",
+      "acceptance": "Both lanterns stand beside the trail. No terrain or existing blocks were removed."
+    },
+    {
+      "id": "trail-review",
+      "stage": "review",
+      "role": "mc_verify",
+      "chunks": [1, 0, 3, 1],
+      "depends_on": ["trail-lights"],
+      "block_budget": 0,
+      "action": "Walk the trail and compare the four placements with the survey and protected boundaries.",
+      "acceptance": "The path stays clear in both directions. Claims, storage and portals are unchanged."
+    }
+  ]
+}

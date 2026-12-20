@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC Agent Server | Build a Minecraft Java server with Codex</title>
+<meta name="description" content="Plan Minecraft Java servers with Codex. Preview city and village maps, review survival and quest plans, and manage a private Vanilla server.">
+<meta property="og:title" content="MC Agent Server">
+<meta property="og:description" content="Explore city, village, survival and quest examples for Minecraft Java. Preview maps and review work plans with Codex.">
+<meta property="og:image" content="https://protocol314.github.io/MC-Agent-Server/assets/og.jpg">
+<style>
+@font-face{font-family:Jersey;src:url(assets/jersey10.ttf) format('truetype');font-display:swap}
+:root{color-scheme:dark;--green:#9aea60;--ink:#101312;--white:#f6f6ee;--muted:#c1c6c5;--line:#323735;--pixel:Jersey,Impact,sans-serif;scroll-behavior:smooth}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ol,ul{margin:0}
+body{background:var(--ink);color:var(--white);font:16px/1.55 "Segoe UI",Arial,"Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font:inherit;background:none;color:inherit;border:none;padding:0}
+:focus-visible{outline:3px solid #fff;outline-offset:5px}
+svg{display:block;flex:none}
+ol,ul{list-style:none;padding:0}
+.wrap{width:min(1180px,86%);margin:auto}
+header{background:#0e1110;border-bottom:1px solid #ffffff1c}
+header .wrap,footer .wrap,.section-head,.brand,nav,.tools,.language,.btn,.replay,.link,h2{display:flex;align-items:center}
+header .wrap,footer .wrap,.section-head{justify-content:space-between}
+header .wrap{height:76px;gap:24px}
+.brand{gap:11px;font:30px/1 var(--pixel);white-space:nowrap}
+.brand svg{width:36px;height:40px}
+nav,.language{white-space:nowrap}
+nav{height:100%;gap:clamp(20px,2.5vw,42px)}
+nav a{height:100%;display:grid;align-items:center;position:relative;font-size:15px;font-weight:600;color:#c9cecc}
+nav a.active,nav a:hover,.link:hover{color:var(--green)}
+nav a.active:after{content:"";position:absolute;bottom:0;width:100%;height:3px;background:var(--green)}
+.tools{gap:22px}
+.language{gap:8px;font-size:14px;font-weight:650;color:#a7aba9}
+.language svg{color:#dfe2e0;margin-right:2px}
+.language i{height:13px;width:1px;background:#565b59}
+.language .chosen{color:var(--green)}
+.language:hover{color:white}
+.btn{justify-content:center;gap:11px;min-height:52px;padding:0 22px;background:#202422eb;box-shadow:inset 0 0 0 2px #555b56,inset 0 -6px #131714,0 3px #080a09;font-size:16px;font-weight:700;transition:filter .15s,transform .15s}
+.btn:hover{filter:brightness(1.18);transform:translateY(-2px)}
+.btn:active{transform:translateY(2px)}
+.btn.primary{background:#98e85b;color:#11190e;box-shadow:inset 0 3px #c4fa90,inset 0 -5px #4f9828,inset 3px 0 #adee76,inset -3px 0 #72bc3e,0 3px #0d1d09}
+.github{min-height:37px;padding:0 14px;gap:8px;font-size:14px;box-shadow:inset 0 0 0 1px #4b504e,inset 0 -3px #161917}
+.hero{background:linear-gradient(90deg,rgba(5,12,11,.85),rgba(7,15,14,.62) 27%,rgba(6,12,11,.1) 56%,transparent 75%),linear-gradient(0deg,#0b100f66,transparent 24%),url(assets/workshop.webp) center center/cover no-repeat}
+.hero .wrap{min-height:clamp(500px,39.4vw,650px);display:flex;align-items:center;padding-block:44px 49px}
+.eyebrow{display:flex;align-items:center;gap:12px;font:700 13px/1.4 Consolas,"Courier New",monospace;color:var(--green);letter-spacing:2px;text-transform:uppercase}
+.eyebrow:before{content:"";width:9px;height:9px;background:currentColor;box-shadow:0 0 12px #8ce75255}
+h1{font:400 clamp(110px,10.25vw,162px)/.72 var(--pixel);margin:16px 0 24px -3px;letter-spacing:-.012em;text-shadow:0 .043em #959890,0 .073em #080f0b,0 .09em .09em #0a100a}
+h1 span{display:block;color:var(--green);text-shadow:0 .043em #4b8f30,0 .073em #081208,0 .09em .09em #0a100a}
+.hero p{max-width:480px;font-size:clamp(17px,1.35vw,20px);line-height:1.52;color:#e0e5e0;text-shadow:0 2px 4px #000;text-wrap:balance}
+.actions{display:flex;gap:15px;margin-top:29px}
+section:not(.hero){padding:56px 0 64px;border-top:1px solid var(--line)}
+.grid{background-color:#121514;background-image:linear-gradient(#a2bca009 1px,transparent 1px),linear-gradient(90deg,#a2bca009 1px,transparent 1px);background-size:38px 38px}
+h2{font:400 clamp(44px,4.1vw,62px)/.95 var(--pixel);gap:15px;letter-spacing:.004em}
+h2 svg{width:.68em;height:.68em}
+.replay{font-size:14px;font-weight:600;color:#e6e9e6;gap:9px;border:1px solid #474d49;background:#212523;padding:8px 14px;box-shadow:inset 0 -3px #191c1a}
+.replay:hover{border-color:#909891;background:#292f2c}
+.replay svg{color:var(--green);width:16px;height:16px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);margin:38px -1% 0;--unit:clamp(78px,7vw,104px)}
+.flow li{text-align:center;position:relative;min-width:0}
+.item{display:block;position:relative;z-index:1;width:var(--unit);height:calc(var(--unit)*1.13);margin:auto;background:url(assets/circuit.webp) var(--pos) 50% / 500% auto no-repeat;filter:drop-shadow(0 6px 2px #0007)}
+button.item{transition:transform .15s}
+button.item:hover{transform:translateY(-4px)}
+.wire{position:absolute;left:50%;width:100%;top:calc(var(--unit)*.73);display:grid;place-items:center;height:6px;background:#b3201c;box-shadow:0 0 10px #f0232155}
+.wire:before{content:"";position:absolute;inset:-3px 0;background:linear-gradient(#f42d25 25%,#ff6248 50%,#ff2418 69%);clip-path:polygon(0 34%,19% 34%,19% 0,22% 0,22% 34%,34% 34%,34% 20%,41% 20%,41% 34%,64% 34%,64% 0,67% 0,67% 34%,100% 34%,100% 66%,77% 66%,77% 100%,73% 100%,73% 66%,30% 66%,30% 100%,27% 100%,27% 66%,0 66%)}
+.wire svg{position:absolute;bottom:-12px;width:clamp(40px,4vw,57px);filter:drop-shadow(0 -4px 7px #ed1c1c55)}
+.flow h3,.role h3,.profiles h3{font:400 31px/1 var(--pixel)}
+.flow h3 b{font-weight:inherit}
+.flow h3{margin:19px 0 8px}
+.flow h3 span{color:var(--green);font-size:.78em;margin-right:8px}
+.flow p,.role p,.profiles p{color:var(--muted);font-size:15px;line-height:1.6}
+.flow p{max-width:26ch;margin:auto;padding-inline:9px;text-wrap:balance}
+.running .item,.running .wire{animation:signal .36s both;animation-delay:calc(var(--step) * .66s)}
+.running .wire{animation-delay:calc(var(--step) * .66s + .34s)}
+.running .item{animation-name:signal,hop}
+.running button.item{animation-name:lever;animation-timing-function:steps(1)}
+.off .item,.off .wire{filter:grayscale(.94) brightness(.48)}
+.off button.item{transform:scaleX(-1);filter:none}
+@keyframes signal{from{filter:grayscale(.94) brightness(.42)}to{filter:none}}
+@keyframes hop{50%{transform:translateY(-9px)}}
+@keyframes lever{from{transform:scaleX(-1)}to{transform:scaleX(1)}}
+.link{gap:9px;font-weight:600;color:#e1e5df;font-size:15px}
+.link svg{width:16px;height:16px;color:var(--green)}
+.profiles{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:27px}
+.profiles a{display:block;height:100%;padding-top:16px;border-top:2px solid var(--line)}
+.profiles a:hover,.profiles a:focus-visible{border-color:var(--green);color:var(--green)}
+.profiles h3{display:flex;align-items:center;gap:10px;margin:5px 0 8px}
+.profiles svg{width:15px;height:15px;color:var(--muted)}
+.profiles small{font-size:13px;font-weight:600;color:var(--green)}
+.profiles .plan{color:#a1d5ff}
+.profiles p{text-wrap:pretty}
+#modpacks{background:#111914}
+#modpacks .section-head{flex-wrap:wrap;gap:12px}
+.pack-groups{display:grid;grid-template-columns:1.15fr 2fr;gap:clamp(28px,4vw,65px);margin-top:30px}
+#modpacks h3{display:flex;align-items:center;gap:14px;color:var(--green);font:700 13px/1.5 Consolas,"Malgun Gothic",monospace;letter-spacing:1px;text-transform:uppercase}
+#modpacks h3:after{content:"";flex:1;height:1px;background:#354639}
+.pack-groups ul{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:14px}
+.pack-groups a{display:flex;align-items:center;gap:11px;min-height:44px;font-size:clamp(16px,1.45vw,20px);font-weight:700}
+.pack-groups a:hover{color:var(--green)}
+.pack-groups img{width:36px;height:36px;object-fit:contain}
+.pack-groups img[src$="fabric.png"]{image-rendering:pixelated}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 30px;margin-top:32px}
+.role{display:grid;align-items:start;grid-template-columns:64px 1fr;gap:18px;border-top:1px solid var(--line);padding:24px 0 8px}
+.role i{width:64px;aspect-ratio:1;background:url(assets/agents.webp) var(--pos) / 300% 200% no-repeat}
+.role h3{margin-bottom:3px}
+.role code{display:block;color:var(--green);margin-bottom:7px}
+.guide{margin-top:32px}
+.guide li,.example{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:5%;align-items:center}
+.guide li{padding:25px 0;border-top:1px solid var(--line)}
+.guide li:last-child{padding-bottom:0}
+.guide h3{display:flex;align-items:center;gap:12px;font:400 32px/1.12 var(--pixel);margin-bottom:9px}
+.guide h3 span:first-child{font:400 23px/32px var(--pixel);min-width:34px;text-align:center;background:#22351c;color:var(--green);box-shadow:inset 0 0 0 2px #436339,inset 0 -5px #192915}
+.guide p,.example-copy p,.needs{color:var(--muted);font-size:15px;line-height:1.6}
+.needs{margin-top:12px;font-size:16px}
+.guide a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.guide a:hover{color:white}
+.guide a[href$="SKILL.md"]{white-space:nowrap}
+.console{min-width:0;box-shadow:0 3px #080908,inset 0 0 0 1px #343d36;background:#0c100e}
+.console-head,.copy{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600}
+.console-head{padding:7px 10px 7px 16px;color:#cdd5ce;background:#222923;border:1px solid #364039;min-height:42px}
+.console-head:before{content:">_";color:var(--green);font:bold 16px/1 Consolas,monospace}
+.prompt .console-head:before{content:"$";color:#a1d5ff}
+.config .console-head:before{content:"{}"}
+.copy{margin-left:auto;padding:3px 7px;gap:7px;color:#e0e6e1}
+.copy:hover,.copy:focus-visible{color:var(--green);background:#303b32}
+.copy svg{width:15px;height:15px}
+pre{margin:0;padding:16px 18px;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;tab-size:2}
+code{font:14px/1.65 Consolas,"Liberation Mono",monospace;color:#e5eee6;overflow-wrap:anywhere}
+code strong{color:#ffc56e}
+code em{color:var(--green);font-style:normal}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;padding:14px 18px;margin:0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.readout dt{font:14px/1.6 Consolas,monospace;color:var(--green)}
+.readout dd{margin:0;overflow-wrap:anywhere}
+.readout code,.recovery code{padding:1px 4px;background:#232b25;color:var(--white)}
+.recovery{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:38px 0 18px;padding-top:26px;border-top:1px solid var(--line)}
+.recovery strong{display:block;color:var(--white);font-size:16px;margin-bottom:6px}
+.recovery p{font-size:15px;color:var(--muted)}
+#workflow .link{width:fit-content}
+.example-copy p{margin:16px 0}
+.example-copy h2{margin-top:12px}
+.example-copy .link{width:fit-content}
+footer{border-top:1px solid var(--line)}
+footer .wrap{min-height:90px;gap:16px}
+footer .brand{font-size:24px}
+footer .brand svg{width:28px}
+:lang(ko) body{word-break:keep-all}
+html[lang=ko] h2,html[lang=ko] h3{font-family:"Malgun Gothic",sans-serif;font-weight:800;letter-spacing:-.04em;line-height:1.3}
+html[lang=ko] h2{font-size:clamp(30px,3vw,40px)}
+html[lang=ko] h3{font-size:21px}
+html[lang=ko] .flow p{max-width:22ch}
+html[lang=ko] .hero p{max-width:460px}
+@media(max-width:1200px){
+  nav a:first-child{display:none}
+  .tools{gap:14px}
+  nav{gap:18px}
+  header .wrap{gap:14px}
+  .brand{font-size:26px;gap:8px}
+}
+@media(max-width:1050px){
+  .pack-groups{grid-template-columns:1fr 2fr}
+  .pack-groups a{flex-direction:column;gap:8px}
+  .wrap{width:90%}
+  .hero p,html[lang=ko] .hero p{max-width:420px}
+  .hero{background-position:60% center}
+  .roles,.profiles{grid-template-columns:1fr 1fr}
+  .flow h3{font-size:27px}
+  .flow p{font-size:14px}
+  .guide li,.example{gap:4%}
+}
+@media(max-width:940px){
+  header .wrap{height:66px}
+  nav{display:none}
+}
+@media(max-width:880px){
+  .guide li,.example{grid-template-columns:minmax(0,1fr);gap:16px}
+  .guide{margin-top:24px}
+  .hero{background-position:63% center;box-shadow:inset 35vw 0 25vw -15vw #07100e91}
+  .hero p,html[lang=ko] .hero p{max-width:385px}
+  .flow{--unit:68px}
+  .flow h3 span{display:block;margin:0 0 4px}
+  .wire svg{width:36px;bottom:-9px}
+}
+@media(max-width:700px){
+  .pack-groups{grid-template-columns:1fr;gap:22px;margin-top:22px}
+  .pack-groups li{flex:1}
+  .pack-groups a{font-size:clamp(13px,3.6vw,16px)}
+  .pack-groups img{width:32px;height:32px}
+  .wrap{width:89%}
+  .brand{font-size:24px}
+  .brand svg{width:29px;height:34px}
+  .language{gap:7px;font-size:13px}
+  .language svg,.github span,.github .external{display:none}
+  .github{min-height:34px;padding:0 7px}
+  .hero{background:linear-gradient(0deg,#0d1412 3%,#0d1412ed 32%,#0d1412bd 55%,#0d141217 79%,transparent 95%),url(assets/workshop.webp) 78% top/auto 68% no-repeat,#0d1412;box-shadow:none}
+  .hero .wrap{padding-block:clamp(180px,43vw,265px) 37px;min-height:0}
+  h1{font-size:clamp(76px,24vw,114px);margin:11px 0 19px}
+  .hero p,html[lang=ko] .hero p{font-size:16px;max-width:450px}
+  .eyebrow{font-size:11px;letter-spacing:1.5px;text-shadow:1px 1px 3px #081007}
+  .actions{gap:10px;margin-top:23px}
+  .actions .btn{min-height:47px;font-size:14px;padding:0 13px;gap:7px}
+  .actions svg{width:17px}
+  section:not(.hero){padding:36px 0 41px}
+  h2{font-size:40px;gap:10px}
+  .replay{font-size:12px;padding:7px 10px;gap:6px}
+  .flow{grid-template-columns:1fr;gap:55px;margin:30px 0 0;--unit:70px}
+  .flow li{display:flex;text-align:left;align-items:center;gap:21px}
+  .item{flex:none;margin:0}
+  .flow h3{font-size:29px;margin:0 0 6px}
+  .flow h3 span{display:inline;margin:0 9px 0 0}
+  .flow p,html[lang=ko] .flow p{max-width:100%;padding:0;margin:0;text-wrap:pretty}
+  .wire{left:calc(var(--unit)*.5 - 3px);top:50%;width:6px;height:calc(100% + 55px);background:#f73727}
+  .wire:before{display:none}
+  .wire svg{width:39px;bottom:calc(50% - 12px)}
+  .roles{grid-template-columns:1fr;margin-top:21px;gap:8px}
+  .role{grid-template-columns:52px 1fr;padding:17px 0 9px;gap:16px}
+  .role i{width:52px}
+  .role h3{font-size:27px}
+  .link,.role p,.profiles p{font-size:14px}
+  .guide li{padding:22px 0}
+  .readout{padding:12px 13px;gap:6px 12px}
+  .readout,.readout dt{font-size:13px}
+  .recovery{grid-template-columns:1fr;gap:18px;margin-top:30px;padding-top:20px}
+  .recovery p{font-size:14px}
+  .guide h3{font-size:28px;gap:10px}
+  .guide p,.needs,.example-copy p{font-size:14px}
+  .guide h3 span:first-child{min-width:30px;line-height:29px}
+  .console-head{padding:6px 7px 6px 12px;font-size:12px}
+  .copy{font-size:12px;flex-shrink:0}
+  pre{padding:13px}
+  code{font-size:13px}
+  .actions{flex-wrap:wrap}
+  footer .wrap{min-height:72px}
+}
+@media(max-width:540px){
+  .profiles{grid-template-columns:1fr;gap:17px;margin-top:20px}
+  .profiles a{padding-top:12px}
+  .profiles h3{margin:0 0 5px}
+  .profiles small{float:right;margin-top:4px}
+  #server-types .section-head{flex-wrap:wrap;gap:10px}
+}
+@media(max-width:390px){
+  .wrap{width:92%}
+  .brand{font-size:22px}
+  .tools{gap:8px}
+  .actions .btn{padding:0 10px;font-size:13px}
+  .replay svg{display:none}
+  .readout{grid-template-columns:1fr;gap:2px}
+  .readout dt:not(:first-child){margin-top:6px}
+  .section-head h2{font-size:32px}
+  .section-head{flex-wrap:wrap;gap:12px}
+  html[lang=ko] .section-head h2{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){
+  :root{scroll-behavior:auto}
+  .running .item,.running .wire{animation:none}
+  .replay{display:none}
+}
+</style>
+</head>
+<body id="overview">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cube" viewBox="0 0 32 36" shape-rendering="crispEdges">
+    <path fill="#91de54" d="M0 8 16 0l16 8-16 8Z"/>
+    <path fill="#5aab37" d="M0 8l16 8v19L0 27Z"/>
+    <path fill="#317032" d="M16 16l16-8v19l-16 8Z"/>
+    <path fill="#78c640" d="m5 6 6-3 4 2-6 3zm9 5 6-3 4 2-6 3z"/>
+    <path fill="#d4fa86" d="m13 4 4-2 6 3-4 2zM4 9l4-2 4 2-4 2z"/>
+    <path fill="#995d36" d="m0 15 4 2v3l4 2v-3l4 2v3l4 2v9L0 27Z"/>
+    <path fill="#5b3928" d="m16 26 4-2v-4l6-3v3l3-2v-3l3-2v14l-16 8Z"/>
+    <path fill="#ca8752" d="m3 21 3 1.5v3L3 24zm7 6 3 1.5v3L10 30z"/>
+    <path fill="#875536" d="m21 26 4-2v3l-4 2zm6-4 3-1.5v3L27 25z"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 20 20">
+    <path d="M5 15 15 5M5 5h10v10" stroke="currentColor" stroke-width="2" fill="none"/>
+  </symbol>
+  <symbol id="github" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M12 .8a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.55v-2.14c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.18 1.77 1.18 1.02 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.11-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.42.36.78 1.05.78 2.13v3.16c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .8Z"/>
+  </symbol>
+  <symbol id="dust" viewBox="0 0 18 17" shape-rendering="crispEdges">
+    <path fill="#5a0d13" d="M7 1h5v3h2v3h2v3h2v4h-3v2H4v-2H1v-4h2V7h2V4h2Z"/>
+    <path fill="#b61018" d="M7 1h5v3h2v3h2v3h1v3h-4v2H5v-2H2v-3h2V7h2V4h1Z"/>
+    <path fill="#fa2a21" d="M7 1h4v3h2v3h-2v2h3v2h-4v2H5v-2H2v-1h2V7h2V4h1Z"/>
+    <path fill="#ff7560" d="M7 2h3v2H7zM5 7h3v2H5zm3 3h2v1H8z"/>
+  </symbol>
+  <symbol id="repeater" viewBox="0 0 30 23" shape-rendering="crispEdges">
+    <path fill="#211e20" d="M0 13h2v-3h2V8h22v2h2v3h2v9H0z"/>
+    <path fill="#898181" d="M1 15h28v6H1z"/>
+    <path fill="#c1b5a9" d="M2 17h6v2H2zm13 0h12v2H15z"/>
+    <path fill="#e1d9c8" d="M1 14h2v-3h2V9h20v2h2v3h2v2H1z"/>
+    <path fill="#ca3127" d="M4 12h17v-2h2v2h3v2h-3v1h-2v-1H4z"/>
+    <path fill="#783828" d="M7 6h4v8H7zm12 0h4v8h-4z"/>
+    <path fill="#d78957" d="M7 7h2v5H7zm12 0h2v5h-2z"/>
+    <path fill="#db1415" d="M6 1h6v6H6zm12 0h6v6h-6z"/>
+    <path fill="#ff6043" d="M6 1h5v5H6zm12 0h5v5h-5z"/>
+    <path fill="#ffe781" d="M7 1h3v3H7zm12 0h3v3h-3z"/>
+  </symbol>
+</svg>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#overview"><svg aria-hidden="true"><use href="#cube"/></svg>MC Agent Server</a>
+    <nav>
+      <a href="#overview" class="active" data-ko="소개">Overview</a>
+      <a href="#server-types" data-ko="서버 유형">Server types</a>
+      <a href="#quick-start" data-ko="빠른 시작">Quick start</a>
+      <a href="#workflow" data-ko="배포 과정">Deployment</a>
+      <a href="#agents" data-ko="에이전트">Agents</a>
+    </nav>
+    <div class="tools">
+      <button class="language" aria-label="한국어로 전환">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>
+        <span class="chosen" lang="en">EN</span><i></i><span lang="ko">한국어</span>
+      </button>
+      <a class="btn github" href="https://github.com/Protocol314/MC-Agent-Server" aria-label="GitHub"><svg width="18" height="18" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg class="external" width="15" height="15" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow" data-ko="마인크래프트 자바 에디션 · 26.4.1">Minecraft Java Edition · 26.4.1</div>
+        <h1>MC Agent <span>Server</span></h1>
+        <p data-ko="Codex와 도시·마을·서바이벌·퀘스트 서버를 설계하세요. 새 맵을 미리 보거나 기존 월드에서 플레이어의 건축물을 지키며 길과 탐험 경로를 계획할 수 있습니다.">Plan city, village, survival and quest servers with Codex. Preview a new map or plan routes around player builds in an existing world.</p>
+        <div class="actions">
+          <a class="btn primary" href="#quick-start"><span data-ko="서버 구축하기">Build a server</span><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 2h2v12h2v-2h2v-2h2v3h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3v-3h2v2h2v2h2z" fill="currentColor"/></svg></a>
+          <a class="btn docs" href="https://github.com/Protocol314/MC-Agent-Server#quick-start">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 5Q7 3 1.5 3.5v12Q7 15 10 17q3-2 8.5-1.5v-12Q13 3 10 5v12"/></svg><span data-ko="운영 가이드">Read the guide</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="server-types">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-ko="서버 유형별 예제">Server types</h2>
+        <a class="link" href="https://github.com/Protocol314/MC-Agent-Server/blob/main/docs/server-types.md"><span data-ko="채광·복합 서버 등 전체 안내">All profiles and commands</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <ul class="profiles">
+        <li><a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/city.json">
+          <small data-ko="맵 미리보기">Map preview</small>
+          <h3><span data-ko="도시">City</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3>
+          <p data-ko="1,024 × 1,024 맵에 시장과 성을 배치하고 강을 가로지르는 다리를 설계합니다.">Lay out a market, a castle and river crossings on a 1,024 × 1,024 map.</p>
+        </a></li>
+        <li><a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/village.json">
+          <small data-ko="맵 미리보기">Map preview</small>
+          <h3><span data-ko="마을">Village</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3>
+          <p data-ko="128 × 128 맵의 중앙을 보호하고 주변에 길과 주택, 장터를 배치합니다.">Lay out roads, houses and a market around a protected center on a 128 × 128 map.</p>
+        </a></li>
+        <li><a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/survival-plan.json">
+          <small class="plan" data-ko="계획 검토 전용">Plan only</small>
+          <h3><span data-ko="서바이벌">Survival</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3>
+          <p data-ko="플레이어 거점과 창고, 포털을 보존하며 공용 길에 조명을 놓을 곳을 정합니다.">Plan trail lighting that preserves player bases, storage and portals.</p>
+        </a></li>
+        <li><a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/quest-plan.json">
+          <small class="plan" data-ko="계획 검토 전용">Plan only</small>
+          <h3><span data-ko="퀘스트·RPG">Quests &amp; RPG</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3>
+          <p data-ko="플레이어가 유적까지 갔다가 돌아올 수 있도록 세 곳에 표식을 놓을 계획을 세웁니다.">Plan three waypoints so players can find the ruins and make their way back.</p>
+        </a></li>
+      </ul>
+    </div>
+  </section>
+  <section id="quick-start" class="grid">
+    <div class="wrap">
+      <h2><svg aria-hidden="true"><use href="#cube"/></svg><span data-ko="빠른 시작">Quick start</span></h2>
+      <p class="needs" data-ko="도시 예제로 새 바닐라 서버를 만드는 과정입니다. Git, Python 3.11 이상, Codex를 준비하세요. 3단계까지는 마인크래프트를 설치하거나 월드를 만들지 않습니다.">This walkthrough uses the city example for a new Vanilla server. You'll need Git, Python 3.11+ and Codex. Steps 1-3 run without installing Minecraft or creating a world.</p>
+      <ol class="guide">
+        <li>
+          <div>
+            <h3><span>01</span><span data-ko="저장소 클론">Clone the repository</span></h3>
+            <p data-ko="터미널에서 저장소를 클론하고 Python 패키지를 설치하세요. 이후 명령도 MC-Agent-Server 폴더에서 실행합니다.">Clone the project and install its Python packages. Run the remaining commands from the MC-Agent-Server folder.</p>
+          </div>
+          <div class="console">
+            <div class="console-head"><span data-ko="터미널">Terminal</span></div>
+            <pre><code>git clone https://github.com/Protocol314/MC-Agent-Server.git
+cd MC-Agent-Server
+python -m pip install -r requirements-check.txt</code></pre>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3><span>02</span><span data-ko="Codex에서 열기">Open in Codex</span></h3>
+            <p><span data-ko="Codex에서 MC-Agent-Server 폴더를 프로젝트로 여세요. 저장소에 포함된 ">Open MC-Agent-Server as a local project. Review the bundled </span><a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/.agents/skills/mc-server/SKILL.md">$mc-server</a><span data-ko=" 스킬과 "> skill and </span><a href="#agents" data-ko="에이전트 6개">six agents</a><span data-ko="를 확인한 뒤 채팅에 요청을 붙여 넣으세요. 별도 복사는 필요 없습니다.">, then paste the prompt into chat. No global setup is needed.</span></p>
+          </div>
+          <div class="console prompt">
+            <div class="console-head"><span data-ko="Codex 채팅">Codex chat</span></div>
+            <pre><code data-ko="$mc-server로 프로젝트 에이전트 6명과 examples/city.json을 검토하세요. --dry-run으로만 확인하고 city_sha256, 생성 대상과 보호 청크 수, 가용 자원, 배포를 막는 문제를 알려주세요. 서버를 설치하거나 시작하지 마세요.">Review examples/city.json with $mc-server and all six project agents. Use only --dry-run checks. Report city_sha256, planned and protected chunks, available resources and any blockers. Do not install or start a server.</code></pre>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3><span>03</span><span data-ko="배포 전 점검">Check before deployment</span></h3>
+            <p><span data-ko="서버를 설치할 PC에서 실행하세요. ">Run this on the server host. The </span><a href="#example" data-ko="예제 도시">example city</a><span data-ko="는 1,024 × 1,024 블록입니다. 4개 리전에 걸쳐 4,092청크를 만들고 중앙 4청크를 보호합니다."> spans 1,024 × 1,024 blocks. It covers 4,092 chunks across four regions and protects four central chunks.</span></p>
+            <p class="needs" data-ko="디스크 여유 4 GiB 이상, 가용 메모리 2 GiB 이상과 백업 공간이 필요합니다. 기본 포트는 게임 25565, RCON 25575입니다.">Allow at least 4 GiB free disk, 2 GiB available RAM and extra backup space. The default ports are 25565 for the game and 25575 for RCON.</p>
+          </div>
+          <div class="console">
+            <div class="console-head"><span data-ko="터미널 · 설치 없이 확인">Terminal · Preview only</span></div>
+            <pre><code>python -B -m mcagent deploy examples/city.json <em>--dry-run</em></code></pre>
+            <dl class="readout">
+              <dt>blockers</dt><dd data-ko="문제를 해결하고 빈 목록([])이 나올 때까지 다시 점검하세요.">Resolve any issues and repeat the preview until the list is empty ([]).</dd>
+              <dt>java_source</dt><dd><code>system</code><span data-ko="은 버전에 따라 설치된 Java 17, 21 또는 25 이상을 사용합니다. "> uses local Java 17+, 21+ or 25+ depending on the release. </span><code>temurin</code><span data-ko="이면 배포할 때 전용 JRE를 받습니다."> downloads a private runtime during deployment.</span></dd>
+              <dt>city_sha256</dt><dd data-ko="Codex가 검토한 64자리 값과 대조하세요. 설정을 바꾸면 다시 검토하세요.">Match the 64 characters against the hash from Codex. Preview again after edits.</dd>
+            </dl>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3><span>04</span><span data-ko="새 서버 설치">Deploy a new server</span></h3>
+            <p><span data-ko="설계를 승인하고 ">Approve the design and review the </span><a href="https://www.minecraft.net/en-us/eula" data-ko="마인크래프트 약관">Minecraft EULA</a><span data-ko="에 동의한 경우에만 실행하세요. 운영자 전용 터미널에서 CITY_SHA256을 확인한 city_sha256 값으로 바꾸세요.">. Only if you agree, replace CITY_SHA256 with the reviewed city_sha256 and run the command in a private terminal.</span></p>
+          </div>
+          <div class="console">
+            <div class="console-head"><span data-ko="운영자 터미널 · 실제 설치">Private terminal · Server install</span></div>
+            <pre><code>python -B -m mcagent deploy examples/city.json --approve <strong>CITY_SHA256</strong> --accept-eula</code></pre>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3><span>05</span><span data-ko="서버 상태 확인">Check server status</span></h3>
+            <p><span data-ko="기본 주소는 로컬 전용 127.0.0.1:25565이며 플레이어 허용 목록은 비어 있습니다. status에서 복원에 쓸 backup ID를 확인하세요. ">The default address is 127.0.0.1:25565 with an empty player allowlist. Save the backup ID from status for recovery. </span><a href="https://github.com/Protocol314/MC-Agent-Server#operate-the-server" data-ko="운영 명령 보기">Server commands</a></p>
+          </div>
+          <div class="console">
+            <div class="console-head"><span data-ko="운영자 전용 터미널">Private terminal</span></div>
+            <pre><code>python -B -m mcagent status
+python -B -m mcagent daemon status</code></pre>
+            <dl class="readout">
+              <dt>running</dt><dd><code>true</code><span data-ko="이면 서버가 실행 중입니다."> means the server process is running.</span></dd>
+              <dt>supervisor</dt><dd><code>true</code><span data-ko="이면 감시 프로세스가 실행 중입니다."> means the supervisor is running.</span></dd>
+              <dt>health.healthy</dt><dd data-ko="첫 점검 후 true인지, queue에 held 상태인 작업이 없는지 확인하세요.">After the first check, confirm this is true and no jobs in the queue are held.</dd>
+            </dl>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+  <section id="modpacks">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-ko="모드팩 설치와 호환성 검사">Install and check modpacks</h2>
+        <a class="link pack-guide" href="https://github.com/Protocol314/MC-Agent-Server/blob/main/docs/modpacks.md"><span data-ko="설치·검사 방법 보기">Installation guide</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <p class="needs" data-ko="서버용 모드와 설정에 맞춰 Java와 모드 로더까지 자동 설치할 수 있습니다. 필수 모드 누락과 버전 충돌을 검사하고, 운영자 승인 후 임시 복사본을 기동해 믹스인 충돌을 확인합니다. 기존 서버 로그도 오프라인으로 분석할 수 있습니다.">Automatically install server mods, settings, Java and the matching loader. Check dependencies and versions, then approve a startup test on a temporary copy to detect Mixin failures. You can also analyze existing server logs offline.</p>
+      <div class="pack-groups">
+        <div>
+          <h3 data-ko="모드팩 형식">Pack formats</h3>
+          <ul>
+            <li><a href="https://www.curseforge.com/minecraft/modpacks"><img src="assets/logos/curseforge.svg" alt="">CurseForge</a></li>
+            <li><a href="https://modrinth.com/modpacks"><img src="assets/logos/modrinth.svg" alt="">Modrinth</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-ko="모드 로더">Mod loaders</h3>
+          <ul>
+            <li><a href="https://fabricmc.net/"><img src="assets/logos/fabric.png" alt="">Fabric</a></li>
+            <li><a href="https://files.minecraftforge.net/"><img src="assets/logos/forge.svg" alt="">Forge</a></li>
+            <li><a href="https://neoforged.net/"><img src="assets/logos/neoforge.svg" alt="">NeoForge</a></li>
+            <li><a href="https://quiltmc.org/"><img src="assets/logos/quilt.svg" alt="">Quilt</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="workflow">
+    <div class="wrap">
+      <div class="section-head">
+        <h2><svg aria-hidden="true"><use href="#dust"/></svg><span data-ko="배포 과정">Deployment</span></h2>
+        <button class="replay"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2h2v2h2V2h6v2h2v2h2v6h-2v2h-2v2H6v-2H4v-2H2v-2h3v2h2v1h4v-1h2V7h-1V5H7v1H6v1h2v2H2z"/></svg><span data-ko="신호 다시 보기">Replay signal</span></button>
+      </div>
+      <p class="needs" data-ko="서버와 백업은 홈 폴더의 .mcagent/managed에 저장됩니다. Codex를 닫아도 감시는 계속됩니다. PC를 재부팅하면 서버와 감시 프로세스를 다시 시작하세요.">Server files and backups live in ~/.mcagent/managed. Monitoring continues when you close Codex. After a reboot, start the server and supervisor again.</p>
+      <ol class="flow">
+        <li style="--step:0;--pos:0%">
+          <button class="item" aria-label="Redstone lever" aria-pressed="true"></button>
+          <div><h3><span>01</span><b data-ko="설치">Install</b></h3><p data-ko="서버 파일을 검증하고 호환되는 Java가 없으면 전용 JRE를 받습니다.">Verify the Vanilla download and fetch a private JRE if needed.</p></div>
+          <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
+        </li>
+        <li style="--step:1;--pos:25%">
+          <i class="item"></i>
+          <div><h3><span>02</span><b data-ko="백업">Back up</b></h3><p data-ko="새 평지 월드를 만든 뒤 서버를 멈추고 원본을 백업합니다.">Create a flat world, stop the server and back up the original.</p></div>
+          <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
+        </li>
+        <li style="--step:2;--pos:50%">
+          <i class="item"></i>
+          <div><h3><span>03</span><b data-ko="지형 생성">Generate</b></h3><p data-ko="보호 청크를 건너뛰고 생성한 리전마다 검증 결과를 저장합니다.">Skip protected chunks and save progress after verifying each region.</p></div>
+          <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
+        </li>
+        <li style="--step:3;--pos:75%">
+          <i class="item"></i>
+          <div><h3><span>04</span><b data-ko="검증">Verify</b></h3><p data-ko="완성한 도시를 백업하고 서버를 시작해 중앙 교차로를 확인합니다.">Back up the city, start the server and check the central crossing.</p></div>
+          <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
+        </li>
+        <li style="--step:4;--pos:100%">
+          <i class="item"></i>
+          <div><h3><span>05</span><b data-ko="상시 관리">Monitor</b></h3><p data-ko="매분 상태를 확인하고 장애 시 시간당 최대 3회 재시작합니다. 서버가 정상이고 접속자가 없을 때 백업합니다.">Check health every minute, limit crash restarts to three per hour and back up when healthy and empty.</p></div>
+        </li>
+      </ol>
+      <ul class="recovery">
+        <li>
+          <strong data-ko="지형 생성이 중단됐다면">Generation interrupted</strong>
+          <p data-ko="원래 도시 파일과 승인한 해시로 4단계를 다시 실행하세요. 완료된 리전을 재검증하고 남은 구역부터 작업합니다.">Repeat step 4 with the original city file and approved hash. The generator rechecks finished regions and resumes the remaining work.</p>
+        </li>
+        <li>
+          <strong data-ko="서버만 실행 중이라면">Server running without monitoring</strong>
+          <p><span data-ko="supervisor가 false이면 운영자 터미널에서 다음 명령으로 감시를 시작하세요.">If supervisor is false, start monitoring from the operator terminal.</span><br><code>python -B -m mcagent daemon</code></p>
+        </li>
+        <li>
+          <strong data-ko="백업을 복원하려면">Restoring a backup</strong>
+          <p data-ko="등록된 자동 복구 작업을 확인하고 unwatch로 철회한 뒤 서버를 정지하세요. 새 백업에는 보호 구역과 백업 주기가 보존됩니다. 복원 후 start로 다시 시작하세요.">Review and revoke any repair watch with unwatch, then stop the server. New backups preserve protected chunks and backup intervals. Run start after restoring.</p>
+        </li>
+      </ul>
+      <a class="link" href="https://github.com/Protocol314/MC-Agent-Server#recovery"><span data-ko="복구 절차와 명령 보기">Recovery steps and commands</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </section>
+  <section id="example" class="grid">
+    <div class="wrap example">
+      <div class="example-copy">
+        <div class="eyebrow" data-ko="맵 설정 · 도시 예제">Map settings · City example</div>
+        <h2 data-ko="나만의 맵 설계">Design your map</h2>
+        <p data-ko="배포 전에 Codex에 지형과 건물을 요청하세요. 예제에는 산맥, 강, 도로, 주택, 시장, 성이 포함되어 있습니다. 한 변의 길이는 128~4,096 블록 사이의 32 배수로, 백업 간격은 1~168시간으로 정할 수 있습니다.">Ask Codex to change the terrain and buildings before deployment. The example includes mountains, a river, roads, houses, a market and a castle. Choose a side length of 128 to 4,096 blocks in multiples of 32 and a backup interval of 1 to 168 hours.</p>
+        <p data-ko="바닐라 정식판 1.19.4~1.21.11과 26.1~26.4.1을 선택할 수 있습니다. minecraft_version에 1.20.1이나 26.3처럼 정확한 버전을 문자열로 적으세요. 생략하면 1.21.7이 유지됩니다.">Choose a Vanilla release from 1.19.4 through 1.21.11 or 26.1 through 26.4.1. Set minecraft_version to an exact string such as 1.20.1 or 26.3. Omitting it preserves 1.21.7.</p>
+        <p><a class="link" href="#modpacks" data-ko="모드팩 설치와 호환성 검사">Install and check modpacks</a></p>
+        <p data-ko="마을을 만들려면 미리보기와 배포 명령에서 examples/city.json을 examples/village.json으로 바꾸세요. 맵마다 해당 파일로 검토한 city_sha256을 사용하세요.">For the village, replace examples/city.json with examples/village.json in both preview and deployment commands. Use the city_sha256 reviewed for the chosen map.</p>
+        <a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/city.json" class="link"><span data-ko="예제 파일 열기">Open the example file</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="console config">
+        <div class="console-head">examples/city.json</div>
+        <pre><code>{
+  "minecraft_version": <em>"26.4.1"</em>,
+  "size": <em>1024</em>,
+  "seed": <em>42</em>,
+  "features": ["mountains", "river", "roads", "houses", "market", "castle"],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "backup_hours": <em>24</em>
+}</code></pre>
+      </div>
+    </div>
+  </section>
+  <section id="agents">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-ko="Codex 에이전트">Codex agents</h2>
+        <a class="link" href="https://github.com/Protocol314/MC-Agent-Server/tree/main/.codex/agents"><span data-ko="에이전트 설정">Agent files</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <ul class="roles">
+        <li class="role"><i style="--pos:0% 0%"></i><div><h3 data-ko="계획 담당">Planner</h3><code>mc_plan</code><p data-ko="작업 범위와 보호 구역, 완료 조건을 검토합니다.">Checks project scope, protected areas and acceptance criteria.</p></div></li>
+        <li class="role"><i style="--pos:50% 0%"></i><div><h3 data-ko="서버 환경 담당">Server advisor</h3><code>mc_ops</code><p data-ko="Java 준비 방식, 포트 충돌, 디스크와 메모리 부족 여부를 확인합니다.">Checks Java availability, port conflicts, free disk and available RAM.</p></div></li>
+        <li class="role"><i style="--pos:100% 0%"></i><div><h3 data-ko="월드 설계 담당">World designer</h3><code>mc_world</code><p data-ko="산맥과 강, 도로와 교량의 배치를 검토합니다.">Reviews terrain, riverbanks, roads and bridge crossings.</p></div></li>
+        <li class="role"><i style="--pos:0% 100%"></i><div><h3 data-ko="세부 건축 담당">Detail designer</h3><code>mc_detail</code><p data-ko="주택과 시장, 성의 위치와 출입 동선을 검토합니다.">Checks plots and entrances for houses, markets and castles.</p></div></li>
+        <li class="role"><i style="--pos:50% 100%"></i><div><h3 data-ko="검수 담당">Verifier</h3><code>mc_verify</code><p data-ko="설계가 요청과 일치하는지 독립적으로 검토하고 확인이 필요한 부분을 알립니다.">Independently compares the design with the brief and flags missing evidence.</p></div></li>
+        <li class="role"><i style="--pos:100% 100%"></i><div><h3 data-ko="유지보수 담당">Maintainer</h3><code>mc_care</code><p data-ko="백업 주기와 감시 중단 조건, 별도 승인이 필요한 복구 범위를 검토합니다.">Reviews backup intervals, service holds and the scope of separately approved repairs.</p></div></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#overview"><svg aria-hidden="true"><use href="#cube"/></svg>MC Agent Server</a>
+    <a class="link" href="https://github.com/Protocol314/MC-Agent-Server">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+</footer>
+<script>
+const language = document.querySelector('.language');
+const docs = document.querySelector('.docs');
+const packGuide = document.querySelector('.pack-guide');
+const englishPackGuide = packGuide.href;
+const flow = document.querySelector('.flow');
+const lever = flow.querySelector('button');
+const labels = [...document.querySelectorAll('[data-ko]')];
+for (const label of labels) label.dataset.en = label.textContent;
+function setLanguage(lang) {
+  const ko = lang === 'ko';
+  document.documentElement.lang = lang;
+  for (const label of labels) label.textContent = label.dataset[lang];
+  for (const choice of language.querySelectorAll('span')) choice.classList.toggle('chosen', choice.lang === lang);
+  language.ariaLabel = ko ? 'Switch to English' : '한국어로 전환';
+  lever.ariaLabel = ko ? '레드스톤 레버' : 'Redstone lever';
+  docs.href = 'https://github.com/Protocol314/MC-Agent-Server' + (ko ? '/blob/main/docs/quickstart-ko.md' : '#quick-start');
+  packGuide.href = ko ? docs.href + '#모드팩-자동-설치와-호환성-검사' : englishPackGuide;
+}
+const initialLanguage = new URLSearchParams(location.search).get('lang');
+if (initialLanguage === 'ko' || (!initialLanguage && navigator.language.startsWith('ko'))) setLanguage('ko');
+language.onclick = () => setLanguage(document.documentElement.lang === 'ko' ? 'en' : 'ko');
+for (const panel of document.querySelectorAll('.console')) {
+  const button = document.createElement('button');
+  button.className = 'copy';
+  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5h9v10H5zM2 11H1V1h9v2"/></svg><span aria-live="polite"></span>';
+  const label = button.querySelector('span');
+  label.dataset.en = 'Copy';
+  label.dataset.ko = '복사';
+  label.textContent = label.dataset[document.documentElement.lang];
+  let timer;
+  button.onclick = async () => {
+    const code = panel.querySelector('pre code');
+    const ko = document.documentElement.lang === 'ko';
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      label.textContent = ko ? '복사됨' : 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      label.textContent = ko ? '직접 복사' : 'Copy manually';
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => label.textContent = label.dataset[document.documentElement.lang], 1800);
+  };
+  panel.querySelector('.console-head').append(button);
+  labels.push(label);
+}
+function replay() {
+  lever.setAttribute('aria-pressed', 'true');
+  flow.classList.remove('running','off');
+  void flow.offsetWidth;
+  flow.classList.add('running');
+}
+lever.onclick = () => {
+  if (flow.classList.contains('off')) return replay();
+  flow.classList.remove('running');
+  flow.classList.add('off');
+  lever.setAttribute('aria-pressed', 'false');
+};
+document.querySelector('.replay').onclick = replay;
+flow.lastElementChild.querySelector('.item').onanimationend = () => flow.classList.remove('running');
+const links = document.querySelectorAll('nav a');
+function syncNav() {
+  for (const link of links) link.classList.toggle('active', link.hash === (location.hash || '#overview'));
+}
+window.addEventListener('hashchange', syncNav);
+syncNav();
+</script>
+</body>
+</html>

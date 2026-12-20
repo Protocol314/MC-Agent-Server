@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "mode": "plan-only",
+  "server_type": "quest",
+  "style": "ruins expedition",
+  "center": {"x": 0, "z": 0},
+  "radius_chunks": 4,
+  "features": ["ruins_waypoints", "return_route"],
+  "restrictions": ["preserve_spawn", "preserve_ruins", "no_rewards", "no_inventory_changes"],
+  "target": {
+    "server_id": "example-adventure",
+    "world_id": "valley",
+    "dimension": "minecraft:overworld",
+    "base_revision": "sample-01",
+    "chunks": [-4, -4, 4, 4],
+    "y": [60, 80],
+    "protected_chunks": [[-1, -1, 1, 1], [3, -1, 4, 1]]
+  },
+  "limits": {"max_parallel": 1, "max_attempts": 1, "max_changed_blocks": 6},
+  "tasks": [
+    {
+      "id": "waypoints",
+      "stage": "live",
+      "role": "mc_detail",
+      "chunks": [1, -1, 3, 1],
+      "depends_on": [],
+      "block_budget": 6,
+      "action": "Mark the trail between the camp and the ruins with three lanterns on stone brick bases. Keep the entrances clear.",
+      "acceptance": "The next marker is visible from each fork on both the outbound and return paths."
+    },
+    {
+      "id": "round-trip",
+      "stage": "review",
+      "role": "mc_verify",
+      "chunks": [1, -1, 3, 1],
+      "depends_on": ["waypoints"],
+      "block_budget": 0,
+      "action": "Follow the markers from the camp gate to the ruins entrance and back with ordinary player permissions.",
+      "acceptance": "A visitor can return without teleporting, breaking blocks or using special items. Both protected areas remain unchanged."
+    }
+  ]
+}

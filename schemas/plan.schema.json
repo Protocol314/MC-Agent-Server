@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MC Agent Server - bounded plan v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "mode", "server_type", "style", "center", "radius_chunks", "features", "restrictions", "target", "limits", "tasks"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "mode": {"const": "plan-only"},
+    "server_type": {"$ref": "#/$defs/id"},
+    "style": {"$ref": "#/$defs/text"},
+    "scale": {"$ref": "#/$defs/text"},
+    "center": {
+      "type": "object", "additionalProperties": false, "required": ["x", "z"],
+      "properties": {"x": {"type": "integer"}, "z": {"type": "integer"}}
+    },
+    "radius_chunks": {"type": "integer", "minimum": 1},
+    "features": {"$ref": "#/$defs/labels"},
+    "building_templates": {"$ref": "#/$defs/labels"},
+    "restrictions": {"$ref": "#/$defs/labels"},
+    "agent_guidelines": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "interior_detail_level": {"enum": ["low", "medium", "high"]},
+        "population_signs_and_books": {"type": "boolean"},
+        "add_street_lamps": {"type": "boolean"}
+      }
+    },
+    "target": {
+      "type": "object", "additionalProperties": false,
+      "required": ["server_id", "world_id", "dimension", "base_revision", "chunks", "y", "protected_chunks"],
+      "properties": {
+        "server_id": {"$ref": "#/$defs/id"},
+        "world_id": {"$ref": "#/$defs/id"},
+        "dimension": {"type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"},
+        "base_revision": {"$ref": "#/$defs/id"},
+        "chunks": {"$ref": "#/$defs/box"},
+        "y": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer"}},
+        "protected_chunks": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/box"}}
+      }
+    },
+    "limits": {
+      "type": "object", "additionalProperties": false,
+      "required": ["max_parallel", "max_attempts", "max_changed_blocks"],
+      "properties": {
+        "max_parallel": {"type": "integer", "minimum": 1},
+        "max_attempts": {"type": "integer", "minimum": 1},
+        "max_changed_blocks": {"type": "integer", "minimum": 1}
+      }
+    },
+    "tasks": {"type": "array", "minItems": 2, "maxItems": 512, "items": {"$ref": "#/$defs/task"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{0,95}$"},
+    "text": {"type": "string", "maxLength": 1024, "pattern": "\\S"},
+    "labels": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "box": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "integer"}},
+    "task": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "stage", "role", "chunks", "depends_on", "block_budget", "action", "acceptance"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "stage": {"enum": ["offline", "live", "review"]},
+        "role": {"enum": ["mc_world", "mc_detail", "mc_verify"]},
+        "chunks": {"$ref": "#/$defs/box"},
+        "depends_on": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "block_budget": {"type": "integer", "minimum": 0},
+        "action": {"$ref": "#/$defs/text"},
+        "acceptance": {"$ref": "#/$defs/text"}
+      },
+      "oneOf": [
+        {"properties": {"stage": {"const": "offline"}, "role": {"const": "mc_world"}, "block_budget": {"minimum": 1}}},
+        {"properties": {"stage": {"const": "live"}, "role": {"const": "mc_detail"}, "block_budget": {"minimum": 1}}},
+        {"properties": {"stage": {"const": "review"}, "role": {"const": "mc_verify"}, "block_budget": {"const": 0}}}
+      ]
+    }
+  }
+}

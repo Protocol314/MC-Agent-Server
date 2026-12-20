@@ -1,0 +1,39 @@
+{
+  "status": "held",
+  "server_id": "harbor",
+  "world_id": "old-town",
+  "base_revision": "survey-0042",
+  "plan_sha256": null,
+  "protection_revision": null,
+  "policy_ref": null,
+  "runtime": {
+    "distribution": "paper",
+    "game_version": null,
+    "build": null,
+    "source_url": null,
+    "artifact_sha256": null,
+    "java_runtime": null,
+    "extension_lock_ref": null,
+    "config_digest": null,
+    "editor_build": null,
+    "client_protocol": null
+  },
+  "world": {
+    "level_name": "harbor",
+    "seed_ref": null,
+    "generator_ref": null,
+    "data_version": null,
+    "dimension": "minecraft:overworld",
+    "dimension_root_ref": null,
+    "ownership_snapshot_ref": null
+  },
+  "recovery": {
+    "backup_id": null,
+    "manifest_sha256": null,
+    "restore_evidence": null,
+    "previous_release": null
+  },
+  "candidate_revision": null,
+  "verification_ref": null,
+  "decision_ref": null
+}
