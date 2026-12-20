@@ -3,11 +3,37 @@ import json
 import re
 import tomllib
 import unittest
+from html.parser import HTMLParser
 
 from mcagent.modpack import MANIFESTS, MODRINTH_LOADERS
 from mcagent.versions import RELEASES
 from mcagent.world import generator
-from tools.check_plan import ROOT, SAMPLE, check, load_plan
+from tools.check_plan import ROOT, SAMPLE, check, load_plan, unique_keys
+
+
+class MapExamples(HTMLParser):
+    """Collect server choices and JSON text independently of inline highlighting."""
+    def __init__(self):
+        super().__init__()
+        self.choices = []
+        self.snippets = []
+        self.capture = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "input" and attrs.get("type") == "radio" and attrs.get("name") == "server-type":
+            self.choices.append((attrs.get("value"), "checked" in attrs))
+        if tag in ("code", "template") and "data-example" in attrs:
+            self.capture = tag
+            self.snippets.append((attrs["data-example"], []))
+
+    def handle_data(self, data):
+        if self.capture:
+            self.snippets[-1][1].append(data)
+
+    def handle_endtag(self, tag):
+        if tag == self.capture:
+            self.capture = None
 
 
 class BundleTests(unittest.TestCase):
@@ -53,6 +79,19 @@ class BundleTests(unittest.TestCase):
         self.assertCountEqual(versions, RELEASES.keys())
         example = load_plan(self.examples / "city.json")
         self.assertIn(f'<em id="map-version">"{example["minecraft_version"]}"</em>', page)
+
+    def test_homepage_server_choices_match_example_files(self):
+        files = {"city": "city.json", "village": "village.json",
+                 "survival": "survival-plan.json", "quest": "quest-plan.json"}
+        page = MapExamples()
+        page.feed((ROOT / "index.html").read_text(encoding="utf-8"))
+        page.close()
+        self.assertCountEqual(page.choices, [(kind, kind == "city") for kind in files])
+        self.assertCountEqual([kind for kind, _ in page.snippets], files.keys())
+        for kind, pieces in page.snippets:
+            with self.subTest(kind=kind):
+                shown = json.loads("".join(pieces), object_pairs_hook=unique_keys)
+                self.assertEqual(shown, load_plan(self.examples / files[kind]))
 
     def test_homepage_marks_match_offline_pack_inspection(self):
         page = (ROOT / "index.html").read_text(encoding="utf-8")

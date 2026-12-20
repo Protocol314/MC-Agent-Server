@@ -137,9 +137,31 @@ code em{color:var(--green);font-style:normal}
 .recovery strong{display:block;color:var(--white);font-size:16px;margin-bottom:6px}
 .recovery p{font-size:15px;color:var(--muted)}
 #workflow .link{width:fit-content}
-.example-copy p{margin:16px 0}
+.example{align-items:start}
+.example-copy p{margin:12px 0;text-wrap:pretty}
 .example-copy h2{margin-top:12px}
-.example-copy .link{width:fit-content}
+.type-picker:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:22px 0}
+.type-picker label{position:relative}
+.type-picker span{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:76px;background:#202723;box-shadow:inset 0 0 0 1px #3c4940,inset 0 -4px #171d19;color:#e5eee6;font-size:14px}
+.type-picker svg{width:24px;height:24px;fill:currentColor;shape-rendering:crispEdges}
+.type-picker label:hover span{color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.type-picker input:checked+span{background:var(--green);color:var(--ink);box-shadow:inset 0 3px #bcfa93,inset 0 -5px #569830}
+#example .profile-info h3{font-size:20px;line-height:1.35}
+.example-command{display:block;color:var(--green);padding:10px 14px;background:#0c100e;border-left:3px solid currentColor;margin-top:16px;font-size:13px;text-wrap:balance}
+.example-links{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:18px}
+.example-links a:last-child{color:var(--muted);font-size:14px}
+.example-links a:hover{color:var(--green)}
+.plan-guide:not([hidden])+.example-command{color:#a1d5ff}
+.config .console-head span{overflow-wrap:anywhere}
+.config pre.collapsed{max-height:clamp(330px,55vh,480px);overflow:auto;scrollbar-color:#556c5b #171e1a}
+.expand-plan:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:40px;color:#a1d5ff;font-size:13px;font-weight:600;border-top:1px solid var(--line)}
+.expand-plan:hover{background:#18221e}
+.expand-plan:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+.expand-plan[aria-expanded=true]:after{transform:rotate(225deg) translateY(-2px)}
+.expand-plan[aria-expanded=true] span:first-child,.expand-plan[aria-expanded=false] span:last-child{display:none}
+.plan-head:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;margin-bottom:14px}
+.plan-head strong{color:#a1d5ff}
+.plan-head a{font-size:13px}
 .example-settings{min-width:0}
 .version-head{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-bottom:12px}
 #example .version-head h3{font-size:18px;line-height:1.4}
@@ -152,9 +174,9 @@ code em{color:var(--green);font-style:normal}
 .version-row li{font:14px/32px Consolas,monospace;text-align:center}
 .version-row label,.version-row span{display:block;position:relative}
 .version-row span{background:#202723;box-shadow:inset 0 0 0 1px #364039;color:#e5eee6}
-.version-row input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;z-index:1;cursor:pointer}
+.type-picker input,.version-row input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;z-index:1;cursor:pointer}
 .version-row label:hover span{box-shadow:inset 0 0 0 1px var(--green)}
-.version-row input:focus-visible+span{outline:2px solid white;outline-offset:2px}
+.type-picker input:focus-visible+span,.version-row input:focus-visible+span{outline:2px solid white;outline-offset:2px}
 .version-row input:checked+span{background:var(--green);box-shadow:inset 0 -3px #5eaa34;color:var(--ink);font-weight:700}
 footer{border-top:1px solid var(--line)}
 footer .wrap{min-height:90px;gap:16px}
@@ -253,6 +275,12 @@ html[lang=ko] .hero p{max-width:460px}
   footer .wrap{min-height:72px}
 }
 @media(max-width:540px){
+  .type-picker:not([hidden]){gap:5px;margin:18px 0}
+  .type-picker span{font-size:13px;min-height:68px}
+  .type-picker svg{width:22px;height:22px}
+  .config .console-head{gap:5px}
+  .config .copy{padding-inline:3px}
+  .example-links{gap:8px 14px}
   .version-row ul{grid-template-columns:repeat(4,minmax(0,1fr))}
   .version-row li{line-height:38px}
   .profiles{grid-template-columns:1fr;gap:17px;margin-top:20px}
@@ -535,15 +563,59 @@ python -B -m mcagent daemon status</code></pre>
   <section id="example" class="grid">
     <div class="wrap example">
       <div class="example-copy">
-        <div class="eyebrow" data-ko="맵 설정 · 도시 예제">Map settings · City example</div>
+        <div class="eyebrow" id="type-title" data-ko="서버 유형 선택">Select a server type</div>
         <h2 data-ko="나만의 맵 설계">Design your map</h2>
-        <p data-ko="배포 전에 Codex에 지형과 건물을 요청하세요. 예제에는 산맥, 강, 도로, 주택, 시장, 성이 포함되어 있습니다. 한 변의 길이는 128블록부터 4,096블록까지 32블록 단위로, 백업 간격은 1시간부터 168시간까지 설정할 수 있습니다.">Ask Codex to change the terrain and buildings before deployment. The example includes mountains, a river, roads, houses, a market and a castle. Choose a side length of 128 to 4,096 blocks in multiples of 32 and a backup interval of 1 to 168 hours.</p>
-        <p><span data-ko="목록에서 마인크래프트 버전을 선택하면 예제의 ">Choose a Minecraft version from the list to update </span><code>minecraft_version</code><span data-ko=" 값이 바뀝니다. JSON을 복사해 맵 설정 파일에 저장하세요. 버전 항목을 생략하면 1.21.7이 적용됩니다."> in the example. Copy the JSON into your map file. Omitting this field preserves 1.21.7.</span></p>
-        <p><a class="link" href="#modpacks" data-ko="모드팩 설치와 호환성 검사">Install and check modpacks</a></p>
-        <p data-ko="마을을 만들려면 미리보기와 배포 명령에서 examples/city.json을 examples/village.json으로 바꾸세요. 맵마다 해당 파일로 검토한 city_sha256을 사용하세요.">For the village, replace examples/city.json with examples/village.json in both preview and deployment commands. Use the city_sha256 reviewed for the chosen map.</p>
-        <a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/city.json" class="link"><span data-ko="예제 파일 열기">Open the example file</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <div class="type-picker" role="radiogroup" aria-labelledby="type-title" hidden>
+          <label><input type="radio" name="server-type" value="city" checked><span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 22V9h6V4h3V1h2v3h3v8h6v10ZM5 12v2h2v-2Zm0 5v2h2v-2Zm6-10v2h2V7Zm0 5v2h2v-2Zm0 5v5h2v-5Zm6-2v2h2v-2Z"/></svg>
+            <b data-ko="도시">City</b></span></label>
+          <label><input type="radio" name="server-type" value="village"><span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1 13v-3h3V8h2V6h2V4h2V2h4v2h2v2h2v2h2v2h3v3h-3v9H4v-9Zm5 1v3h3v-3Zm5 1v7h3v-7Zm5-1v3h2v-3Z"/></svg>
+            <b data-ko="마을">Village</b></span></label>
+          <label><input type="radio" name="server-type" value="survival"><span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M11 1h2v3h2v3h2v2h-2v2h3v2h2v2h-3v2h4v2h-7v4h-4v-4H3v-2h4v-2H4v-2h2v-2h3V9H7V7h2V4h2Z"/></svg>
+            <b data-ko="서바이벌">Survival</b></span></label>
+          <label><input type="radio" name="server-type" value="quest"><span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 1h4v2h5v2h2v2h2v1h-2v2h-2v1h-5v2h6v6h-6v4h-4v-4H5v-1H3v-2H1v-1h2v-2h7v-2H4V3h6Z"/></svg>
+            <b data-ko="퀘스트">Quests</b></span></label>
+        </div>
+        <div aria-live="polite">
+          <div class="profile-info" data-type="city" data-file="city.json">
+            <h3 data-ko="강변 도시 설계">River city</h3>
+            <p data-ko="1,024 × 1,024 블록의 새 평지에 산맥과 강을 만들고, 도로로 주택가와 시장, 성을 연결합니다. 중앙 4청크를 보호하고 24시간마다 백업합니다.">Shape mountains and a river on a new 1,024 × 1,024 flat map. Roads connect homes, a market and a castle. Protect the four central chunks and back up the map every 24 hours.</p>
+          </div>
+          <div class="profile-info" data-type="village" data-file="village.json" hidden>
+            <h3 data-ko="장터가 있는 마을">Market village</h3>
+            <p data-ko="128 × 128 블록의 새 평지에서 중앙 4청크를 비워 두고 주변에 길과 주택, 장터를 배치합니다. 백업 간격은 12시간입니다. 주민과 거래는 따로 설정하세요.">Build roads, houses and a market around four protected chunks on a new 128 × 128 flat map. Backups run every 12 hours. Add villagers and trades separately.</p>
+          </div>
+          <div class="profile-info" data-type="survival" data-file="survival-plan.json" hidden>
+            <h3 data-ko="서바이벌 산길 조명">Survival trail lighting</h3>
+            <p data-ko="공용 산길이 꺾이는 두 곳에 석재 벽돌 받침과 랜턴을 하나씩 놓는 계획입니다. 변경은 최대 4블록으로 제한하고 플레이어 거점, 창고, 포털과 기존 지형을 보존합니다.">Plan a lantern on a stone brick base at each of two bends in a public trail. Limit changes to four blocks and protect player claims, storage, portals and terrain.</p>
+          </div>
+          <div class="profile-info" data-type="quest" data-file="quest-plan.json" hidden>
+            <h3 data-ko="유적 탐사 퀘스트">Ruins expedition</h3>
+            <p data-ko="야영지에서 유적까지 세 곳에 랜턴 표식을 세우고, 일반 플레이어가 길을 따라 왕복할 수 있는지 검토합니다. 최대 6블록만 변경하며 NPC, 퀘스트 진행과 보상은 별도 설정이 필요합니다.">Plan three lantern waypoints between camp and the ruins. Check that ordinary players can follow them both ways. The six-block budget covers the markers. NPCs, progression and rewards require separate setup.</p>
+          </div>
+        </div>
+        <div class="map-guide">
+          <p data-ko="한 변은 128블록부터 4,096블록까지 32블록 단위로, 백업 간격은 1시간부터 168시간까지 설정할 수 있습니다.">Choose a side length of 128 to 4,096 blocks in multiples of 32 and a backup interval of 1 to 168 hours.</p>
+          <p><span data-ko="버전을 선택하면 ">Selecting a version updates </span><code>minecraft_version</code><span data-ko="이 바뀝니다. 생략하면 1.21.7이 적용됩니다. JSON을 저장한 뒤 다시 미리 보고 해당 파일의 승인 값을 사용하세요.">. Omitting it preserves 1.21.7. Save the JSON, preview it again and use the digest for that file.</span></p>
+        </div>
+        <div class="plan-guide" hidden>
+          <p data-ko="작업 범위와 보호 구역, 변경 한도, 검토 순서를 확인하는 계획입니다. 서버나 월드를 생성하지 않습니다.">Review the work area, protected zones, change limits and review order. Checking the plan creates no server or world.</p>
+          <p data-ko="서버 이름과 좌표는 예시입니다. 실제 월드의 소유권과 경계를 확인한 뒤 계획을 수정하고 아래 명령으로 검사하세요.">The server IDs and coordinates are examples. Verify ownership and boundaries in your world, then edit the plan and run the check below.</p>
+        </div>
+        <code class="example-command">python -B -m mcagent deploy examples/city.json --dry-run</code>
+        <div class="example-links">
+          <a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/city.json" class="link example-file"><span data-ko="예제 파일 열기">Open example file</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="link" href="#modpacks" data-ko="모드팩 설치와 호환성 검사">Install and check modpacks</a>
+        </div>
       </div>
       <div class="example-settings">
+        <div class="plan-head" hidden>
+          <strong data-ko="작업 계획 · 검토 전용">Work plan · Review only</strong>
+          <a class="link" href="https://github.com/Protocol314/MC-Agent-Server/blob/main/docs/plan-format.md"><span data-ko="계획 작성 방법">Plan format</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
         <div class="versions" role="group" aria-labelledby="version-title">
           <div class="version-head">
             <h3 id="version-title" data-ko="지원 버전 · 바닐라 Java 에디션">Supported versions · Vanilla Java Edition</h3>
@@ -570,8 +642,8 @@ python -B -m mcagent daemon status</code></pre>
           </div>
         </div>
         <div class="console config">
-          <div class="console-head">examples/city.json</div>
-          <pre><code>{
+          <div class="console-head"><span id="example-path">examples/city.json</span></div>
+          <pre id="example-json" aria-labelledby="example-path"><code data-example="city">{
   "minecraft_version": <em id="map-version">"26.4.1"</em>,
   "size": <em>1024</em>,
   "seed": <em>42</em>,
@@ -579,7 +651,103 @@ python -B -m mcagent daemon status</code></pre>
   "protected_chunks": [[-1, -1, 1, 1]],
   "backup_hours": <em>24</em>
 }</code></pre>
+          <button class="expand-plan" aria-controls="example-json" aria-expanded="false" hidden>
+            <span data-ko="전체 JSON 펼치기">Show full JSON</span><span data-ko="JSON 접기">Collapse JSON</span>
+          </button>
         </div>
+        <!-- Keep full examples available offline. tests/test_bundle.py checks them against examples/. -->
+        <template data-example="village">{
+  "minecraft_version": <em id="map-version">"26.4.1"</em>,
+  "size": <em>128</em>,
+  "seed": <em>42</em>,
+  "features": ["roads", "houses", "market"],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "backup_hours": <em>12</em>
+}</template>
+        <template data-example="survival">{
+  "schema_version": <em>1</em>,
+  "mode": <em>"plan-only"</em>,
+  "server_type": <em>"survival"</em>,
+  "style": <em>"wilderness trail"</em>,
+  "center": {"x": 0, "z": 0},
+  "radius_chunks": <em>4</em>,
+  "features": ["trail_lighting"],
+  "restrictions": ["preserve_claims", "preserve_storage", "preserve_portals", "no_terrain_removal"],
+  "target": {
+    "server_id": "example-survival",
+    "world_id": "woodlands",
+    "dimension": "minecraft:overworld",
+    "base_revision": "sample-01",
+    "chunks": [-4, -4, 4, 4],
+    "y": [64, 72],
+    "protected_chunks": [[-1, -1, 1, 1], [1, 1, 4, 4]]
+  },
+  "limits": {"max_parallel": 1, "max_attempts": 1, "max_changed_blocks": <em>4</em>},
+  "tasks": [
+    {
+      "id": <em>"trail-lights"</em>,
+      "stage": <em>"live"</em>,
+      "role": "mc_detail",
+      "chunks": [1, 0, 3, 1],
+      "depends_on": [],
+      "block_budget": <em>4</em>,
+      "action": "Add a stone brick base and a lantern at each of two bends on the public trail. Stop if ownership or ground support is unclear.",
+      "acceptance": "Both lanterns stand beside the trail. No terrain or existing blocks were removed."
+    },
+    {
+      "id": <em>"trail-review"</em>,
+      "stage": <em>"review"</em>,
+      "role": "mc_verify",
+      "chunks": [1, 0, 3, 1],
+      "depends_on": ["trail-lights"],
+      "block_budget": <em>0</em>,
+      "action": "Walk the trail and compare the four placements with the survey and protected boundaries.",
+      "acceptance": "The path stays clear in both directions. Claims, storage and portals are unchanged."
+    }
+  ]
+}</template>
+        <template data-example="quest">{
+  "schema_version": <em>1</em>,
+  "mode": <em>"plan-only"</em>,
+  "server_type": <em>"quest"</em>,
+  "style": <em>"ruins expedition"</em>,
+  "center": {"x": 0, "z": 0},
+  "radius_chunks": <em>4</em>,
+  "features": ["ruins_waypoints", "return_route"],
+  "restrictions": ["preserve_spawn", "preserve_ruins", "no_rewards", "no_inventory_changes"],
+  "target": {
+    "server_id": "example-adventure",
+    "world_id": "valley",
+    "dimension": "minecraft:overworld",
+    "base_revision": "sample-01",
+    "chunks": [-4, -4, 4, 4],
+    "y": [60, 80],
+    "protected_chunks": [[-1, -1, 1, 1], [3, -1, 4, 1]]
+  },
+  "limits": {"max_parallel": 1, "max_attempts": 1, "max_changed_blocks": <em>6</em>},
+  "tasks": [
+    {
+      "id": <em>"waypoints"</em>,
+      "stage": <em>"live"</em>,
+      "role": "mc_detail",
+      "chunks": [1, -1, 3, 1],
+      "depends_on": [],
+      "block_budget": <em>6</em>,
+      "action": "Mark the trail between the camp and the ruins with three lanterns on stone brick bases. Keep the entrances clear.",
+      "acceptance": "The next marker is visible from each fork on both the outbound and return paths."
+    },
+    {
+      "id": <em>"round-trip"</em>,
+      "stage": <em>"review"</em>,
+      "role": "mc_verify",
+      "chunks": [1, -1, 3, 1],
+      "depends_on": ["waypoints"],
+      "block_budget": <em>0</em>,
+      "action": "Follow the markers from the camp gate to the ruins entrance and back with ordinary player permissions.",
+      "acceptance": "A visitor can return without teleporting, breaking blocks or using special items. Both protected areas remain unchanged."
+    }
+  ]
+}</template>
       </div>
     </div>
   </section>
@@ -631,7 +799,22 @@ function setLanguage(lang) {
 const initialLanguage = new URLSearchParams(location.search).get('lang');
 if (initialLanguage === 'ko' || (!initialLanguage && navigator.language.startsWith('ko'))) setLanguage('ko');
 language.onclick = () => setLanguage(document.documentElement.lang === 'ko' ? 'en' : 'ko');
-const mapVersion = document.getElementById('map-version');
+const example = document.getElementById('example');
+const picker = example.querySelector('.type-picker');
+const versions = example.querySelector('.versions');
+const preview = document.getElementById('example-json');
+const expandPlan = example.querySelector('.expand-plan');
+const codeSample = preview.querySelector('code');
+const exampleFile = example.querySelector('.example-file');
+const samples = new Map([['city', codeSample.cloneNode(true)]]);
+for (const template of example.querySelectorAll('template[data-example]')) {
+  samples.set(template.dataset.example, template.content);
+}
+const initialVersion = JSON.parse(codeSample.querySelector('#map-version').textContent);
+function updateMapVersion() {
+  const field = codeSample.querySelector('#map-version');
+  if (field) field.textContent = JSON.stringify(versions.querySelector('input:checked').value);
+}
 for (const item of document.querySelectorAll('.version-row li')) {
   const label = document.createElement('label');
   const radio = document.createElement('input');
@@ -639,12 +822,54 @@ for (const item of document.querySelectorAll('.version-row li')) {
   radio.type = 'radio';
   radio.name = 'minecraft_version';
   radio.value = number.textContent = item.textContent;
-  radio.checked = JSON.stringify(radio.value) === mapVersion.textContent;
+  radio.checked = radio.value === initialVersion;
   radio.setAttribute('aria-describedby', item.parentElement.getAttribute('aria-labelledby'));
-  radio.onchange = () => { mapVersion.textContent = JSON.stringify(radio.value); };
+  radio.onchange = updateMapVersion;
   label.append(radio, number);
   item.replaceChildren(label);
 }
+function setPlanExpanded(expanded) {
+  const collapsed = !expandPlan.hidden && !expanded;
+  preview.classList.toggle('collapsed', collapsed);
+  preview.tabIndex = collapsed ? 0 : -1;
+  expandPlan.setAttribute('aria-expanded', String(expanded));
+  preview.scrollTop = 0;
+}
+expandPlan.onclick = () => {
+  const expanded = expandPlan.getAttribute('aria-expanded') === 'true';
+  setPlanExpanded(!expanded);
+  if (expanded) preview.scrollIntoView({block: 'nearest', behavior: 'instant'});
+};
+function showExample() {
+  const type = picker.querySelector('input:checked').value;
+  for (const profile of example.querySelectorAll('.profile-info')) {
+    profile.hidden = profile.dataset.type !== type;
+  }
+  const file = example.querySelector('.profile-info:not([hidden])').dataset.file;
+  const path = 'examples/' + file;
+  codeSample.replaceChildren(...samples.get(type).cloneNode(true).childNodes);
+  codeSample.dataset.example = type;
+  const plan = !codeSample.querySelector('#map-version');
+  versions.hidden = plan;
+  example.querySelector('.map-guide').hidden = plan;
+  example.querySelector('.plan-guide').hidden = !plan;
+  example.querySelector('.plan-head').hidden = !plan;
+  example.querySelector('#example-path').textContent = path;
+  exampleFile.href = new URL(file, exampleFile.href).href;
+  example.querySelector('.example-command').textContent = plan
+    ? 'python -B tools/check_plan.py ' + path
+    : 'python -B -m mcagent deploy ' + path + ' --dry-run';
+  expandPlan.hidden = !plan;
+  setPlanExpanded(false);
+  updateMapVersion();
+}
+picker.onchange = showExample;
+picker.hidden = false;
+showExample();
+// The quick start links specifically to the city walkthrough.
+document.querySelector('#quick-start a[href="#example"]').onclick = () => {
+  picker.querySelector('[value="city"]').click();
+};
 for (const panel of document.querySelectorAll('.console')) {
   const button = document.createElement('button');
   button.className = 'copy';
@@ -654,13 +879,18 @@ for (const panel of document.querySelectorAll('.console')) {
   label.dataset.ko = '복사';
   label.textContent = label.dataset[document.documentElement.lang];
   let timer;
+  const resetCopy = () => { label.textContent = label.dataset[document.documentElement.lang]; };
+  if (panel.classList.contains('config')) example.addEventListener('change', resetCopy);
   button.onclick = async () => {
     const code = panel.querySelector('pre code');
+    const text = code.textContent;
     const ko = document.documentElement.lang === 'ko';
     try {
-      await navigator.clipboard.writeText(code.textContent);
+      await navigator.clipboard.writeText(text);
+      if (text !== code.textContent) return;
       label.textContent = ko ? '복사됨' : 'Copied';
     } catch {
+      if (text !== code.textContent) return;
       const range = document.createRange();
       range.selectNodeContents(code);
       const selection = window.getSelection();
@@ -669,7 +899,7 @@ for (const panel of document.querySelectorAll('.console')) {
       label.textContent = ko ? '직접 복사' : 'Copy manually';
     }
     clearTimeout(timer);
-    timer = setTimeout(() => label.textContent = label.dataset[document.documentElement.lang], 1800);
+    timer = setTimeout(resetCopy, 1800);
   };
   panel.querySelector('.console-head').append(button);
   labels.push(label);
