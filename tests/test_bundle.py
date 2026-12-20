@@ -16,6 +16,8 @@ class MapExamples(HTMLParser):
     def __init__(self):
         super().__init__()
         self.choices = []
+        self.profiles = []
+        self.version_fields = []
         self.snippets = []
         self.capture = None
 
@@ -23,9 +25,14 @@ class MapExamples(HTMLParser):
         attrs = dict(attrs)
         if tag == "input" and attrs.get("type") == "radio" and attrs.get("name") == "server-type":
             self.choices.append((attrs.get("value"), "checked" in attrs))
+        if "profile-info" in attrs.get("class", "").split():
+            self.profiles.append((attrs.get("data-type"), attrs.get("data-file")))
         if tag in ("code", "template") and "data-example" in attrs:
             self.capture = tag
             self.snippets.append((attrs["data-example"], []))
+        if self.capture and attrs.get("id") == "map-version":
+            kind, pieces = self.snippets[-1]
+            self.version_fields.append((kind, len(pieces)))
 
     def handle_data(self, data):
         if self.capture:
@@ -66,7 +73,7 @@ class BundleTests(unittest.TestCase):
                                  (profile.java, profile.data_version, profile.protocol))
                 self.assertNotIn("unsupported", support.lower())
 
-    def test_homepage_versions_match_java_minimums_and_city_example(self):
+    def test_homepage_versions_match_java_minimums(self):
         page = (ROOT / "index.html").read_text(encoding="utf-8")
         groups = re.findall(r'<strong id="java(\d+)">Java (\d+)\+</strong>\s*'
                             r'<ul aria-labelledby="java\1">(.*?)</ul>', page, re.S)
@@ -77,21 +84,27 @@ class BundleTests(unittest.TestCase):
                 self.assertEqual(RELEASES[version].java, int(minimum), version)
                 versions.append(version)
         self.assertCountEqual(versions, RELEASES.keys())
-        example = load_plan(self.examples / "city.json")
-        self.assertIn(f'<em id="map-version">"{example["minecraft_version"]}"</em>', page)
 
     def test_homepage_server_choices_match_example_files(self):
-        files = {"city": "city.json", "village": "village.json",
-                 "survival": "survival-plan.json", "quest": "quest-plan.json"}
+        files = {kind: f"{kind}.json" for kind in ("city", "village", "survival", "quest")}
         page = MapExamples()
         page.feed((ROOT / "index.html").read_text(encoding="utf-8"))
         page.close()
         self.assertCountEqual(page.choices, [(kind, kind == "city") for kind in files])
+        self.assertCountEqual(page.profiles, files.items())
         self.assertCountEqual([kind for kind, _ in page.snippets], files.keys())
+        self.assertCountEqual([kind for kind, _ in page.version_fields], files.keys())
+        version_fields = dict(page.version_fields)
+        initial_version = load_plan(self.examples / "city.json")["minecraft_version"]
+        self.assertIn(initial_version, RELEASES)
         for kind, pieces in page.snippets:
             with self.subTest(kind=kind):
                 shown = json.loads("".join(pieces), object_pairs_hook=unique_keys)
-                self.assertEqual(shown, load_plan(self.examples / files[kind]))
+                self.assertEqual(shown, generator.specification(self.examples / files[kind]))
+                self.assertEqual(shown["minecraft_version"], initial_version)
+                for version in RELEASES:
+                    pieces[version_fields[kind]] = json.dumps(version)
+                    self.assertEqual(json.loads("".join(pieces)), {**shown, "minecraft_version": version})
 
     def test_homepage_marks_match_offline_pack_inspection(self):
         page = (ROOT / "index.html").read_text(encoding="utf-8")

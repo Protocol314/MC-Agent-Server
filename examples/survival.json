@@ -1,0 +1,7 @@
+{
+  "server_type": "survival",
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "difficulty": "normal",
+  "backup_hours": 12
+}

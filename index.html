@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MC Agent Server | Build a Minecraft Java server with Codex</title>
-<meta name="description" content="Plan Minecraft Java servers with Codex. Preview city and village maps, review survival and quest plans, and manage a private Vanilla server.">
+<meta name="description" content="Choose a Minecraft Java version, preview a city, village, survival or quest server and deploy it privately with Codex.">
 <meta property="og:title" content="MC Agent Server">
-<meta property="og:description" content="Explore city, village, survival and quest examples for Minecraft Java. Preview maps and review work plans with Codex.">
+<meta property="og:description" content="Choose a Minecraft Java version and deploy a private city, village, survival or quest server.">
 <meta property="og:image" content="https://protocol314.github.io/MC-Agent-Server/assets/og.jpg">
 <style>
 @font-face{font-family:Jersey;src:url(assets/jersey10.ttf) format('truetype');font-display:swap}
@@ -88,8 +88,11 @@ button.item:hover{transform:translateY(-4px)}
 .profiles h3{display:flex;align-items:center;gap:10px;margin:5px 0 8px}
 .profiles svg{width:15px;height:15px;color:var(--muted)}
 .profiles small{font-size:13px;font-weight:600;color:var(--green)}
-.profiles .plan{color:#a1d5ff}
 .profiles p{text-wrap:pretty}
+.profile-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;margin-top:22px}
+.profile-actions p{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
+.profile-actions p a{color:#a1d5ff}
+.profile-actions p a:hover{text-decoration:underline}
 #modpacks{background:#111914}
 #modpacks .section-head{flex-wrap:wrap;gap:12px}
 .pack-groups{display:grid;grid-template-columns:1.15fr 2fr;gap:clamp(28px,4vw,65px);margin-top:30px}
@@ -147,21 +150,16 @@ code em{color:var(--green);font-style:normal}
 .type-picker label:hover span{color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
 .type-picker input:checked+span{background:var(--green);color:var(--ink);box-shadow:inset 0 3px #bcfa93,inset 0 -5px #569830}
 #example .profile-info h3{font-size:20px;line-height:1.35}
-.example-command{display:block;color:var(--green);padding:10px 14px;background:#0c100e;border-left:3px solid currentColor;margin-top:16px;font-size:13px;text-wrap:balance}
+.example-command,.deploy-command{display:block;color:var(--green);padding:10px 14px;background:#0c100e;border-left:3px solid currentColor;margin-top:12px;font-size:13px;text-wrap:balance}
+.deploy-command{color:#ffc56e}
+.deploy-guide{margin-top:12px}
+.deploy-guide summary{cursor:pointer;width:fit-content;font-weight:600;font-size:14px}
+.deploy-guide summary::marker,.deploy-guide summary:hover,.deploy-guide a{color:var(--green)}
+.deploy-guide a{text-decoration:underline;text-underline-offset:3px}
 .example-links{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:18px}
 .example-links a:last-child{color:var(--muted);font-size:14px}
 .example-links a:hover{color:var(--green)}
-.plan-guide:not([hidden])+.example-command{color:#a1d5ff}
 .config .console-head span{overflow-wrap:anywhere}
-.config pre.collapsed{max-height:clamp(330px,55vh,480px);overflow:auto;scrollbar-color:#556c5b #171e1a}
-.expand-plan:not([hidden]){display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:40px;color:#a1d5ff;font-size:13px;font-weight:600;border-top:1px solid var(--line)}
-.expand-plan:hover{background:#18221e}
-.expand-plan:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
-.expand-plan[aria-expanded=true]:after{transform:rotate(225deg) translateY(-2px)}
-.expand-plan[aria-expanded=true] span:first-child,.expand-plan[aria-expanded=false] span:last-child{display:none}
-.plan-head:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;margin-bottom:14px}
-.plan-head strong{color:#a1d5ff}
-.plan-head a{font-size:13px}
 .example-settings{min-width:0}
 .version-head{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-bottom:12px}
 #example .version-head h3{font-size:18px;line-height:1.4}
@@ -371,7 +369,7 @@ html[lang=ko] .hero p{max-width:460px}
       <div>
         <div class="eyebrow" data-ko="마인크래프트 자바 에디션 · 26.4.1">Minecraft Java Edition · 26.4.1</div>
         <h1>MC Agent <span>Server</span></h1>
-        <p data-ko="Codex와 도시·마을·서바이벌·퀘스트 서버를 설계하세요. 새 맵을 미리 보거나 기존 월드에서 플레이어의 건축물을 지키며 길과 탐험 경로를 계획할 수 있습니다.">Plan city, village, survival and quest servers with Codex. Preview a new map or plan routes around player builds in an existing world.</p>
+        <p data-ko="Codex와 도시·마을·서바이벌·퀘스트 서버를 설계하세요. 마인크래프트 버전을 고르고 설정을 미리 검토한 뒤 새 바닐라 서버를 비공개로 배포할 수 있습니다.">Design a city, village, survival or quest server with Codex. Choose a Minecraft version, preview the settings and deploy a new private Vanilla server.</p>
         <div class="actions">
           <a class="btn primary" href="#quick-start"><span data-ko="서버 구축하기">Build a server</span><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 2h2v12h2v-2h2v-2h2v3h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3v-3h2v2h2v2h2z" fill="currentColor"/></svg></a>
           <a class="btn docs" href="https://github.com/Protocol314/MC-Agent-Server#quick-start">
@@ -398,23 +396,30 @@ html[lang=ko] .hero p{max-width:460px}
           <h3><span data-ko="마을">Village</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3>
           <p data-ko="128 × 128 맵의 중앙을 보호하고 주변에 길과 주택, 장터를 배치합니다.">Lay out roads, houses and a market around a protected center on a 128 × 128 map.</p>
         </a></li>
-        <li><a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/survival-plan.json">
-          <small class="plan" data-ko="계획 검토 전용">Plan only</small>
+        <li><a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/survival.json">
+          <small data-ko="자연 지형">Natural terrain</small>
           <h3><span data-ko="서바이벌">Survival</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3>
-          <p data-ko="플레이어 거점과 창고, 포털을 보존하며 공용 길에 조명을 놓을 곳을 정합니다.">Plan trail lighting that preserves player bases, storage and portals.</p>
+          <p data-ko="시드와 난이도를 선택하고 바닐라가 지형과 구조물을 생성하는 새 야생 월드를 시작합니다.">Choose a seed and difficulty for a new survival world with Vanilla terrain and structures.</p>
         </a></li>
-        <li><a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/quest-plan.json">
-          <small class="plan" data-ko="계획 검토 전용">Plan only</small>
-          <h3><span data-ko="퀘스트·RPG">Quests &amp; RPG</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3>
-          <p data-ko="플레이어가 유적까지 갔다가 돌아올 수 있도록 세 곳에 표식을 놓을 계획을 세웁니다.">Plan three waypoints so players can find the ruins and make their way back.</p>
+        <li><a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/quest.json">
+          <small data-ko="모험 모드">Adventure mode</small>
+          <h3><span data-ko="퀘스트">Quests</span><svg aria-hidden="true"><use href="#arrow"/></svg></h3>
+          <p data-ko="256 × 256 맵에서 빛나는 표식 세 곳을 따라 유적을 탐사하고 출발점으로 돌아옵니다.">Follow three illuminated waypoints to the ruins and back on a 256 × 256 adventure map.</p>
         </a></li>
       </ul>
+      <div class="profile-actions">
+        <a class="link" href="#example"><span data-ko="서버 유형과 버전 선택">Choose a server type and version</span><span aria-hidden="true">↓</span></a>
+        <p><span data-ko="기존 월드용 작업 계획">Work plans for existing worlds</span>
+          <a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/survival-plan.json" data-ko="산길 조명">Trail lighting</a>
+          <a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/quest-plan.json" data-ko="유적 탐사 경로">Ruins route</a>
+        </p>
+      </div>
     </div>
   </section>
   <section id="quick-start" class="grid">
     <div class="wrap">
       <h2><svg aria-hidden="true"><use href="#cube"/></svg><span data-ko="빠른 시작">Quick start</span></h2>
-      <p class="needs" data-ko="도시 예제로 새 바닐라 서버를 만드는 과정입니다. Git, Python 3.11 이상, Codex를 준비하세요. 3단계까지는 마인크래프트를 설치하거나 월드를 만들지 않습니다.">This walkthrough uses the city example for a new Vanilla server. You'll need Git, Python 3.11+ and Codex. Steps 1-3 run without installing Minecraft or creating a world.</p>
+      <p class="needs" data-ko="Git, Python 3.11 이상, Codex를 준비하세요. 아래는 도시 예제입니다. 마을·서바이벌·퀘스트는 ‘나만의 맵 설계’에서 선택한 파일과 버전으로 검토하고 배포하세요. 3단계까지는 게임 설치나 월드 생성이 없습니다.">You'll need Git, Python 3.11+ and Codex. This walkthrough uses the city. For a village, survival or quest server, use the file and version from “Design your map” throughout review and deployment. Steps 1-3 run without installing Minecraft or creating a world.</p>
       <ol class="guide">
         <li>
           <div>
@@ -525,17 +530,17 @@ python -B -m mcagent daemon status</code></pre>
         </li>
         <li style="--step:1;--pos:25%">
           <i class="item"></i>
-          <div><h3><span>02</span><b data-ko="백업">Back up</b></h3><p data-ko="새 평지 월드를 만든 뒤 서버를 멈추고 원본을 백업합니다.">Create a flat world, stop the server and back up the original.</p></div>
+          <div><h3><span>02</span><b data-ko="백업">Back up</b></h3><p data-ko="새 월드를 만든 뒤 서버를 멈추고 원본을 백업합니다.">Create a new world, stop the server and back up the original.</p></div>
           <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
         </li>
         <li style="--step:2;--pos:50%">
           <i class="item"></i>
-          <div><h3><span>03</span><b data-ko="지형 생성">Generate</b></h3><p data-ko="보호 청크를 건너뛰고 생성한 리전마다 검증 결과를 저장합니다.">Skip protected chunks and save progress after verifying each region.</p></div>
+          <div><h3><span>03</span><b data-ko="월드 준비">Prepare</b></h3><p data-ko="서바이벌은 자연 지형을 유지합니다. 다른 유형은 보호 청크를 건너뛰며 맵을 만듭니다.">Keep natural terrain for survival. For other maps, build around protected chunks.</p></div>
           <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
         </li>
         <li style="--step:3;--pos:75%">
           <i class="item"></i>
-          <div><h3><span>04</span><b data-ko="검증">Verify</b></h3><p data-ko="완성한 도시를 백업하고 서버를 시작해 중앙 교차로를 확인합니다.">Back up the city, start the server and check the central crossing.</p></div>
+          <div><h3><span>04</span><b data-ko="검증">Verify</b></h3><p data-ko="월드를 검증하고 비공개로 서버를 시작해 정상 기동을 확인합니다.">Verify the world, start the server privately and check that it responds.</p></div>
           <div class="wire" aria-hidden="true"><svg viewBox="0 0 30 23"><use href="#repeater"/></svg></div>
         </li>
         <li style="--step:4;--pos:100%">
@@ -546,7 +551,7 @@ python -B -m mcagent daemon status</code></pre>
       <ul class="recovery">
         <li>
           <strong data-ko="지형 생성이 중단됐다면">Generation interrupted</strong>
-          <p data-ko="원래 도시 파일과 승인한 해시로 4단계를 다시 실행하세요. 완료된 리전을 재검증하고 남은 구역부터 작업합니다.">Repeat step 4 with the original city file and approved hash. The generator rechecks finished regions and resumes the remaining work.</p>
+          <p data-ko="동일한 설정 파일, 버전과 승인한 해시로 배포를 재개하세요. 도시·마을·퀘스트는 완료된 리전을 다시 확인합니다.">Resume deployment with the same file, version and approved hash. The city, village and quest generators recheck completed regions.</p>
         </li>
         <li>
           <strong data-ko="서버만 실행 중이라면">Server running without monitoring</strong>
@@ -588,34 +593,31 @@ python -B -m mcagent daemon status</code></pre>
             <h3 data-ko="장터가 있는 마을">Market village</h3>
             <p data-ko="128 × 128 블록의 새 평지에서 중앙 4청크를 비워 두고 주변에 길과 주택, 장터를 배치합니다. 백업 간격은 12시간입니다. 주민과 거래는 따로 설정하세요.">Build roads, houses and a market around four protected chunks on a new 128 × 128 flat map. Backups run every 12 hours. Add villagers and trades separately.</p>
           </div>
-          <div class="profile-info" data-type="survival" data-file="survival-plan.json" hidden>
-            <h3 data-ko="서바이벌 산길 조명">Survival trail lighting</h3>
-            <p data-ko="공용 산길이 꺾이는 두 곳에 석재 벽돌 받침과 랜턴을 하나씩 놓는 계획입니다. 변경은 최대 4블록으로 제한하고 플레이어 거점, 창고, 포털과 기존 지형을 보존합니다.">Plan a lantern on a stone brick base at each of two bends in a public trail. Limit changes to four blocks and protect player claims, storage, portals and terrain.</p>
+          <div class="profile-info" data-type="survival" data-file="survival.json" hidden>
+            <h3 data-ko="자연 지형 서바이벌">Wilderness survival</h3>
+            <p data-ko="바닐라가 시드 42로 지형과 구조물을 생성합니다. 서바이벌 모드와 보통 난이도로 시작하고 12시간마다 백업합니다.">Vanilla generates terrain and structures from seed 42. Start in survival mode on normal difficulty with backups every 12 hours.</p>
+            <p><span data-ko="난이도는 ">Set </span><code>difficulty</code><span data-ko="에 peaceful, easy, normal, hard 중 하나를 입력해 변경하세요."> to peaceful, easy, normal or hard.</span></p>
           </div>
-          <div class="profile-info" data-type="quest" data-file="quest-plan.json" hidden>
+          <div class="profile-info" data-type="quest" data-file="quest.json" hidden>
             <h3 data-ko="유적 탐사 퀘스트">Ruins expedition</h3>
-            <p data-ko="야영지에서 유적까지 세 곳에 랜턴 표식을 세우고, 일반 플레이어가 길을 따라 왕복할 수 있는지 검토합니다. 최대 6블록만 변경하며 NPC, 퀘스트 진행과 보상은 별도 설정이 필요합니다.">Plan three lantern waypoints between camp and the ruins. Check that ordinary players can follow them both ways. The six-block budget covers the markers. NPCs, progression and rewards require separate setup.</p>
+            <p data-ko="산맥과 도로가 있는 256 × 256 맵을 평화로움 난이도의 모험 모드로 탐사합니다. 백업 간격은 12시간입니다.">Explore a 256 × 256 map of mountains and roads in adventure mode on peaceful difficulty. Backups run every 12 hours.</p>
+            <p data-ko="Z=0 도로를 따라 동쪽으로 가세요. 표식 세 곳(X=24, 56, 88)과 유적(X=104)에서 각각 1초 정도 멈추면 ‘태양의 문’ 발전 과제를 달성합니다. 출발점(X=0)으로 돌아오면 ‘귀환’도 달성합니다.">Head east along Z=0. Pause for about a second at each lit marker (X=24, 56, 88) and the ruins (X=104) to earn Sun Gate. Return to the start (X=0) to earn Home.</p>
           </div>
         </div>
-        <div class="map-guide">
-          <p data-ko="한 변은 128블록부터 4,096블록까지 32블록 단위로, 백업 간격은 1시간부터 168시간까지 설정할 수 있습니다.">Choose a side length of 128 to 4,096 blocks in multiples of 32 and a backup interval of 1 to 168 hours.</p>
-          <p><span data-ko="버전을 선택하면 ">Selecting a version updates </span><code>minecraft_version</code><span data-ko="이 바뀝니다. 생략하면 1.21.7이 적용됩니다. JSON을 저장한 뒤 다시 미리 보고 해당 파일의 승인 값을 사용하세요.">. Omitting it preserves 1.21.7. Save the JSON, preview it again and use the digest for that file.</span></p>
-        </div>
-        <div class="plan-guide" hidden>
-          <p data-ko="작업 범위와 보호 구역, 변경 한도, 검토 순서를 확인하는 계획입니다. 서버나 월드를 생성하지 않습니다.">Review the work area, protected zones, change limits and review order. Checking the plan creates no server or world.</p>
-          <p data-ko="서버 이름과 좌표는 예시입니다. 실제 월드의 소유권과 경계를 확인한 뒤 계획을 수정하고 아래 명령으로 검사하세요.">The server IDs and coordinates are examples. Verify ownership and boundaries in your world, then edit the plan and run the check below.</p>
-        </div>
+        <p class="size-guide" data-ko="한 변은 128블록부터 4,096블록까지 32블록 단위로, 백업 간격은 1시간부터 168시간까지 설정할 수 있습니다.">Choose a side length of 128 to 4,096 blocks in multiples of 32 and a backup interval of 1 to 168 hours.</p>
+        <p data-ko="버전을 선택하면 예제 JSON과 명령이 함께 바뀝니다. 표시된 경로에 JSON을 저장한 뒤 아래 명령으로 배포 설정을 검토하세요.">Selecting a version updates the JSON and commands. Save the JSON at the path shown and preview your deployment with this command.</p>
         <code class="example-command">python -B -m mcagent deploy examples/city.json --dry-run</code>
+        <details class="deploy-guide">
+          <summary data-ko="승인 후 배포 명령 보기">Show deployment command</summary>
+          <p><span data-ko="점검 결과의 blockers가 비어 있고 설계를 승인한 뒤 ">Clear all blockers and approve the design. If you agree to the </span><a href="https://www.minecraft.net/en-us/eula" data-ko="마인크래프트 약관">Minecraft EULA</a><span data-ko="에 동의한 경우에만 실행하세요. 운영자 전용 터미널에서 CITY_SHA256을 검토한 city_sha256 값으로 바꾸세요.">, replace CITY_SHA256 with the reviewed city_sha256 and run this in a private terminal.</span></p>
+          <code class="deploy-command">python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula</code>
+        </details>
         <div class="example-links">
-          <a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/city.json" class="link example-file"><span data-ko="예제 파일 열기">Open example file</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/city.json" class="link example-file"><span data-ko="원본 예제 열기">Open original example</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
           <a class="link" href="#modpacks" data-ko="모드팩 설치와 호환성 검사">Install and check modpacks</a>
         </div>
       </div>
       <div class="example-settings">
-        <div class="plan-head" hidden>
-          <strong data-ko="작업 계획 · 검토 전용">Work plan · Review only</strong>
-          <a class="link" href="https://github.com/Protocol314/MC-Agent-Server/blob/main/docs/plan-format.md"><span data-ko="계획 작성 방법">Plan format</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-        </div>
         <div class="versions" role="group" aria-labelledby="version-title">
           <div class="version-head">
             <h3 id="version-title" data-ko="지원 버전 · 바닐라 Java 에디션">Supported versions · Vanilla Java Edition</h3>
@@ -651,9 +653,6 @@ python -B -m mcagent daemon status</code></pre>
   "protected_chunks": [[-1, -1, 1, 1]],
   "backup_hours": <em>24</em>
 }</code></pre>
-          <button class="expand-plan" aria-controls="example-json" aria-expanded="false" hidden>
-            <span data-ko="전체 JSON 펼치기">Show full JSON</span><span data-ko="JSON 접기">Collapse JSON</span>
-          </button>
         </div>
         <!-- Keep full examples available offline. tests/test_bundle.py checks them against examples/. -->
         <template data-example="village">{
@@ -665,88 +664,20 @@ python -B -m mcagent daemon status</code></pre>
   "backup_hours": <em>12</em>
 }</template>
         <template data-example="survival">{
-  "schema_version": <em>1</em>,
-  "mode": <em>"plan-only"</em>,
   "server_type": <em>"survival"</em>,
-  "style": <em>"wilderness trail"</em>,
-  "center": {"x": 0, "z": 0},
-  "radius_chunks": <em>4</em>,
-  "features": ["trail_lighting"],
-  "restrictions": ["preserve_claims", "preserve_storage", "preserve_portals", "no_terrain_removal"],
-  "target": {
-    "server_id": "example-survival",
-    "world_id": "woodlands",
-    "dimension": "minecraft:overworld",
-    "base_revision": "sample-01",
-    "chunks": [-4, -4, 4, 4],
-    "y": [64, 72],
-    "protected_chunks": [[-1, -1, 1, 1], [1, 1, 4, 4]]
-  },
-  "limits": {"max_parallel": 1, "max_attempts": 1, "max_changed_blocks": <em>4</em>},
-  "tasks": [
-    {
-      "id": <em>"trail-lights"</em>,
-      "stage": <em>"live"</em>,
-      "role": "mc_detail",
-      "chunks": [1, 0, 3, 1],
-      "depends_on": [],
-      "block_budget": <em>4</em>,
-      "action": "Add a stone brick base and a lantern at each of two bends on the public trail. Stop if ownership or ground support is unclear.",
-      "acceptance": "Both lanterns stand beside the trail. No terrain or existing blocks were removed."
-    },
-    {
-      "id": <em>"trail-review"</em>,
-      "stage": <em>"review"</em>,
-      "role": "mc_verify",
-      "chunks": [1, 0, 3, 1],
-      "depends_on": ["trail-lights"],
-      "block_budget": <em>0</em>,
-      "action": "Walk the trail and compare the four placements with the survey and protected boundaries.",
-      "acceptance": "The path stays clear in both directions. Claims, storage and portals are unchanged."
-    }
-  ]
+  "minecraft_version": <em id="map-version">"26.4.1"</em>,
+  "seed": <em>42</em>,
+  "difficulty": <em>"normal"</em>,
+  "backup_hours": <em>12</em>
 }</template>
         <template data-example="quest">{
-  "schema_version": <em>1</em>,
-  "mode": <em>"plan-only"</em>,
   "server_type": <em>"quest"</em>,
-  "style": <em>"ruins expedition"</em>,
-  "center": {"x": 0, "z": 0},
-  "radius_chunks": <em>4</em>,
-  "features": ["ruins_waypoints", "return_route"],
-  "restrictions": ["preserve_spawn", "preserve_ruins", "no_rewards", "no_inventory_changes"],
-  "target": {
-    "server_id": "example-adventure",
-    "world_id": "valley",
-    "dimension": "minecraft:overworld",
-    "base_revision": "sample-01",
-    "chunks": [-4, -4, 4, 4],
-    "y": [60, 80],
-    "protected_chunks": [[-1, -1, 1, 1], [3, -1, 4, 1]]
-  },
-  "limits": {"max_parallel": 1, "max_attempts": 1, "max_changed_blocks": <em>6</em>},
-  "tasks": [
-    {
-      "id": <em>"waypoints"</em>,
-      "stage": <em>"live"</em>,
-      "role": "mc_detail",
-      "chunks": [1, -1, 3, 1],
-      "depends_on": [],
-      "block_budget": <em>6</em>,
-      "action": "Mark the trail between the camp and the ruins with three lanterns on stone brick bases. Keep the entrances clear.",
-      "acceptance": "The next marker is visible from each fork on both the outbound and return paths."
-    },
-    {
-      "id": <em>"round-trip"</em>,
-      "stage": <em>"review"</em>,
-      "role": "mc_verify",
-      "chunks": [1, -1, 3, 1],
-      "depends_on": ["waypoints"],
-      "block_budget": <em>0</em>,
-      "action": "Follow the markers from the camp gate to the ruins entrance and back with ordinary player permissions.",
-      "acceptance": "A visitor can return without teleporting, breaking blocks or using special items. Both protected areas remain unchanged."
-    }
-  ]
+  "minecraft_version": <em id="map-version">"26.4.1"</em>,
+  "size": <em>256</em>,
+  "seed": <em>42</em>,
+  "features": ["mountains", "roads", "quest_route"],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "backup_hours": <em>12</em>
 }</template>
       </div>
     </div>
@@ -802,9 +733,7 @@ language.onclick = () => setLanguage(document.documentElement.lang === 'ko' ? 'e
 const example = document.getElementById('example');
 const picker = example.querySelector('.type-picker');
 const versions = example.querySelector('.versions');
-const preview = document.getElementById('example-json');
-const expandPlan = example.querySelector('.expand-plan');
-const codeSample = preview.querySelector('code');
+const codeSample = example.querySelector('#example-json code');
 const exampleFile = example.querySelector('.example-file');
 const samples = new Map([['city', codeSample.cloneNode(true)]]);
 for (const template of example.querySelectorAll('template[data-example]')) {
@@ -812,8 +741,14 @@ for (const template of example.querySelectorAll('template[data-example]')) {
 }
 const initialVersion = JSON.parse(codeSample.querySelector('#map-version').textContent);
 function updateMapVersion() {
-  const field = codeSample.querySelector('#map-version');
-  if (field) field.textContent = JSON.stringify(versions.querySelector('input:checked').value);
+  const selected = versions.querySelector('input:checked').value;
+  codeSample.querySelector('#map-version').textContent = JSON.stringify(selected);
+  const file = example.querySelector('#example-path').textContent;
+  const override = selected === initialVersion ? '' : ' --version ' + selected;
+  const command = 'python -B -m mcagent deploy ' + file + override;
+  example.querySelector('.example-command').textContent = command + ' --dry-run';
+  example.querySelector('.deploy-command').textContent = command + ' --approve CITY_SHA256 --accept-eula';
+  example.querySelector('.deploy-guide').open = false;
 }
 for (const item of document.querySelectorAll('.version-row li')) {
   const label = document.createElement('label');
@@ -828,39 +763,17 @@ for (const item of document.querySelectorAll('.version-row li')) {
   label.append(radio, number);
   item.replaceChildren(label);
 }
-function setPlanExpanded(expanded) {
-  const collapsed = !expandPlan.hidden && !expanded;
-  preview.classList.toggle('collapsed', collapsed);
-  preview.tabIndex = collapsed ? 0 : -1;
-  expandPlan.setAttribute('aria-expanded', String(expanded));
-  preview.scrollTop = 0;
-}
-expandPlan.onclick = () => {
-  const expanded = expandPlan.getAttribute('aria-expanded') === 'true';
-  setPlanExpanded(!expanded);
-  if (expanded) preview.scrollIntoView({block: 'nearest', behavior: 'instant'});
-};
 function showExample() {
   const type = picker.querySelector('input:checked').value;
   for (const profile of example.querySelectorAll('.profile-info')) {
     profile.hidden = profile.dataset.type !== type;
   }
   const file = example.querySelector('.profile-info:not([hidden])').dataset.file;
-  const path = 'examples/' + file;
   codeSample.replaceChildren(...samples.get(type).cloneNode(true).childNodes);
   codeSample.dataset.example = type;
-  const plan = !codeSample.querySelector('#map-version');
-  versions.hidden = plan;
-  example.querySelector('.map-guide').hidden = plan;
-  example.querySelector('.plan-guide').hidden = !plan;
-  example.querySelector('.plan-head').hidden = !plan;
-  example.querySelector('#example-path').textContent = path;
+  example.querySelector('.size-guide').hidden = type !== 'city' && type !== 'village';
+  example.querySelector('#example-path').textContent = 'examples/' + file;
   exampleFile.href = new URL(file, exampleFile.href).href;
-  example.querySelector('.example-command').textContent = plan
-    ? 'python -B tools/check_plan.py ' + path
-    : 'python -B -m mcagent deploy ' + path + ' --dry-run';
-  expandPlan.hidden = !plan;
-  setPlanExpanded(false);
   updateMapVersion();
 }
 picker.onchange = showExample;

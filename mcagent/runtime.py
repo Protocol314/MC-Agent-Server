@@ -14,6 +14,7 @@ from pathlib import Path
 import psutil
 
 from tools.check_plan import ROOT
+from . import profiles
 from .job import digest, encode, require
 from .rcon import RconError, gametime_ok
 from .versions import DEFAULT, LEGACY, city_release, resolve
@@ -67,14 +68,22 @@ def preflight(home, seed, port, rcon_port, city=None, *, version=DEFAULT):
                                 "no automatic migration")
         except (OSError, ValueError):
             blockers.append("verify managed assets and version")
-        if city and stage == "new" and state["seed"] == seed:
+        if not profiles.matches(state, city):
+            blockers.append("managed deployment profile differs, use the original configuration or a fresh home")
+        elif city and stage == "new" and state["seed"] == seed:
             from .world.generator import revision_for
             progress = home / "generation.json"
-            if progress.exists() and read(progress)["revision"] != revision_for(state, city):
+            if progress.exists() and (city.get("server_type") == "survival"
+                                      or read(progress)["revision"] != revision_for(state, city)):
                 blockers.append("different generation in progress, resume with the original city")
         elif not ((stage == "initializing" and state["seed"] == seed)
                   or (city and stage == "generated" and state["city_sha256"] == digest(city))):
             blockers.append("managed installation exists, inspect mcagent status")
+        if not blockers and city:
+            try:
+                server.check_resume(selected(home), state, port, rcon_port)
+            except (OSError, ValueError) as exc:
+                blockers.append(f"verify managed server settings: {exc}")
     java = installer.java_source(profile)
     if java is None:
         blockers.append(f"no portable JRE for this platform, set JAVA_HOME to Java {profile.java}")
@@ -146,7 +155,8 @@ def world_digest(release):
     return digest(world_files(release))
 
 
-def configure(release, seed, port, rcon_port, profile):
+def _properties(seed, port, rcon_port, profile, identity=None):
+    overrides = profiles.properties(identity or {})
     layers = [dict(block="minecraft:" + block, height=height)
               for block, height in (("bedrock", 1), ("stone", 124), ("dirt", 3), ("grass_block", 1))]
     settings = {"biome": "minecraft:plains", "layers": layers, "structure_overrides": [],
@@ -156,30 +166,43 @@ def configure(release, seed, port, rcon_port, profile):
         "generator-settings": encode(settings), "generate-structures": "false",
         "server-ip": "127.0.0.1", "server-port": port, "online-mode": "true",
         "white-list": "true", "enforce-whitelist": "true", "enable-query": "false",
-        "enable-rcon": "true", "rcon.port": rcon_port, "rcon.password": secrets.token_hex(32),
+        "enable-rcon": "true", "rcon.port": rcon_port,
         "broadcast-rcon-to-ops": "false",
     }
     if profile.can_pause_when_empty:
         props["pause-when-empty-seconds"] = -1
+    props.update(overrides)
+    if props["level-type"] == "minecraft:normal":
+        del props["generator-settings"]
+    return props
+
+
+def configure(release, seed, port, rcon_port, profile, identity=None):
+    props = _properties(seed, port, rcon_port, profile, identity)
+    props["rcon.password"] = secrets.token_hex(32)
     (release / "server.properties").write_text("".join(f"{k}={v}\n" for k, v in props.items()),
                                                encoding="ascii")
     (release / "eula.txt").write_text("eula=true\n", encoding="ascii")
 
 
-def install(home, *, seed, port, rcon_port, accept_eula, version=DEFAULT):
+def install(home, *, seed, port, rcon_port, accept_eula, version=DEFAULT, spec=None):
     from . import backup, installer, server
 
     require(accept_eula, "review https://www.minecraft.net/en-us/eula and explicitly pass --accept-eula")
     profile = resolve(version)
+    settings = profiles.identity(spec)
+    if spec is not None:
+        require(city_release(spec) == profile and spec["seed"] == seed, "installation spec mismatch")
     existing = (home / "active.json").exists()
     if existing:
         state = read(home / "active.json")
         require(state["state"] == "initializing" and state["seed"] == seed, "already installed")
+        require(profiles.matches(state, spec), "initialization profile changed")
         require(installed_profile(home, state) == profile, "initialization version changed")
         release = selected(home)
         require(server.process(home, release) is None, "stop interrupted initialization first")
-        require(server._settings(release)[:2] == (port, rcon_port), "initialization ports changed")
-    checks = preflight(home, seed, port, rcon_port, version=version)
+        server.check_resume(release, state, port, rcon_port)
+    checks = preflight(home, seed, port, rcon_port, spec, version=version)
     require(not checks["blockers"], ", ".join(checks["blockers"]))
     info = checks["capacity"]
     assets = installer.install_assets(home, profile)
@@ -188,14 +211,19 @@ def install(home, *, seed, port, rcon_port, accept_eula, version=DEFAULT):
     if not existing:
         release = home / "releases" / secrets.token_hex(16)
         release.mkdir(mode=0o700, parents=True)
-        configure(release, seed, port, rcon_port, profile)
+        configure(release, seed, port, rcon_port, profile, settings)
         store(home / "active.json", {"release": release.name, "version": version,
-                                     "state": "initializing", "seed": seed})
+                                     "state": "initializing", "seed": seed, **settings})
     server.start(home, release)
     server.stop(home, release)
+    if settings.get("server_type") == "survival":
+        from .world.survey import survey
+        survey(release / "world", seed, profile, natural=True)
     pristine = world_digest(release)
-    state = {"release": release.name, "version": version, "state": "new", "seed": seed}
+    state = {"release": release.name, "version": version, "state": "new", "seed": seed, **settings}
     baseline = backup.backup(home, release, state=state)
+    if settings.get("server_type") == "survival":
+        state.update(last_backup=baseline, backed_up_at=int(time.time()))
     store(home / "active.json", {**state, "baseline": baseline, "pristine": pristine})
     return {"release": release.name, "version": version, "backup": baseline, "state": "stopped", **info}
 
@@ -264,7 +292,10 @@ def launch(home, release):
     profile = installed_profile(home, state)
     require(server.process(home, release) is None, "server already running")
     if state["state"] == "new":
+        require(state.get("server_type") != "quest", "use deploy to finish the quest map before starting")
         require(world_digest(release) == state["pristine"], "initial world changed")
+        if state.get("server_type") == "survival":
+            backup.verify_backup(home, state["baseline"])
     if state["state"] == "generated":
         require(world_digest(release) == state["world_sha256"], "candidate changed")
         require("spawn_block" in state, "run deploy with the matching reviewed city to check the crossing")
@@ -274,12 +305,17 @@ def launch(home, release):
             snapshot(home, release)
             state = read(home / "active.json")
     first_start = state["state"] in {"generated", "restored"} and "spawn_block" in state
+    quest = state.get("server_type") == "quest"
+    if quest:
+        profiles.verify_quest(release / "world", state.get("quest_pack_sha256"))
     try:
         server.start(home, release)
         if first_start:
             _observe_spawn(release, state["spawn_block"], profile)
+        if quest:
+            profiles.observe_quest(release)
     except (ValueError, OSError, RuntimeError, KeyboardInterrupt):
-        if first_start:
+        if first_start or quest or (state["state"] == "new" and state.get("server_type") == "survival"):
             state.update(state="held", desired="stopped")
             store(home / "active.json", state)
             server.stop(home, release)
@@ -296,6 +332,8 @@ def snapshot(home, release):
     require(state["state"] in {"new", "generated", "serving", "restored"}, "release is not ready for backup")
     installed_profile(home, state)
     require(state["state"] != "generated" or "spawn_block" in state, "deploy the reviewed city first")
+    if state.get("server_type") == "quest":
+        profiles.verify_quest(release / "world", state.get("quest_pack_sha256"))
     restart = server.process(home, release) is not None
     if restart:
         with server.client(release) as rcon:
@@ -336,9 +374,15 @@ def lifecycle(home, action, backup_id=None):
         profile = installed_profile(home, read(home / "active.json"))
         settings = backup.manifest(home, backup_id).get("settings", {"protected_chunks": None})
         require(settings.get("version", LEGACY) == profile.version, "backup version differs from installation")
+        require(settings.get("server_type") == read(home / "active.json").get("server_type"),
+                "backup deployment profile differs from installation")
+        if settings.get("server_type") == "quest":
+            require("quest_pack_sha256" in settings, "restore the generated quest backup, not the empty baseline")
         restored = backup.restore(home, backup_id)
         level_data(restored / "world", profile)
         world_digest(restored)
+        if settings.get("server_type") == "quest":
+            profiles.verify_quest(restored / "world", settings["quest_pack_sha256"])
         store(home / "active.json", {**settings, "release": restored.name, "previous": release.name,
                                      "baseline": backup_id, "state": "restored", "desired": "stopped"})
         return {"restored": restored.name, "previous": release.name, "state": "stopped"}
@@ -354,5 +398,6 @@ def status(home):
     proc = server.process(home, release)
     state = read(home / "active.json")
     return {"release": release.name, "version": state.get("version", LEGACY), "stage": state["state"],
+            **{key: state[key] for key in ("server_type", "difficulty") if key in state},
             "backup": state.get("last_backup", state.get("baseline")),
             "pid": proc.pid if proc else None, "running": proc is not None, **capacity(home)}

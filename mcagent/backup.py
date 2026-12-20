@@ -98,7 +98,8 @@ def backup(home: Path, release: Path, *, state=None) -> str:
     if state is not None:
         if state["release"] != release.name:
             raise ValueError("backup release changed")
-        settings = {k: state[k] for k in ("version", "city_sha256", "backup_hours", "protected_chunks")
+        settings = {k: state[k] for k in ("version", "city_sha256", "backup_hours", "protected_chunks",
+                                          "server_type", "difficulty", "quest_pack_sha256")
                     if k in state}
         if state["state"] in {"generated", "restored"} and "spawn_block" in state:
             settings["spawn_block"] = state["spawn_block"]

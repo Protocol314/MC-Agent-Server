@@ -4,6 +4,7 @@ from functools import lru_cache
 from math import sin, tau
 from random import Random
 
+from . import quest
 from .structures import BLOCKS, INDEX, template
 
 BASE = bytes([INDEX["bedrock"]]) + bytes([INDEX["stone"]]) * 124 + bytes([INDEX["dirt"]]) * 3
@@ -35,6 +36,7 @@ class _Terrain:
         self.half = size // 2
         self.protected = tuple((16*a, 16*b, 16*c, 16*d) for a, b, c, d in protected)
         self.roads = "roads" in features
+        self.quest = "quest_route" in features
         self.mountains = "mountains" in features
         self.river = "river" in features
         radius = min(6, 1 + size // 128)
@@ -73,7 +75,16 @@ class _Terrain:
 
         brief("spawn", [-1, -1, 1, 1], "Keep the central green open at y=64.")
         if self.mountains:
-            brief("mountains", [-n, -n, n, n], "Inspect ridge seams around the town and protected land.")
+            brief("mountains", [-n, -n, n, n], "Inspect ridge seams around the trail and protected land."
+                  if self.quest else "Inspect ridge seams around the town and protected land.")
+        if self.quest:
+            self.plots = quest.route_plots(seed)
+            brief("roads", [-n, -n, n, n], "Walk both main axes. The marked trail heads east at z=0.")
+            brief("quest_route", list(quest.CORRIDOR),
+                  "Follow red, blue and yellow markers through the sun gate, then return to the central green.",
+                  waypoints=[[x, 65, 0] for x in quest.WAYPOINTS],
+                  ruins=[quest.RUINS_X, 65, 0], return_to=[0, 65, 0])
+            return
         if self.river:
             reach = min(64, self.half * 2 // 9) // 2 + 8
             brief("river", [(self.river_x-reach)//16, -n, (self.river_x+reach)//16+1, n],
@@ -137,6 +148,9 @@ class _Terrain:
         margin = max(-self.radius-x, x-self.east, abs(z)-self.radius) - 2
         if self.roads:
             margin = min(margin, min(abs(x), abs(z))-3)
+        if self.quest:
+            # Taper ridges outside the ruins and waypoints, never through them.
+            margin = min(margin, max(16 - x, x - quest.RUINS_X - 12, abs(z) - 10))
         if margin <= 0:
             return 64
         ridge = (self.rise + self.north[z+half] + self.eastward[x+half]
@@ -145,7 +159,7 @@ class _Terrain:
 
     def street(self, x, z, y):
         dx, dz = abs(x), abs(z)
-        if -self.radius-1 <= x <= self.east+1 and dz <= self.radius+2:
+        if not self.quest and -self.radius-1 <= x <= self.east+1 and dz <= self.radius+2:
             dx = abs((x+8) % 16 - 8)
             dz = abs((z+8) % 16 - 8)
         if self.river and abs(x-self.river_x) <= 6 and dz <= 2:
@@ -169,6 +183,8 @@ def _terrain(size, seed, features, protected):
 
 
 def _map(spec):
+    if "quest_route" in spec["features"]:
+        quest.validate_route(spec)
     return _terrain(spec["size"], spec["seed"], frozenset(spec["features"]),
                     tuple(map(tuple, spec["protected_chunks"])))
 

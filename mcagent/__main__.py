@@ -76,14 +76,14 @@ def arguments(argv):
     install.add_argument("--port", type=int, default=25565)
     install.add_argument("--rcon-port", type=int, default=25575)
     install.add_argument("--dry-run", action="store_true", help="inspect requirements without writing or connecting")
-    generate = command("generate", "Stage and verify a city or village on a stopped, unused managed world")
-    deploy = command("deploy", "Set up and supervise a private Vanilla server with a city or village map")
+    generate = command("generate", "Stage a flat-world map on a stopped, unused matching installation")
+    deploy = command("deploy", "Deploy a private Vanilla city, village, survival or quest server")
     deploy.add_argument("--accept-eula", action="store_true", help="accept https://www.minecraft.net/en-us/eula")
     deploy.add_argument("--port", type=int, default=25565)
     deploy.add_argument("--rcon-port", type=int, default=25575)
     for city in (generate, deploy):
         city.add_argument("city", type=Path, metavar="MAP.json",
-                          help="map specification such as examples/city.json or examples/village.json")
+                          help="deployment config in examples/ (city, village, survival or quest JSON)")
         city.add_argument("--version", choices=RELEASES,
                           help="override the map version for this command and its approval digest")
         city.add_argument("--workers", type=int, default=2)
@@ -284,6 +284,7 @@ def run(args):
             from .deploy import deploy
             print(encode(deploy(runtime.managed_home(), spec, args)))
             return
+        require(spec.get("server_type") != "survival", "Vanilla generates survival terrain, use deploy")
         if args.dry_run:
             print(encode({"dry_run": True, **design(spec)}))
             return

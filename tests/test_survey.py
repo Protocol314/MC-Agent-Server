@@ -60,6 +60,31 @@ class SurveyTests(unittest.TestCase):
                 self.assertEqual(self.metadata.call_args_list, [
                     call(self.world / "level.dat"), call(self.world / "data/minecraft/world_gen_settings.dat")])
 
+    def test_natural_world_requires_vanilla_noise_settings_and_structures(self):
+        generator = self.generation["dimensions"]["minecraft:overworld"]["generator"]
+        generator.update(type="minecraft:noise", settings="minecraft:overworld")
+        for version in ("1.20.1", "26.4.1"):
+            profile = resolve(version)
+            if profile.separate_world_data:
+                self.modern(profile.data_version)
+                flag = "generate_structures"
+            else:
+                self.metadata.return_value = {"Data": {
+                    "DataVersion": profile.data_version, "WorldGenSettings": self.generation,
+                    "SpawnX": 112, "SpawnY": 81, "SpawnZ": -90}}
+                flag = "generate_features"
+            self.generation[flag] = 1
+            with self.subTest(version=version):
+                result = survey.survey(self.world, 42, profile, natural=True)
+                self.assertEqual(result["generator"], "minecraft:noise")
+                with self.assertRaises(ValueError):
+                    survey.survey(self.world, 42, profile)
+                for target, changes in ((self.generation, {flag: 0}), (self.generation, {"seed": 5}),
+                                        (generator, {"settings": "minecraft:amplified"}),
+                                        (generator, {"type": "minecraft:flat"})):
+                    with patch.dict(target, changes), self.assertRaises(ValueError):
+                        survey.survey(self.world, 42, profile, natural=True)
+
     def test_reject_mixed_or_invalid_metadata(self):
         self.modern()
         for target, values in (

@@ -9,7 +9,7 @@
 
 [**Server types**](#server-types) · [Quick start](#quick-start) · [Homepage](https://protocol314.github.io/MC-Agent-Server/) · [한국어로 시작하기](https://protocol314.github.io/MC-Agent-Server/?lang=ko#server-types) · [한국어 운영 안내](docs/quickstart-ko.md)
 
-**Plan and manage Minecraft Java servers with Codex.** Six project agents help you design cities and villages, protect player builds on survival servers and plan quest routes for RPG worlds. For a new private Vanilla server, one approved command handles installation, map generation, monitoring and scheduled backups.
+**Design and deploy a Minecraft Java server with Codex.** Choose a city, village, survival world or quest. Six project agents help you review the design. One approved command sets up a private Vanilla server, prepares the world and starts monitoring and scheduled backups.
 
 ## Server types
 
@@ -17,10 +17,10 @@
 | --- | --- | --- |
 | City | [River city](examples/city.json) | Preview a 1,024 × 1,024 map with roads, housing, a market and a castle. |
 | Village | [Market village](examples/village.json) | Preview a 128 × 128 map with roads, houses and a market around a protected center. |
-| Survival | [Trail lighting](examples/survival-plan.json) | Review a plan for two lights that leaves player bases, storage and portals untouched. |
-| Quests and RPG | [Ruins expedition](examples/quest-plan.json) | Review a plan for three waypoints and a return route for ordinary players. |
+| Survival | [Wilderness survival](examples/survival.json) | Review the seed, natural terrain, Vanilla structures and survival difficulty. |
+| Quest | [Ruins expedition](examples/quest.json) | Preview a 256 × 256 adventure map with three lit markers, ruins and Vanilla advancements. |
 
-The city and village files describe **new Vanilla maps**. The survival and quest files are **plans only**. The checker validates scope, budgets and task order. NPCs, quest progression and rewards require separate setup. See [server profiles](docs/server-types.md) for mining, resource worlds and hybrid servers.
+All four examples deploy **new private Vanilla servers**. Use a fresh operator home for each server. For existing worlds, [check a work plan](#check-a-plan) or [review a placement](#block-placements). See [server profiles](docs/server-types.md) for the quest route, resource worlds and hybrid servers.
 
 The map examples target **Java Edition 26.4.1** with Java 25. Choose from [27 managed Vanilla releases](docs/server-provisioning.md#managed-versions) covering **1.19.4 through 1.21.11** and **26.1 through 26.4.1**. Tests cover simulated replies and in-memory chunk generation. Verify a private deployment before admitting players. Existing worlds stay on their original version. For an existing modpack, start with [offline pack inspection](docs/server-provisioning.md#existing-multiplayer-modpacks).
 
@@ -28,7 +28,7 @@ The map examples target **Java Edition 26.4.1** with Java 25. Choose from [27 ma
 
 ## Quick start
 
-Use **Git**, **Python 3.11+** with pip and a local **Codex** client. This walkthrough uses the city as one example. For the village, use `examples/village.json` throughout and review its own `city_sha256`. Steps 1-3 run without downloading Minecraft, creating a world or connecting to a server. For an existing world, see [block placements](#existing-servers).
+Use **Git**, **Python 3.11+** with pip and a local **Codex** client. Choose one file from the table above. Replace `examples/city.json` with your chosen path in the prompt and commands below. Steps 1-3 run without downloading Minecraft, creating a world or connecting to a server.
 
 ### 1. Clone the repository
 
@@ -40,13 +40,11 @@ cd MC-Agent-Server
 python -m pip install -r requirements-check.txt
 ```
 
-For survival or quests, skip to [Check a plan](#check-a-plan) after this step.
-
 ### 2. Open the folder in Codex
 
 Open `MC-Agent-Server` as a local project. Review [AGENTS.md](AGENTS.md), the [mc-server skill](.agents/skills/mc-server/SKILL.md) and the [six roles in .codex/agents](.codex/agents/) before trusting the project. Codex loads them directly from the clone.
 
-Paste this into **Codex chat**.
+Paste this into **Codex chat** with your chosen path. If overriding the version, include the same `--version` option you will use in step 3.
 
 ```text
 Review examples/city.json with $mc-server and all six project agents.
@@ -58,34 +56,38 @@ The skill reviews the supplied file without changing it and stops after reportin
 
 ### 3. Preview on the server host
 
-Run the preview on the machine that will host the server, using the operator account.
+Run the line for your chosen world on the server host, using the operator account.
 
 ```sh
 python -B -m mcagent deploy examples/city.json --dry-run
+python -B -m mcagent deploy examples/village.json --dry-run
+python -B -m mcagent deploy examples/survival.json --dry-run
+python -B -m mcagent deploy examples/quest.json --dry-run
 ```
 
-Expect `"dry_run":true` and **4** protected central chunks. The city has **4,092** chunks to generate across **4** regions. The village has **60** chunks to generate.
+Expect `"dry_run":true`. City, village and quest protect four central chunks and generate 4,092, 60 and 252 chunks respectively. Survival reports **zero offline chunks** because Vanilla generates its terrain and structures.
 
 | Preview field | What to check |
 | --- | --- |
 | `blockers` | Resolve any issues and repeat the preview until the list is empty (`[]`). |
 | `version`, `java` and `java_source` | Confirm the release and its Java minimum. Use 17 for 1.19.4 through 1.20.4, 21 for 1.20.5 through 1.21.11 and 25 for 26.1 through 26.4.1. `system` uses local Java. `temurin` means the installer can fetch a pinned runtime. If the value is `null`, set `JAVA_HOME` to a compatible Java installation. |
 | `capacity` | At least 4 GiB free disk and 2 GiB available RAM. Leave extra space for world copies and backups. |
-| `districts` and `city_sha256` | Check for omitted features. Compare the 64-character hash with the one Codex returned. [Editing the map](#customize-the-map) requires a fresh preview. |
+| `districts`, `server_properties`, `quest_pack` | Check generated features where applicable. For survival and quest, review game mode and difficulty. For quest, check the bundled data pack and its hash. |
+| `city_sha256` | All four profiles use this field. Compare its 64 characters with the hash Codex returned. [Editing the map](#customize-the-map) requires a fresh preview. |
 
-To preview an older Vanilla target without editing the example, run `python -B -m mcagent deploy examples/city.json --version 26.3 --dry-run`. You can substitute an exact release such as `26.1.2`, `26.2` or `1.20.1`. The override changes the reviewed hash. Repeat the same `--version` in step 4 and when resuming.
+To preview an older Vanilla target without editing the example, run `python -B -m mcagent deploy examples/quest.json --version 26.3 --dry-run` or [choose another file and release](docs/server-provisioning.md#preview-and-deploy). Changing the version changes the reviewed hash. Repeat the same `--version` in step 4 and when resuming.
 
 The default ports are `25565` for the game and `25575` for RCON. If either is busy, choose two distinct free ports and pass the same `--port` and `--rcon-port` values to both preview and deployment. **Stop here for a preview only.**
 
 ### 4. Deploy a new server
 
-In a **private operator terminal** at the repository root, replace `CITY_SHA256` with the reviewed `city_sha256` from step 3. Run this command only after clearing the blockers, approving the design and accepting the [Minecraft EULA](https://www.minecraft.net/en-us/eula).
+In a **private operator terminal** at the repository root, use the same file and options as step 3. Replace `--dry-run` with `--approve CITY_SHA256 --accept-eula`, substituting the reviewed `city_sha256` for `CITY_SHA256`. Run only after clearing blockers, approving the design and accepting the [Minecraft EULA](https://www.minecraft.net/en-us/eula).
 
 ```sh
 python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula
 ```
 
-The controller verifies the Vanilla download, backs up a new flat world and builds the city on a stopped copy. It checks each region, preserves protected chunks and backs up the verified city before its first start. The supervisor starts after the server confirms the central crossing. Files stay under `~/.mcagent/managed`.
+The controller verifies the Vanilla download and backs up the new world under `~/.mcagent/managed`. Survival keeps the natural world. For city, village and quest, it builds and verifies a stopped copy of a flat world, backs up the result and checks the central crossing on startup. Quest also checks that the [advancement pack](docs/server-types.md#play-the-quest) is enabled.
 
 ### 5. Check the server and supervisor
 
@@ -103,7 +105,7 @@ By default the server listens on `127.0.0.1:25565` with an empty allowlist. Keep
 
 ## Customize the map
 
-Before deployment, ask Codex to adapt the [city](examples/city.json) or [village](examples/village.json). For example, paste this into chat.
+Before deployment, ask Codex to adapt your chosen file. For example, paste this into chat.
 
 ```text
 Use $mc-server to create my-city.json from examples/city.json.
@@ -116,12 +118,16 @@ Use `my-city.json` in **both** the preview and deploy commands. Check for skippe
 
 | Setting | Allowed values |
 | --- | --- |
-| `minecraft_version` | Exact [supported release](docs/server-provisioning.md#managed-versions) string such as `"1.20.1"`, `"1.21.1"` or `"26.4.1"`. Omitting it preserves the 1.21.7 target and digest of legacy files. |
-| `size` | Side length in blocks, 128 to 4,096 in multiples of 32 |
+| `minecraft_version` | Exact [supported release](docs/server-provisioning.md#managed-versions) string such as `"1.20.1"` or `"26.4.1"`. Required for survival and quest. Legacy city and village files without it keep their 1.21.7 target and digest. |
+| `server_type` | Use `"survival"` or `"quest"` for those profiles. Omit for city and village. |
 | `seed` | Signed 64-bit integer for repeatable terrain |
-| `features` | Any subset of `mountains`, `river`, `roads`, `houses`, `market` and `castle` |
-| `protected_chunks` | Boxes `[x0, z0, x1, z1]` in chunks. Include the start and exclude the end. |
 | `backup_hours` | 1 to 168 hours, default 24 |
+| `difficulty` | Survival only. Choose `peaceful`, `easy`, `normal` (default) or `hard`. Quest uses peaceful adventure mode. |
+| `size` | City and village start at 128 blocks per side, quest at 256. Maximum 4,096 in multiples of 32. |
+| `features` | City and village allow any subset of `mountains`, `river`, `roads`, `houses`, `market` and `castle`. Quest requires exactly `mountains`, `roads` and `quest_route`. |
+| `protected_chunks` | Boxes `[x0, z0, x1, z1]` in chunks. Include the start and exclude the end. Keep the [quest route](docs/server-types.md#play-the-quest) clear. |
+
+Omit `size`, `features` and `protected_chunks` for survival. Use `deploy` directly for both survival and quest so the installer sets up the correct world and game mode.
 
 ## Operate the server
 
@@ -137,15 +143,15 @@ After a host reboot, start the server and then the supervisor. If the server is 
 
 ## Recovery
 
-- **Generation interrupted.** Repeat step 4 with the same city file and reviewed hash. The generator rechecks completed regions before continuing. When resuming a 1.21.7 job from the previous example, use the original file without `minecraft_version`.
+- **Generation interrupted.** Repeat step 4 with the same file, version, options and reviewed hash. The generator rechecks completed regions before continuing. When resuming a 1.21.7 job from the previous example, use the original file without `minecraft_version`.
 - **Central crossing check failed.** The controller marks the release `held` and requests shutdown. Confirm it stopped with `status` and investigate the mismatch before restoring the backup taken before startup.
 - **Supervisor job held.** Inspect `daemon status` and reconcile the job's effects before running `python -B -m mcagent daemon resume`. This releases the queue hold. Start a stopped supervisor separately.
 
 ### Restore a backup
 
-1. Choose the `backup` ID from `status` or another verified recovery point. If a repair watch is active, reconcile it and run `python -B -m mcagent unwatch`.
+1. Choose the `backup` ID from `status` or a verified backup matching the installed version and profile. **Quest requires a backup of the generated map with its data pack.** The empty flat baseline is ineligible. If a repair watch is active, reconcile it and run `python -B -m mcagent unwatch`.
 2. Run `python -B -m mcagent stop`, then `python -B -m mcagent restore BACKUP_ID` with the chosen ID.
-3. Restore selects a verified copy and leaves it stopped. New backups preserve the city's protected chunks and backup interval. Check the restored release, then use `start` and confirm both processes as in step 5.
+3. Restore selects a verified copy and leaves it stopped. New backups preserve the profile settings, backup interval and any protected chunks. Check the restored release, then use `start` and confirm both processes as in step 5.
 
 ## Existing servers
 
@@ -174,7 +180,7 @@ Follow the [operator guide](docs/controller.md) to apply a reviewed job with `py
 
 ## Check a plan
 
-Run the checker on a [Plan v1](docs/plan-format.md) file to review the proposed work without server access. The default is the [riverfront example](examples/sample-city-config.json). Pass only map specifications such as [city.json](examples/city.json) and [village.json](examples/village.json) to `deploy`.
+Run the checker on a [Plan v1](docs/plan-format.md) file to review scope, budgets and task order without server access. The default is the [riverfront example](examples/sample-city-config.json). The [trail lighting](examples/survival-plan.json) and [route marking](examples/quest-plan.json) plans are for review only. For a new server, pass a [deployment example](#server-types) to `deploy`.
 
 ```sh
 python -B tools/check_plan.py

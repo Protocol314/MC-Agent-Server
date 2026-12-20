@@ -10,14 +10,14 @@
 | --- | --- | --- |
 | 도시 | [강변 도시](../examples/city.json) | 도로, 주택, 시장, 성이 있는 1,024 × 1,024 맵 미리보기 |
 | 마을 | [장터 마을](../examples/village.json) | 중앙을 보호하고 주변에 길과 집, 시장을 배치하는 128 × 128 맵 미리보기 |
-| 서바이벌 | [야생 길 조명](../examples/survival-plan.json) | 플레이어 거점, 창고, 포털을 보존하면서 공용 길에 조명 두 개를 설치하는 계획 검토 |
-| 퀘스트·RPG | [유적 탐험](../examples/quest-plan.json) | 일반 플레이어가 유적을 찾아갔다가 돌아올 수 있도록 경로 세 곳에 표식을 두는 계획 검토 |
+| 서바이벌 | [자연 지형 서바이벌](../examples/survival.json) | 시드, 자연 지형과 구조물 생성 설정, 서바이벌 모드와 난이도 확인 |
+| 퀘스트 | [유적 탐사](../examples/quest.json) | 표식 세 곳과 유적이 있는 256 × 256 모험 맵과 바닐라 발전 과제 데이터 팩 확인 |
 
-도시와 마을은 **새 바닐라 평지 월드용 맵 설정**입니다. 서바이벌과 퀘스트는 **작업 계획 전용**입니다. `server_type`은 계획의 용도를 표시하며, 계획 검사는 범위와 변경 한도, 작업 순서를 확인합니다. 주민·NPC, 퀘스트 진행과 보상은 별도 설정이 필요합니다. [서버 유형별 안내](server-types.md)에는 채광·자원 서버와 여러 유형을 결합한 복합 서버의 검수 기준도 있습니다.
+네 가지 예제 모두 [새 바닐라 서버를 생성하고 비공개로 배포](#신규-서버-배포-예시)할 수 있습니다. 새 서버마다 운영 계정의 홈 디렉터리를 분리하세요. 기존 월드를 변경하려면 [작업 계획 검토](#서버-없이-계획-검토하기)부터 시작하세요. [서버 유형별 안내](server-types.md)에서 채광·자원 서버와 복합 서버의 검수 기준도 확인할 수 있습니다.
 
 ## 버전 선택
 
-도시와 마을 예제는 **26.4.1**을 대상으로 합니다. 지원하는 27개 버전의 자동 검사는 메모리에서 만든 청크와 모의 응답으로 진행합니다. 실제 가동과 복원은 운영자가 비공개 환경에서 별도로 검증해야 합니다.
+도시·마을·서바이벌·퀘스트 예제의 기본 버전은 **26.4.1**입니다. 네 유형 모두 아래 27개 버전 중 하나를 선택할 수 있습니다. 자동 검사는 메모리에서 만든 청크와 모의 응답으로 진행합니다. 실제 기동, 플레이와 복원은 운영자가 비공개 환경에서 별도로 검증해야 합니다.
 
 | 바닐라 자바 에디션 | 필요한 Java | 상태 확인 |
 | --- | --- | --- |
@@ -28,17 +28,16 @@
 
 [전체 정식판별 Java·DataVersion·프로토콜 대조표](server-provisioning.md#managed-versions)는 2026년 12월 20일 기준입니다. 로드된 청크를 확인하는 명령이 [1.19.4](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-19-4)부터 제공되므로 그보다 오래된 버전은 지원 범위에서 제외했습니다. 26.1\~26.4.1은 모두 Java 25 이상이 필요합니다. 스냅샷, `latest` 및 다른 배포판의 자동 설치는 지원하지 않습니다.
 
-- 맵 설정 JSON에 `"minecraft_version": "1.20.1"`처럼 정확한 버전을 지정하세요. `deploy`와 `generate`에서 `--version`을 쓰면 원본 파일을 수정하지 않고 그 명령에만 지정한 버전을 우선 적용합니다. 아래 명령 중 원하는 버전으로 미리보기 후 배포·재개 명령에도 같은 옵션을 붙이세요. 버전이 바뀌면 `city_sha256`이 달라집니다.
+설정 JSON에 `"minecraft_version": "1.20.1"`처럼 정확한 버전을 지정하세요. 서바이벌과 퀘스트는 이 필드가 필수입니다. `deploy`와 `generate`에서 `--version`을 쓰면 원본 파일을 수정하지 않고 그 명령에만 지정한 버전을 우선 적용합니다. 아래에서 한 줄을 골라 미리 본 뒤 배포·재개 명령에도 같은 옵션을 붙이세요. 버전이 바뀌면 `city_sha256`도 달라집니다.
 
 ```sh
 python -B -m mcagent deploy examples/city.json --version 1.20.1 --dry-run
-python -B -m mcagent deploy examples/city.json --version 1.21.1 --dry-run
 python -B -m mcagent deploy examples/village.json --version 26.1.2 --dry-run
-python -B -m mcagent deploy examples/city.json --version 26.2 --dry-run
-python -B -m mcagent deploy examples/city.json --version 26.3 --dry-run
+python -B -m mcagent deploy examples/survival.json --version 1.20.1 --dry-run
+python -B -m mcagent deploy examples/quest.json --version 26.3 --dry-run
 ```
 
-- 버전이 없는 예전 도시 파일은 1.21.7로 해석하며 기존 해시를 유지합니다. 작업을 이어갈 때는 당시 검토한 원본을 사용하세요. 기존 월드를 자동 변환하지 않습니다. 다른 버전으로 새로 설치할 때는 운영 계정의 홈을 분리하세요.
+- 버전이 없는 예전 도시·마을 파일은 1.21.7로 해석하며 기존 해시를 유지합니다. 작업을 이어갈 때는 당시 검토한 원본을 사용하세요. 기존 월드를 자동 변환하지 않습니다. 다른 버전으로 새로 설치할 때는 운영 계정의 홈을 분리하세요.
 - 단독 설치의 기본값은 26.4.1입니다. `python -B -m mcagent install --version 1.20.1 --dry-run`처럼 도시와 같은 버전을 지정하세요. 1.21.7 설치를 재개할 때도 `--version 1.21.7`을 붙이세요. 버전 기록이 없는 기존 백업은 1.21.7 전용이며 다른 버전의 백업은 복원할 수 없습니다. Alpine Linux ARM64에서 Java 17을 쓸 때는 설치된 Java를 `JAVA_HOME`으로 지정하세요.
 - `health_probe`가 `gametime`이면 약 1초 간격으로 게임 시간을 확인해 `estimated_tps`를 계산합니다. 18\~22 범위를 벗어나면 자동 작업을 보류합니다. 개별 틱 지연 시간인 `mspt`와 `p95_mspt`는 측정할 수 없어 `null`입니다. 1.20.3부터는 `tick_query`로 직접 확인합니다.
 
@@ -55,7 +54,7 @@ python -B -m mcagent modpack ../pack.mrpack
 
 - `minecraft_version`, `loader`, `loader_version`은 모드팩에서 지정한 버전입니다. 오래된 미지원 게임 버전도 이 정보는 확인할 수 있습니다.
 - `vanilla_profile`과 `vanilla_java_minimum`은 바닐라 기준입니다. `managed_modpack_install: false`는 바닐라 관리 대상에서 제외된다는 뜻입니다. 모드팩 파일은 아래 전용 명령으로 설치하세요.
-- 모드 월드에는 바닐라 설치·도시 생성 명령을 사용하지 마세요. 기존 서버의 블록 배치는 아래 예제로 연습하고, 실사용 전 비공개 복사본에서 영문 명령 응답, 블록 상태, 소유권 보호, 백업과 모드의 영향을 검증하세요.
+- 모드 월드에는 바닐라 서버 설치·생성·배포 명령을 사용하지 마세요. 기존 서버의 블록 배치는 아래 예제로 연습하고, 실사용 전 비공개 복사본에서 영문 명령 응답, 블록 상태, 소유권 보호, 백업과 모드의 영향을 검증하세요.
 
 ## 모드팩 자동 설치와 호환성 검사
 
@@ -138,7 +137,7 @@ cd MC-Agent-Server
 python -m pip install -r requirements-check.txt
 ```
 
-서바이벌과 퀘스트 예제는 [서버 없이 계획 검토하기](#서버-없이-계획-검토하기)로 이동하세요. 아래 배포 절차는 도시를 예로 듭니다. 마을을 선택하면 채팅과 모든 명령에서 `examples/city.json`을 `examples/village.json`으로 바꾸고 마을의 `city_sha256`을 사용하세요.
+아래는 도시 예제입니다. 다른 유형을 고르면 채팅과 명령의 `examples/city.json`을 `examples/village.json`, `examples/survival.json` 또는 `examples/quest.json`으로 바꾸세요. 버전을 따로 지정했다면 같은 `--version` 옵션도 전달하세요.
 
 Codex에서 `MC-Agent-Server` 폴더를 열고 [프로젝트 스킬](../.agents/skills/mc-server/SKILL.md)과 [역할 6개](../.codex/agents/)를 확인한 뒤 채팅에 입력하세요. 별도로 복사할 필요가 없습니다.
 
@@ -150,16 +149,51 @@ $mc-server로 프로젝트 에이전트 6명과 examples/city.json을 검토하�
 
 ## 신규 서버 배포 예시
 
-도시와 마을 모두 중앙 4청크를 보호합니다. 생성 대상은 도시가 4,092청크, 마을이 60청크입니다.
+먼저 서버를 설치할 PC에서 원하는 예제 한 줄만 실행하세요. [버전 선택](#버전-선택)에서 이미 미리 봤다면 해당 파일과 버전을 그대로 사용하세요. 미리보기는 서버를 설치하거나 월드를 만들지 않습니다.
 
-서버를 설치할 PC에서 `python -B -m mcagent deploy examples/city.json --dry-run`으로 [도시 명세](../examples/city.json)를 확인하세요. 이 명령은 설치나 월드 생성을 수행하지 않습니다. `java_source`와 `blockers`에서 Java, 포트, 디스크 여유 4 GiB, 가용 메모리 2 GiB 조건을 확인하고 문제를 해결하세요. 크기는 128\~4,096 블록 사이의 32 배수이며 백업 간격은 1\~168시간입니다.
+```sh
+python -B -m mcagent deploy examples/city.json --dry-run
+python -B -m mcagent deploy examples/village.json --dry-run
+python -B -m mcagent deploy examples/survival.json --dry-run
+python -B -m mcagent deploy examples/quest.json --dry-run
+```
 
-[약관](https://www.minecraft.net/en-us/eula)을 검토하고 동의한 운영자는 전용 터미널에서 `python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula`의 `CITY_SHA256`을 미리보기에서 검토한 `city_sha256` 64자리로 바꿔 실행합니다. `~/.mcagent/managed`에 로컬 전용 서버를 설치하고 호환 Java가 없으면 전용 JRE를 받습니다. 서버와 RCON의 외부 접근을 차단하고 운영 폴더를 비공개로 유지하세요.
+모든 유형에서 `version`, `java_source`, `capacity`와 `blockers`를 확인하세요. 게임과 RCON에 각각 빈 포트가 필요하며 최소 여유 디스크는 4 GiB, 가용 메모리는 2 GiB입니다. 백업 공간을 별도로 준비하세요. `seed`는 부호 있는 64비트 정수이며 `backup_hours`는 1시간부터 168시간까지입니다.
 
-- 단계별 실행은 `install --version 26.4.1 --accept-eula --seed 42`, `generate examples/city.json --approve CITY_SHA256`, `start`, `daemon` 순입니다. 각 명령 앞에 `python -B -m mcagent`를 붙입니다. 지형 생성은 처음 설치한 미사용 평지 월드가 정지된 상태에서만 가능하며 같은 명세로 다시 실행하면 검증한 구역부터 이어집니다.
+- **도시·마을**은 새 평지 월드에 각각 4,092청크와 60청크를 생성하고 중앙 4청크를 보호합니다. 한 변은 128블록부터 4,096블록까지 32블록 단위로 설정할 수 있습니다.
+- **서바이벌**은 `server_type`이 `survival`입니다. 시드 42로 바닐라가 자연 지형과 구조물을 생성하므로 오프라인 생성 청크 수는 0입니다. `size`, `features`, `protected_chunks`는 생략하세요. `difficulty`에는 `peaceful`, `easy`, `normal`(기본값), `hard` 중 하나를 지정합니다.
+- **퀘스트**는 `server_type`이 `quest`입니다. 평화로움 난이도의 모험 모드로 시작하며 예제는 중앙 4청크를 보호하고 252청크를 생성합니다. 한 변은 256블록부터 4,096블록까지 32블록 단위로 지정하세요. `features`는 `mountains`, `roads`, `quest_route` 세 가지를 유지하세요. 경로를 지나는 청크(X=1부터 7, Z=-1과 0)는 보호 구역에서 제외하세요.
+
+서바이벌과 퀘스트 예제의 백업 간격은 12시간입니다. 미리보기에서 `server_properties`로 게임 모드와 난이도를 확인하세요. 퀘스트는 `quest_pack`에서 데이터 팩과 해시도 확인하세요.
+
+### 운영자 전용 배포
+
+`blockers`가 비어 있고 설계를 승인한 운영자가 [마인크래프트 약관](https://www.minecraft.net/en-us/eula)에 동의한 경우에만 전용 터미널에서 실행하세요. 미리보기의 `--dry-run`을 `--approve CITY_SHA256 --accept-eula`로 바꾸고 `CITY_SHA256`에 해당 미리보기의 `city_sha256` 64자리를 넣으세요. 파일, 버전, 포트가 바뀌면 다시 검토하세요.
+
+예를 들어 [버전 선택](#버전-선택)에서 서바이벌 1.20.1 또는 퀘스트 26.3을 검토했다면 아래에서 일치하는 명령 하나만 사용하세요.
+
+```sh
+python -B -m mcagent deploy examples/survival.json --version 1.20.1 --approve CITY_SHA256 --accept-eula
+python -B -m mcagent deploy examples/quest.json --version 26.3 --approve CITY_SHA256 --accept-eula
+```
+
+`~/.mcagent/managed`에 로컬 전용 서버를 설치하고 호환 Java가 없으면 전용 JRE를 받습니다. 서버마다 별도 운영 계정의 홈을 사용하세요. 포트만 바꿔서는 같은 홈에 다른 서버를 설치할 수 없습니다. 서버와 RCON의 외부 접근을 차단하고 운영 폴더를 비공개로 유지하세요.
+
+### 퀘스트 진행 방법
+
+바닐라 발전 과제는 플레이어별로 기록합니다. NPC나 보상은 제공하지 않습니다. 서버를 공개하기 전에 일반 플레이어 권한으로 직접 확인하세요.
+
+1. **동쪽 길**은 자동으로 시작합니다. 오버월드에서 Z=0, Y=65인 길을 따라 동쪽(+X)으로 이동하세요.
+2. **태양의 문**은 표식 세 곳(X=24, 56, 88)과 유적(X=104)을 모두 방문하면 달성합니다. 순서는 자유입니다. 각 지점에서 X와 Z가 목표 좌표에서 각각 3블록 이내이고 Y가 65부터 67인 곳에 1초에서 2초 정도 머무세요.
+3. **귀환**은 태양의 문을 달성한 뒤 원점으로 돌아와 잠시 멈추면 달성합니다. X와 Z는 각각 -8부터 8, Y는 65부터 67 사이여야 합니다.
+
+### 운영과 복원
+
+- 서바이벌과 퀘스트는 처음부터 `deploy`를 사용하세요. 도시·마을만 `install --version 26.4.1 --accept-eula --seed 42`, `generate examples/city.json --approve CITY_SHA256`, `start`, `daemon` 순으로 분리할 수 있습니다. 각 명령 앞에 `python -B -m mcagent`를 붙입니다. 생성이 중단되면 같은 파일과 버전, 승인 값으로 다시 배포해 검증한 구역부터 이어가세요.
 - 1.21.9부터 스폰 정보 형식이 바뀌었습니다. 26.1부터는 오버월드와 월드 생성 설정의 저장 경로가 달라집니다. 26.3은 블록 상태 키로 `id`와 `properties`를 사용하며, 26.4부터는 청크의 `Status`가 `status`로 바뀌고 `noise_biomes`가 추가됩니다. [버전별 저장 형식](external-generation.md)을 확인하세요.
 - 1.21.9 이상 지원 버전에서는 최초 교차로 검사에 필요하면 접속자가 없는 상태로 (0, 0) 청크를 임시 강제 로드하고 직접 추가한 경우에만 해제합니다. 응답이 불명확하면 복구 전에 강제 로드 상태를 확인하세요.
-- `backup`은 플레이어가 없는 서버를 정지하고 복사한 뒤 원래 실행 상태로 되돌립니다. `status`에서 최근 백업 ID를 확인하세요. 복원할 때는 등록한 자동 복구 작업을 대조하고 `unwatch`로 철회한 뒤 `stop`과 `restore BACKUP_ID`를 차례로 실행하세요.
+- `backup`은 플레이어가 없는 서버를 정지하고 복사한 뒤 원래 실행 상태로 되돌립니다. `status`에서 최근 백업 ID를 확인하세요. 같은 서버 유형과 버전의 백업을 고르세요. **퀘스트는 데이터 팩이 포함된 생성 완료 백업만 복원할 수 있습니다.** 생성 전 빈 평지 백업은 복원 대상에서 제외됩니다.
+- 복원할 때는 등록한 자동 복구 작업을 대조하고 `unwatch`로 철회한 뒤 `stop`과 `restore BACKUP_ID`를 차례로 실행하세요. 복원된 서버는 정지 상태입니다. 복원 결과를 확인하고 `start`로 기동하세요.
 - `daemon status`에서 1분 간격의 상태 검사와 예약 백업을 확인합니다. 비정상 종료 시 시간당 최대 3회 재시작합니다. `daemon stop`으로 감시를 중단합니다. OS 재부팅 후에는 다시 실행해야 합니다.
 - [자동 복구](maintenance.md)는 별도 `watch` 승인으로 등록한 블록만 관리합니다. 접속자, 운영자 목록, 허용 목록이 비어 있고 대상 청크가 로드되어야 합니다. 플레이어 기록 변경, 반복 손상, 승인 만료 시 작업을 보류합니다. `unwatch`로 철회하고 실제 결과를 대조한 뒤 `daemon resume`으로 보류를 해제합니다.
 
@@ -216,6 +250,8 @@ python -B -m mcagent close --revoked TICKET --outcome reviewed
 - 중단 후 `running`, `checking`, `held` 상태 또는 `UNKNOWN` 기록이 보이면 쓰기를 멈추고 승인을 철회하세요. 실제 블록과 기록을 대조하기 전에는 재시도하지 마세요. [복구 절차](safety-and-best-practices.md)에 따라 영향을 확인한 뒤 `--outcome reconciled`로 종료하세요. 쓰기 시도 기록이 있는 기준 리비전은 재사용할 수 없습니다.
 
 ## 서버 없이 계획 검토하기
+
+[산길 조명](../examples/survival-plan.json)과 [유적 탐사 경로](../examples/quest-plan.json)는 기존 월드용 Plan v1 검토 예제입니다. 이 파일에서 `server_type`은 계획의 용도만 표시합니다. 새 서버 배포에는 [서버 유형별 예제](#서버-유형별-예제)를 사용하세요.
 
 Python 3.11 이상에서 아래 명령을 저장소 최상위 폴더에서 실행합니다. 첫 줄은 검증에 필요한 패키지를 설치합니다. 설치 후 검사는 네트워크나 게임 계정 없이 동작합니다.
 

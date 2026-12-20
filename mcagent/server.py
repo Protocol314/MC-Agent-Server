@@ -8,6 +8,7 @@ from pathlib import Path
 
 import psutil
 
+from . import profiles
 from .installer import _sha256
 from .job import require
 from .rcon import Rcon, RconError, gametime_ok
@@ -19,7 +20,7 @@ START_TIMEOUT = 180
 STOP_TIMEOUT = 120
 
 
-def _settings(release):
+def _settings(release, state=None):
     path = release / "server.properties"
     require(path.resolve() == path, "linked server configuration")
     props = {}
@@ -38,6 +39,9 @@ def _settings(release):
                 "enable-query": "false"}
     require(all(props.get(k) == v for k, v in required.items())
             and props.get("management-server-enabled", "false") == "false", "unsafe managed server settings")
+    for key, value in profiles.properties(state or {}).items():
+        # Java Properties escapes colons when it rewrites resource locations.
+        require(props.get(key, "").replace("\\:", ":") == value, "managed profile settings changed")
     ports = []
     for key in ("server-port", "rcon.port"):
         value = props.get(key, "")
@@ -48,6 +52,11 @@ def _settings(release):
     password = props.get("rcon.password", "")
     require(re.fullmatch("[0-9a-f]{64}", password), "invalid managed RCON configuration")
     return (*ports, password)
+
+
+def check_resume(release, state, port, rcon_port):
+    require(_settings(release, state)[:2] == (port, rcon_port),
+            "resume with the installed game and RCON ports")
 
 
 def _command(home, *, verify=False):
@@ -132,7 +141,7 @@ def ready(home: Path, release: Path, ports: tuple[int, int] | None = None) -> bo
     if not proc or not all(_listening(proc, port) for port in ports):
         return False
     # Vanilla rewrites server.properties during startup.
-    game, admin, password = _settings(release)
+    game, admin, password = _settings(release, read(home / "active.json"))
     require((game, admin) == ports, "managed ports changed during startup")
     try:
         with Rcon(admin, password) as rcon:
@@ -151,7 +160,7 @@ def start(home: Path, release: Path) -> None:
     require(state["release"] == release.name, "release selection changed")
     if state["state"] != "initializing" or world.exists():
         level_data(world, resolve(state.get("version", LEGACY)))
-    ports = _settings(release)[:2]
+    ports = _settings(release, state)[:2]
     argv = _command(home, verify=True)
     detached = (dict(creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP)
                 if os.name == "nt" else dict(start_new_session=True))

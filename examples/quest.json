@@ -1,0 +1,9 @@
+{
+  "server_type": "quest",
+  "minecraft_version": "26.4.1",
+  "size": 256,
+  "seed": 42,
+  "features": ["mountains", "roads", "quest_route"],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "backup_hours": 12
+}

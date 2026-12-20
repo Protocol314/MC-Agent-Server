@@ -1,16 +1,42 @@
 # Provision a Java Edition server
 
-Run `python -B -m mcagent deploy examples/city.json --dry-run` for an offline review. For a smaller settlement, use [village.json](../examples/village.json) throughout and review its own digest. Both map files use a signed 64-bit seed, a square side of 128 to 4096 blocks in multiples of 32, [features and protected chunk boxes](../examples/city.json), and a backup interval of 1 to 168 hours. For survival and quest plans, see [server profiles](server-types.md).
+Choose a [city](../examples/city.json), [village](../examples/village.json), [survival](../examples/survival.json) or [quest](../examples/quest.json) configuration. Use one fresh operator home per new Vanilla server. The controller manages one instance under `~/.mcagent/managed`. Changing ports alone cannot switch its world, profile or release. Keep the directory private and RCON firewalled.
 
-After reviewing the digest and accepting the [EULA](https://www.minecraft.net/en-us/eula), the operator can run `python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula` with the actual digest. Repeat any `--version` override used for the preview. This provisions a loopback-only Vanilla instance under `~/.mcagent/managed`, uses a compatible Java or downloads a pinned Temurin JRE, boots and backs up the initial flat world, builds and verifies an isolated candidate, starts it privately and starts the supervisor. Keep RCON firewalled and the directory private.
+## Preview and deploy
 
-For separate stages use `install --version 26.4.1 --accept-eula --seed 42`, `generate examples/city.json --approve CITY_SHA256`, `start` and `daemon` with the same CLI prefix. Only a stopped, unused matching baseline is eligible. Repeat the same generation after interruption to resume verified regions. Use `backup` on an empty instance. After `stop`, `restore BACKUP_ID` selects a new verified copy and preserves the previous release.
+Choose one of these offline previews. The first two use the versions in the files. The last two demonstrate exact [version overrides](#managed-versions).
+
+```sh
+python -B -m mcagent deploy examples/city.json --dry-run
+python -B -m mcagent deploy examples/village.json --dry-run
+python -B -m mcagent deploy examples/survival.json --version 1.20.1 --dry-run
+python -B -m mcagent deploy examples/quest.json --version 26.3 --dry-run
+```
+
+Check `version`, `java_source`, `capacity`, the planned world and `city_sha256`. For survival and quest, review `server_properties`. For quest, also review `quest_pack`. Clear all `blockers` and repeat the preview after any changes. The preview downloads nothing, creates no world and provides no runtime evidence.
+
+Only after approving the design and accepting the [Minecraft EULA](https://www.minecraft.net/en-us/eula), run the matching command in a **private operator terminal**. Replace `CITY_SHA256` with that preview's 64-character `city_sha256`. Preserve the exact path, version and port options. For example, choose the line matching one of the last two previews.
+
+```sh
+python -B -m mcagent deploy examples/survival.json --version 1.20.1 --approve CITY_SHA256 --accept-eula
+python -B -m mcagent deploy examples/quest.json --version 26.3 --approve CITY_SHA256 --accept-eula
+```
+
+Deployment verifies the Vanilla download, uses compatible Java or downloads a pinned Temurin JRE, and backs up the initial world. The server listens on loopback. The controller starts the supervisor after private startup checks.
+
+- **Survival** uses normal Vanilla terrain and structures. The controller checks the saved seed and generator and keeps this world. There is no offline region generation. Use `deploy` directly.
+- **City, village and quest** use a stopped copy of a fresh flat world. The controller verifies each generated region, preserves protected chunks and backs up the candidate before checking the central crossing at startup. To resume interrupted generation, repeat the reviewed deployment with the same file and options.
+- **Quest** needs `deploy` from the start to configure peaceful adventure mode. It stages a [Vanilla advancement pack](server-types.md#play-the-quest) for the selected version, verifies its files and checks that the pack is enabled. Test player progression separately.
+
+For **city or village** only, the operator can split setup into `install --version 26.4.1 --accept-eula --seed 42`, `generate examples/city.json --approve CITY_SHA256`, `start` and `daemon` with the same CLI prefix. Match the approved file, seed and version. Generation requires a stopped, unused matching installation.
+
+Run `backup` with no players present. To [restore a backup](../README.md#restore-a-backup), reconcile and revoke any watch, then use `stop` and `restore BACKUP_ID`. Restore requires the same release version and profile. **For quest, choose a generated backup with the data pack.** The initial empty flat world is ineligible. Restore leaves the new copy stopped and preserves the previous release.
 
 ## Managed versions
 
 The [Mojang release manifest](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json) lists these stable releases from [1.19.4](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-19-4) through [26.4.1](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4-1) as of 2026-12-20. Each managed target has a fixed [server URL, SHA-256, Java minimum, protocol and DataVersion](../mcagent/versions.py). The protocol is a reference for matching clients. Even releases with the same protocol can have different save formats. The controller does not implement a game client.
 
-| Java Edition | Java minimum | DataVersion | Protocol | Managed installation and city generation |
+| Java Edition | Java minimum | DataVersion | Protocol | Managed Vanilla profiles |
 | --- | --- | --- | --- | --- |
 | 1.19.4 | 17 | 3337 | 762 | Game time health check |
 | 1.20 | 17 | 3463 | 763 | Game time health check |
@@ -27,7 +53,7 @@ The [Mojang release manifest](https://piston-meta.mojang.com/mc/game/version_man
 | 1.21.4 | 21 | 4189 | 769 | Tick health check |
 | 1.21.5 | 21 | 4325 | 770 | Tick health check |
 | 1.21.6 | 21 | 4435 | 771 | Tick health check |
-| 1.21.7 | 21 | 4438 | 772 | Default for versionless cities |
+| 1.21.7 | 21 | 4438 | 772 | Default for versionless city and village files |
 | 1.21.8 | 21 | 4440 | 772 | Tick health check |
 | 1.21.9 | 21 | 4554 | 773 | Tick health check |
 | 1.21.10 | 21 | 4556 | 773 | Tick health check |
@@ -40,7 +66,7 @@ The [Mojang release manifest](https://piston-meta.mojang.com/mc/game/version_man
 | [26.4](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4) | 25 | 5136 | 778 | Explicit profile |
 | [26.4.1](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4-1) | 25 | 5141 | 779 | New example and standalone install default |
 
-For a new city, set `"minecraft_version": "1.20.1"` or another supported release in the city JSON. The optional `--version` on `deploy` and `generate` overrides the field for that invocation without changing the file. The effective version participates in `city_sha256`. Review again after any change. Use the same version for installation, generation and deployment. Moving tags such as `latest`, snapshots, other releases and third-party distributions are rejected.
+All four profiles support these 27 versions. Set `"minecraft_version": "1.20.1"` or another exact release in the JSON. Survival and quest require this field. The optional `--version` on `deploy` and `generate` overrides the field for that invocation without changing the file. The effective version participates in `city_sha256`. Review again after any change. Use the same version for installation, generation and deployment. Moving tags such as `latest`, snapshots, other releases and third-party distributions are rejected.
 
 ```sh
 python -B -m mcagent install --version 1.20.1 --dry-run
@@ -56,9 +82,9 @@ python -B -m mcagent deploy examples/city.json --version 26.3 --dry-run
 - World storage changed in 26.1. Block state keys changed in 26.3, followed by a separate biome palette in 26.4. The [chunk formats](external-generation.md) depend on the exact target.
 - Before [1.20.3](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-20-3) the supervisor estimates TPS from game time. [Maintenance](maintenance.md) describes the limits. The installer disables empty-server pausing starting with [1.21.2](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-2).
 
-Old city files without this field still target 1.21.7 and retain their original digests. Keep the original specification to resume generation. For an interrupted legacy standalone installation, pass `--version 1.21.7`. Unversioned release and backup records belong to 1.21.7. Startup checks the saved DataVersion, and restore requires the same server version. There is no in-place upgrade or downgrade. Use a separate operator home for a new version.
+Old city and village files without this field still target 1.21.7 and retain their original digests. Keep the original specification to resume generation. For an interrupted legacy standalone installation, pass `--version 1.21.7`. Unversioned release and backup records belong to 1.21.7. Startup checks the saved DataVersion. There is no in-place upgrade or downgrade. Use a separate operator home for a new version.
 
-**Evidence boundary.** The [installer](../tests/test_installer.py), [metadata](../tests/test_survey.py), [chunk codec](../tests/test_chunks.py), [command replies](../tests/test_replies.py) and [release guards](../tests/test_versions.py) have offline tests. These use synthetic inputs. An operator still needs to verify startup, English RCON replies, loaded terrain, restart and restore on an isolated instance before [release](verification.md).
+**Evidence boundary.** Offline tests cover the [installer](../tests/test_installer.py), [metadata](../tests/test_survey.py), [chunk codec](../tests/test_chunks.py), [quest terrain](../tests/test_quest_terrain.py), [advancement files](../tests/test_questpack.py), [command replies](../tests/test_replies.py) and [release guards](../tests/test_versions.py). They use synthetic inputs. An operator still needs to verify startup, English RCON replies, terrain, gameplay, restart and restore on an isolated instance before [release](verification.md).
 
 [Permanent spawn chunks were removed in 1.21.9](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-9). For the first crossing check on supported versions from 1.21.9 onward, the controller may temporarily force-load Overworld chunk (0, 0) while the server is empty. It removes only a load it confirmed adding. A failed check holds the candidate. After an ambiguous reply, reconcile the load at (0, 0) before recovery.
 

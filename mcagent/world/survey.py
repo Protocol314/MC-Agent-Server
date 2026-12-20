@@ -114,7 +114,7 @@ def player_folders(world):
             yield folder
 
 
-def survey(world: Path, seed: int, profile: VanillaRelease) -> dict:
+def survey(world: Path, seed: int, profile: VanillaRelease, *, natural=False) -> dict:
     dimension = world / profile.overworld
     require(dimension.resolve() == dimension.absolute() and dimension.is_dir(), "invalid Overworld directory")
     for folder in player_folders(world):
@@ -124,14 +124,14 @@ def survey(world: Path, seed: int, profile: VanillaRelease) -> dict:
         require("Player" not in data and "singleplayer_uuid" not in data, "expected unused Vanilla data")
         if not profile.separate_world_data:
             generation = data["WorldGenSettings"]
-            structures = generation["generate_features"]
+            structures = generation.get("generate_features", 1)
         else:
             settings_file = _metadata(world / "data/minecraft/world_gen_settings.dat")
             require(type(settings_file["DataVersion"]) is int and settings_file["DataVersion"] == profile.data_version
                     and "WorldGenSettings" not in data,
                     "world generation settings version mismatch")
             generation = settings_file["data"]
-            structures = generation["generate_structures"]
+            structures = generation.get("generate_structures", 1)
         if profile.has_spawn_compound:
             location = data["spawn"]
             require(location["dimension"] == "minecraft:overworld" and type(location["pos"]) is tuple
@@ -143,15 +143,22 @@ def survey(world: Path, seed: int, profile: VanillaRelease) -> dict:
         generator = overworld["generator"]
         settings = generator["settings"]
         require(type(generation["seed"]) is int and generation["seed"] == seed
-                and structures == 0 and not generation.get("bonus_chest", 0),
+                and structures == int(natural) and not generation.get("bonus_chest", 0)
+                and overworld["type"] == "minecraft:overworld",
                 "unexpected world generation options")
-        require(overworld["type"] == "minecraft:overworld" and generator["type"] == "minecraft:flat"
-                and settings["layers"] == LAYERS and settings.get("biome", "minecraft:plains") == "minecraft:plains"
-                and not settings.get("features", 0) and not settings.get("lakes", 0)
-                and settings.get("structure_overrides", []) == [], "unexpected flat baseline")
+        if natural:
+            require(generator["type"] == "minecraft:noise" and settings == "minecraft:overworld",
+                    "unexpected natural Overworld generator")
+        else:
+            require(generator["type"] == "minecraft:flat" and settings["layers"] == LAYERS
+                    and settings.get("biome", "minecraft:plains") == "minecraft:plains"
+                    and not settings.get("features", 0) and not settings.get("lakes", 0)
+                    and settings.get("structure_overrides", []) == [], "unexpected flat baseline")
     except (gzip.BadGzipFile, zlib.error, EOFError, KeyError, TypeError, AttributeError):
         raise ValueError("malformed managed world metadata") from None
     x, y, z = spawn
     require(all(type(n) is int for n in spawn) and -64 <= y < 320
             and -30_000_000 <= x < 30_000_000 and -30_000_000 <= z < 30_000_000, "invalid world spawn")
+    if natural:
+        return {"data_version": profile.data_version, "generator": "minecraft:noise", "spawn": spawn}
     return {"data_version": profile.data_version, "generator": "minecraft:flat", "surface_y": 64, "spawn": spawn}

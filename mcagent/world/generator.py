@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 from contextlib import nullcontext
 
 from tools.check_plan import load_plan
-from .. import backup, runtime, server
+from .. import backup, profiles, runtime, server
 from ..job import coordinates, digest, require
 from ..versions import city_release
 from . import writer
@@ -16,30 +16,49 @@ FEATURES = {"mountains", "river", "roads", "houses", "market", "castle"}
 
 
 def specification(path):
-    require(path.is_file() and path.stat().st_size < 65536, "expected a small city JSON file")
+    require(path.is_file() and path.stat().st_size < 65536, "expected a small deployment JSON file")
     spec = load_plan(path)
-    required = {"size", "seed", "features", "protected_chunks"}
-    require(isinstance(spec, dict) and required <= spec.keys() <= required | {"backup_hours", "minecraft_version"},
-            "expected size, seed, features, protected_chunks and optional backup_hours and minecraft_version")
+    require(isinstance(spec, dict) and "mode" not in spec and "schema_version" not in spec,
+            "expected a deployment configuration, keep work plans out of deploy")
+    kind = spec.get("server_type", "flat")
+    require("server_type" not in spec or kind in ("survival", "quest"), "invalid server_type")
+    required = {"seed"}
+    if kind != "flat":
+        required.update(("server_type", "minecraft_version"))
+    if kind == "survival":
+        spec.setdefault("difficulty", "normal")
+        required.add("difficulty")
+        require(spec["difficulty"] in profiles.DIFFICULTIES, "invalid survival difficulty")
+    else:
+        required.update(("size", "features", "protected_chunks"))
+    require(required <= spec.keys() <= required | {"backup_hours", "minecraft_version"},
+            "missing or unsupported deployment fields")
     city_release(spec)
-    size = spec["size"]
-    require(type(size) is int and 128 <= size <= 4096 and size % 32 == 0, "invalid size")
     require(type(spec["seed"]) is int and -(2**63) <= spec["seed"] < 2**63, "invalid seed")
     hours = spec.setdefault("backup_hours", 24)
     require(type(hours) is int and 1 <= hours <= 168, "invalid backup interval")
+    if kind == "survival":
+        return spec
+    size = spec["size"]
+    require(type(size) is int and 128 <= size <= 4096 and size % 32 == 0, "invalid size")
     features = spec["features"]
-    require(isinstance(features, list) and all(isinstance(f, str) and f in FEATURES for f in features)
-            and len(set(features)) == len(features), "invalid city features")
+    allowed = FEATURES | {"quest_route"} if kind == "quest" else FEATURES
+    require(isinstance(features, list) and all(isinstance(f, str) and f in allowed for f in features)
+            and len(set(features)) == len(features), "invalid map features")
     boxes = spec["protected_chunks"]
     require(isinstance(boxes, list) and len(boxes) <= 64, "invalid protection map")
     for box in boxes:
         a, b, c, d = coordinates(box, 4)
         require(-size//32 <= a < c <= size//32 and -size//32 <= b < d <= size//32,
                 "invalid protected chunk box")
+    if kind == "quest":
+        from .quest import validate_route
+        validate_route(spec)
     return spec
 
 
 def regions(spec):
+    require(spec.get("server_type") != "survival", "natural terrain is managed by Vanilla, use deploy")
     result = defaultdict(list)
     half = spec["size"] // 32
     for cz in range(-half, half):
@@ -52,12 +71,17 @@ def regions(spec):
 
 def design(spec):
     from .terrain import districts
+    profile = city_release(spec)
+    result = {"version": profile.version, "city_sha256": digest(spec), "backup_hours": spec["backup_hours"],
+              **profiles.description(spec, profile)}
+    if spec.get("server_type") == "survival":
+        return {**result, "chunks": 0, "regions": 0, "protected": 0, "districts": [],
+                "terrain": "Vanilla generates natural terrain and structures. No offline region writes."}
     areas = regions(spec)
     count = sum(map(len, areas.values()))
-    return {"version": city_release(spec).version, "city_sha256": digest(spec),
-            "size": spec["size"], "chunks": count,
+    return {**result, "size": spec["size"], "chunks": count,
             "regions": len(areas), "protected": (spec["size"] // 16)**2 - count,
-            "districts": districts(spec), "backup_hours": spec["backup_hours"]}
+            "districts": districts(spec)}
 
 
 def build(task):
@@ -133,11 +157,13 @@ def generate(home, spec, approval, workers):
     from .survey import survey
 
     require(approval == digest(spec), "approve the reviewed city digest")
+    require(spec.get("server_type") != "survival", "natural terrain is managed by Vanilla, use deploy")
     require(1 <= workers <= 8, "choose 1..8 workers")
     source = runtime.selected(home)
     state = runtime.read(home / "active.json")
     profile = city_release(spec)
     require(runtime.installed_profile(home, state) == profile, "city and installation versions differ")
+    require(profiles.matches(state, spec), "deployment profile changed, use a fresh matching installation")
     require(state["state"] == "new" and state["seed"] == spec["seed"],
             "generation requires an unused matching flat installation")
     require(server.process(home, source) is None, "stop the server before generation")
@@ -176,13 +202,17 @@ def generate(home, spec, approval, workers):
             path = destination / store / f"r.{rx}.{rz}.mca"
             expected[path.relative_to(target).as_posix()] = checksum
     require(runtime.world_digest(source) == state["pristine"], "source changed during generation")
+    settings = profiles.identity(spec)
+    if spec.get("server_type") == "quest":
+        settings["quest_pack_sha256"] = profiles.stage_quest(target, profile, expected)
     world_sha256 = digest(expected)
     require(runtime.world_digest(candidate) == world_sha256, "candidate changed outside verified regions")
     require(survey(target, spec["seed"], profile) == observed, "candidate metadata changed")
     result = {"release": candidate.name, "previous": source.name, "state": "generated", "version": profile.version,
               "city_sha256": approval, "backup_hours": spec["backup_hours"],
               "protected_chunks": spec["protected_chunks"],
-              "spawn_block": spawn_block, "baseline": state["baseline"], "world_sha256": world_sha256}
+              "spawn_block": spawn_block, "baseline": state["baseline"], "world_sha256": world_sha256,
+              **settings}
     runtime.store(home / "active.json", result)
     (home / "generation.json").unlink()
     return result
