@@ -202,7 +202,7 @@ code em{color:var(--green);font-style:normal}
 #example .version-head h3{font-size:18px;line-height:1.4}
 .version-head .link{font-size:13px;gap:5px;color:var(--green)}
 .version-head .link:hover{color:var(--white)}
-.versions{margin-bottom:20px}
+.versions{min-width:0;container-type:inline-size}
 .version-row{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid var(--line)}
 .version-row strong{font:700 13px/32px Consolas,monospace;color:var(--green);white-space:nowrap}
 .version-row ul{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -353,6 +353,72 @@ html[lang=ko] .hero p{max-width:460px}
   .section-head h2{font-size:32px}
   .section-head{flex-wrap:wrap;gap:12px}
   html[lang=ko] .section-head h2{font-size:25px}
+}
+@media(min-width:881px){
+  .example{row-gap:28px}
+  .example:has(>.terrain-panel[hidden]) .example-copy{grid-row:span 2}
+}
+@container (max-width:570px){
+  .version-row{grid-template-columns:1fr}
+  .version-row strong{line-height:1.4}
+}
+@container (max-width:425px){
+  .version-row ul{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@container (max-width:335px){
+  .version-row ul{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.natural-note{padding-left:12px;border-left:2px solid var(--green)}
+.terrain-panel{min-width:0;border:1px solid #415146;background:#101512;box-shadow:0 3px #080908}
+.terrain-head,.map-actions,.terrain-bar,.terrain-bar label,.probe,.map-key,.map-key>span:not([hidden]){display:flex;align-items:center;gap:8px}
+.terrain-head,.terrain-bar{justify-content:space-between;flex-wrap:wrap;padding:10px 14px;background:#222923}
+#example .terrain-head h3{font-size:17px;color:var(--white)}
+.map-actions{gap:5px}
+.map-actions button{background:#111713;box-shadow:inset 0 0 0 1px #435347,inset 0 -3px #080d09;min-width:34px;min-height:34px;padding:0 11px;color:var(--white);font-size:13px;font-weight:600}
+.map-actions button:enabled:hover,.map-actions button[aria-pressed=true]{color:var(--green);box-shadow:inset 0 0 0 1px #89bc67}
+.map-actions button:disabled{color:#8a958e;cursor:default}
+.map-actions [data-action=in],.map-actions [data-action=out]{font:700 20px/1 Consolas,monospace;padding:0}
+.sr-text{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.atlas{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1;background:#111a13}
+#surface,.map-layers,.chunk-grid,.map-notice:not([hidden]){position:absolute;inset:0;width:100%;height:100%}
+#surface{cursor:zoom-in;touch-action:pan-y;user-select:none}
+#surface:focus-visible{outline-offset:-4px}
+#surface.zoomed{cursor:grab;touch-action:none}
+#surface.zoomed:active{cursor:grabbing}
+.map-layers{pointer-events:none;overflow:hidden}
+.chunk-grid{background-image:linear-gradient(#0d150f70 1px,transparent 1px),linear-gradient(90deg,#0d150f70 1px,transparent 1px)}
+.protected-area{position:absolute;outline:2px dashed #ffe587;outline-offset:-2px;box-shadow:0 0 0 1px #3c2b0e99;background:#fff04525}
+.trail-pins i{position:absolute;transform:translate(-50%,-100%);padding:1px 4px;background:#ae2832;color:white;border:1px solid white;box-shadow:2px 2px #1118;font:700 13px/16px Consolas,monospace}
+.trail-pins i:after{content:"";position:absolute;top:100%;left:50%;width:1px;height:10px;background:#fff;box-shadow:1px 0 #222}
+.trail-pins i:nth-child(2){background:#174a9c}
+.trail-pins i:nth-child(3){background:#ffda68;color:#302508}
+.trail-pins i:last-child{background:#1a211e;color:#ffda68}
+.north,.map-scale{position:absolute;background:#0a160ede;color:white;text-align:center;font:600 12px/1.2 Consolas,"Malgun Gothic",monospace;box-shadow:0 1px 3px #08110b44}
+.north{right:12px;top:12px;padding:6px 9px}
+.north svg{width:13px;height:15px;margin-top:3px;color:var(--green)}
+.map-scale{left:12px;bottom:12px;white-space:nowrap;padding:5px 3px;border-bottom:2px solid #fff}
+.map-notice:not([hidden]){display:grid;place-items:center;text-align:center;font-size:14px;color:var(--muted);padding:22px;background:#111a13}
+.terrain-panel[data-state=rendering] .map-notice{background:#10191359}
+.map-notice span{padding:9px 12px;background:#0e1410e8}
+.terrain-bar{background:#1e2621;padding:9px 14px}
+.probe{font:14px/1.4 Consolas,monospace;flex-wrap:wrap;gap:6px 14px}
+.probe-kind{font:600 13px/1.5 "Segoe UI",Arial,"Malgun Gothic",sans-serif;color:var(--green)}
+.probe-pos{word-spacing:4px}
+.terrain-bar label{font-size:13px;cursor:pointer}
+.terrain-bar input{margin:0;cursor:pointer;accent-color:var(--green);width:16px;height:16px}
+.map-key{padding:12px 14px 0;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:#e1eae2}
+.map-key i{width:12px;height:12px;background:var(--swatch)}
+.map-key .reserved{border:2px dashed #ffe587}
+.map-key .buildings{background:linear-gradient(90deg,#cf714a 50%,#727d99 50%)}
+.map-key .trail{background:linear-gradient(90deg,#ec5447 33%,#4e8dfb 33% 67%,#ffda68 67%)}
+#terrain-help{padding:8px 14px 13px;color:var(--muted);font-size:13px}
+@media(max-width:540px){
+  .terrain-head,.terrain-bar{padding:8px 10px}
+  .map-actions button{padding:0 8px}
+  .probe{font-size:12px;gap:6px}
+  .probe-pos{word-spacing:0}
+  .map-key{gap:6px 12px;padding:10px 10px 0}
+  #terrain-help{padding:8px 10px 11px}
 }
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}
@@ -651,6 +717,7 @@ python -B -m mcagent daemon status</code></pre>
           <div class="profile-info" data-type="survival" data-file="survival.json" hidden>
             <h3 data-ko="자연 지형 서바이벌">Wilderness survival</h3>
             <p data-ko="시드에 따라 바닐라가 지형과 구조물을 생성합니다. 맵 크기는 고정하지 않고 탐험에 따라 월드가 확장됩니다.">Vanilla uses the seed to generate terrain and structures. The world grows as you explore, without a preset map size.</p>
+            <p class="natural-note" data-ko="서바이벌은 서버 기동 시 마인크래프트가 직접 지형을 생성하므로 웹 지도 미리보기를 지원하지 않습니다.">Survival terrain is generated by Minecraft at server startup. A web map preview is unavailable for this profile.</p>
           </div>
           <div class="profile-info" data-type="quest" data-file="quest.json" hidden>
             <h3 data-ko="유적 탐사 퀘스트">Ruins expedition</h3>
@@ -724,32 +791,74 @@ python -B -m mcagent daemon status</code></pre>
           <a class="link" href="#modpacks" data-ko="모드팩 설치와 호환성 검사">Install and check modpacks</a>
         </div>
       </div>
-      <div class="example-settings">
-        <div class="versions" role="group" aria-labelledby="version-title">
-          <div class="version-head">
-            <h3 id="version-title" data-ko="지원 버전 · 바닐라 Java 에디션">Supported versions · Vanilla Java Edition</h3>
-            <a class="link version-guide" href="https://github.com/Protocol314/MC-Agent-Server/blob/main/docs/server-provisioning.md#managed-versions"><span data-ko="버전별 사양">Version details</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          </div>
-          <div class="version-row">
-            <strong id="java25">Java 25+</strong>
-            <ul aria-labelledby="java25">
-              <li>26.4.1</li><li>26.4</li><li>26.3</li><li>26.2</li><li>26.1.2</li><li>26.1.1</li><li>26.1</li>
-            </ul>
-          </div>
-          <div class="version-row">
-            <strong id="java21">Java 21+</strong>
-            <ul aria-labelledby="java21">
-              <li>1.21.11</li><li>1.21.10</li><li>1.21.9</li><li>1.21.8</li><li>1.21.7</li><li>1.21.6</li><li>1.21.5</li>
-              <li>1.21.4</li><li>1.21.3</li><li>1.21.2</li><li>1.21.1</li><li>1.21</li><li>1.20.6</li><li>1.20.5</li>
-            </ul>
-          </div>
-          <div class="version-row">
-            <strong id="java17">Java 17+</strong>
-            <ul aria-labelledby="java17">
-              <li>1.20.4</li><li>1.20.3</li><li>1.20.2</li><li>1.20.1</li><li>1.20</li><li>1.19.4</li>
-            </ul>
+      <div class="terrain-panel" id="terrain-preview" role="region" aria-labelledby="terrain-title" hidden>
+        <div class="terrain-head">
+          <h3 id="terrain-title" data-ko="맵 미리보기">Map preview</h3>
+          <div class="map-actions">
+            <button type="button" data-action="fit" data-ko="전체">Fit</button>
+            <button type="button" data-action="focus"><span data-ko="중심부">Center</span><span data-ko="탐사 경로" hidden>Route</span></button>
+            <button type="button" data-action="out"><span aria-hidden="true">−</span><span class="sr-text" data-ko="축소">Zoom out</span></button>
+            <button type="button" data-action="in"><span aria-hidden="true">+</span><span class="sr-text" data-ko="확대">Zoom in</span></button>
           </div>
         </div>
+        <div class="atlas">
+          <canvas id="surface" width="512" height="512" tabindex="0" role="img" aria-labelledby="terrain-title" aria-describedby="terrain-help"></canvas>
+          <div class="map-layers" aria-hidden="true">
+            <div class="chunk-grid" hidden></div>
+            <div class="protected-area"></div>
+            <div class="trail-pins" hidden>
+              <i data-x="24">1</i><i data-x="56">2</i><i data-x="88">3</i><i data-x="104">★</i>
+            </div>
+            <div class="north">N<svg viewBox="0 0 14 16" fill="currentColor"><path d="M7 0 14 16 7 12 0 16Z"/></svg></div>
+            <div class="map-scale"><b></b> <span data-ko="블록">blocks</span></div>
+          </div>
+          <div class="map-notice" role="status">
+            <span data-state="rendering" data-ko="지형 계산 중…">Drawing terrain…</span>
+            <span data-state="invalid" hidden data-ko="입력값을 확인하면 지도가 갱신됩니다.">Correct the highlighted settings to update the map.</span>
+            <span data-state="error" hidden data-ko="지도를 불러올 수 없습니다. 최신 브라우저에서 HTTPS 페이지를 열어 주세요.">Map unavailable. Open this page over HTTPS in a current browser.</span>
+          </div>
+        </div>
+        <div class="terrain-bar">
+          <div class="probe"><span class="probe-kind" data-ko="보호 구역">Protected</span><span class="probe-pos"></span></div>
+          <label><input type="checkbox" id="show-chunks"><span data-ko="청크 경계">Chunk grid</span></label>
+        </div>
+        <div class="map-key">
+          <span><i style="--swatch:#8fc85a"></i><span data-ko="초지">Grass</span></span>
+          <span data-if="mountains"><i style="--swatch:#a1acac"></i><span data-ko="고지대">Highlands</span></span>
+          <span data-if="river"><i style="--swatch:#479cdb"></i><span data-ko="강">River</span></span>
+          <span data-if="roads"><i style="--swatch:#ded7bc"></i><span data-ko="도로">Roads</span></span>
+          <span data-if="houses market castle"><i class="buildings"></i><span data-ko="건축물">Buildings</span></span>
+          <span data-if="quest_route"><i class="trail"></i><span data-ko="표식 · 유적">Trail &amp; ruins</span></span>
+          <span><i class="reserved"></i><span data-ko="보호 구역">Protected</span></span>
+        </div>
+        <p id="terrain-help" data-ko="생성 규칙으로 계산한 지표면입니다. 지도를 눌러 확대하고 드래그나 방향키로 이동하세요. 큰 맵은 확대하면 더 자세히 표시됩니다.">Top surface calculated from the generator rules. Click to zoom, then drag or use arrow keys to move. Zoom in for finer detail on large maps.</p>
+      </div>
+      <div class="versions" role="group" aria-labelledby="version-title">
+        <div class="version-head">
+          <h3 id="version-title" data-ko="지원 버전 · 바닐라 Java 에디션">Supported versions · Vanilla Java Edition</h3>
+          <a class="link version-guide" href="https://github.com/Protocol314/MC-Agent-Server/blob/main/docs/server-provisioning.md#managed-versions"><span data-ko="버전별 사양">Version details</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <div class="version-row">
+          <strong id="java25">Java 25+</strong>
+          <ul aria-labelledby="java25">
+            <li>26.4.1</li><li>26.4</li><li>26.3</li><li>26.2</li><li>26.1.2</li><li>26.1.1</li><li>26.1</li>
+          </ul>
+        </div>
+        <div class="version-row">
+          <strong id="java21">Java 21+</strong>
+          <ul aria-labelledby="java21">
+            <li>1.21.11</li><li>1.21.10</li><li>1.21.9</li><li>1.21.8</li><li>1.21.7</li><li>1.21.6</li><li>1.21.5</li>
+            <li>1.21.4</li><li>1.21.3</li><li>1.21.2</li><li>1.21.1</li><li>1.21</li><li>1.20.6</li><li>1.20.5</li>
+          </ul>
+        </div>
+        <div class="version-row">
+          <strong id="java17">Java 17+</strong>
+          <ul aria-labelledby="java17">
+            <li>1.20.4</li><li>1.20.3</li><li>1.20.2</li><li>1.20.1</li><li>1.20</li><li>1.19.4</li>
+          </ul>
+        </div>
+      </div>
+      <div class="example-settings">
         <div class="console config" id="map-preview">
           <div class="console-head">
             <span id="example-path">examples/city.json</span>
@@ -830,6 +939,9 @@ python -B -m mcagent daemon status</code></pre>
     <a class="link" href="https://github.com/Protocol314/MC-Agent-Server">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
 </footer>
+<script src="assets/map-random.js"></script>
+<script src="assets/map-terrain.js"></script>
+<script src="assets/map-preview.js"></script>
 <script>
 const language = document.querySelector('.language');
 const docs = document.querySelector('.docs');
@@ -938,6 +1050,7 @@ function updateMap() {
   if (!valid) {
     codeSample.replaceChildren();
     pathLabel.textContent = 'my-' + currentType + '.json';
+    globalThis.MCMapPreview?.update(null, currentType);
     return;
   }
 
@@ -955,6 +1068,7 @@ function updateMap() {
   const command = 'python -B -m mcagent deploy ' + file + override;
   panel.querySelector('.example-command').textContent = command + ' --dry-run';
   panel.querySelector('.deploy-command').textContent = command + ' --approve CITY_SHA256 --accept-eula';
+  globalThis.MCMapPreview?.update(settings, currentType);
 }
 
 for (const item of versions.querySelectorAll('li')) {
