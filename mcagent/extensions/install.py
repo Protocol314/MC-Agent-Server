@@ -73,9 +73,9 @@ def _build(stage, review, spec, design):
         storage.write(stage, relative, raw)
     storage.record(stage, "design.review.json", design)
     storage.record(stage, "map.json", spec)
-    warnings = []
+    diagnostics = {"mod_warnings": []}
     if review["backend"] == "fabric":
-        runtime, warnings = artifacts.fabric(stage, review)
+        runtime, diagnostics = artifacts.fabric(stage, review)
     else:
         runtime = artifacts.paper(stage, review, edits)
     for relative, raw in storage.regions(spec):
@@ -90,7 +90,7 @@ def _build(stage, review, spec, design):
     opsmatrix.matrix(design, runtime)
     storage.record(stage, "runtime.json", runtime)
     fingerprint = storage.seal(stage, review, runtime)
-    return {"runtime": runtime, "installation_sha256": fingerprint, "mod_warnings": warnings}
+    return {"runtime": runtime, "installation_sha256": fingerprint, **diagnostics}
 
 
 def install(path, destination, *, version=None, port=25565, allow_preview=False, approve=None, profile="original"):

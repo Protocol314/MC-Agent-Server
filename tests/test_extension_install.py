@@ -105,6 +105,21 @@ class FixtureCase(unittest.TestCase):
                             core.writestr("fabric.mod.json", json.dumps({**meta, "id":"reborncore"}))
                         z.writestr("lib/core.jar", inner.getvalue())
                         meta["jars"] = [{"file":"lib/core.jar"}]
+                    for i, (provider, number) in enumerate(item.get("required_embedded", {}).items()):
+                        inner = io.BytesIO()
+                        with zipfile.ZipFile(inner, "w") as child:
+                            child.writestr("fabric.mod.json", json.dumps({**meta, "id": provider,
+                                           "version": number, "jars": []}))
+                        path = f"lib/approved{i}.jar"
+                        z.writestr(path, inner.getvalue())
+                        meta.setdefault("jars", []).append({"file": path})
+                    if key == "grimac-fabric":
+                        inner = io.BytesIO()
+                        with zipfile.ZipFile(inner, "w") as child:
+                            child.writestr("fabric.mod.json", json.dumps({"schemaVersion": 1, "id": "legacy",
+                                           "version": "1.0", "depends": {"minecraft": "<26"}}))
+                        z.writestr("lib/legacy.jar", inner.getvalue())
+                        meta["jars"].append({"file": "lib/legacy.jar"})
                     z.writestr("fabric.mod.json", json.dumps(meta))
                 changes = [entry for entry in edits.values() if entry["project"] == key]
                 if changes:
@@ -388,6 +403,32 @@ class ReleaseInstallTests(FixtureCase):
         self.loader.assert_not_called()
         self.assertEqual(list(self.base.iterdir()), [])
 
+    def test_movement_profile_binds_permissions_and_reports_inactive_modules(self):
+        result = self.publish("parkour_chain", "26.4.1", "fabric")
+        self.assertEqual(result["mod_warnings"], [])
+        self.assertEqual([m["id"] for m in result["inactive_mods"]], ["legacy"])
+        self.assertFalse(result["client_pack"])
+        self.assertIn("PacketEvents", " ".join(result["review_notes"]))
+        config_path = self.out / "server/config/luckperms/luckperms.conf"
+        self.assertEqual(json.loads(config_path.read_bytes())["storage-method"], "h2")
+        config_path.write_bytes(b"{}")
+        with self.assertRaises(ValueError):
+            storage.verify(self.out, result["installation_sha256"])
+
+    def test_approval_binds_reviewed_embedded_providers_before_download(self):
+        path = self.example("closing_ring")
+        kwargs = {"version": "26.4", "profile": "fabric"}
+        review = install.install(path, self.out, **kwargs)
+        pin = recipes.PROJECTS["grimac-fabric"]["artifacts"][0]["required_embedded"]
+        self.assertTrue(review["extension_sha256"])
+        with patch.dict(pin, cloud="changed"):
+            changed = install.install(path, self.out, **kwargs)
+            self.assertNotEqual(changed["extension_sha256"], review["extension_sha256"])
+            with self.assertRaisesRegex(ValueError, "before approval"):
+                install.install(path, self.out, approve=review["extension_sha256"], **kwargs)
+        self.read.assert_not_called()
+        self.assertFalse(self.out.exists())
+
     def test_wrong_fabric_identity_blocks_publication(self):
         path = self.example("guardian_raid")
         self.synthetic("guardian_raid", "26.4.1", "fabric", wrong_id="icy-foes")
@@ -436,7 +477,10 @@ class ReleaseMatrixTests(unittest.TestCase):
                         self.assertEqual(result["runtime"]["profile"], "fabric")
                         self.assertEqual(result["minecraft_version"], game)
                         self.assertFalse(result["preview"] or result["allow_preview"])
-                        self.assertIn("mod_warnings", result)
+                        self.assertFalse(result["mod_warnings"])
+                        movement = name in ("drop_course", "parkour_chain", "closing_ring")
+                        self.assertEqual(bool(result["inactive_mods"]), movement)
+                        self.assertEqual((fixture.out / "server/config/luckperms/luckperms.conf").exists(), movement)
                         pack = "client.mrpack" if result["client_pack"] else "server.mrpack"
                         self.assertEqual([p.name for p in fixture.out.glob("*.mrpack")], [pack])
                         with zipfile.ZipFile(fixture.out / pack) as bundle:

@@ -1,4 +1,5 @@
 """Read declared server-side mod relationships without loading Java classes."""
+import hashlib
 import io
 import json
 import re
@@ -40,6 +41,8 @@ class _Mod:
     # (target ID, constraint, relationship, explicit FML order)
     rules: list[tuple[str, object, str, str]] = field(default_factory=list)
     aliases: list[tuple[str, str | None]] = field(default_factory=list)
+    parent: int | None = None
+    fingerprint: bytes | None = None
 
 
 def _id(value):
@@ -86,6 +89,9 @@ class _Scan:
         self.jars_left = MAX_JARS
         self.rules_left = MAX_RULES
         self.mods = []
+        self.inactive = []
+        self.parents = {}
+        self.uncertain = set()
         self.warnings = []
         self.blockers = []
 
@@ -109,8 +115,8 @@ class _Scan:
         require(isinstance(data, dict), "expected a JSON object")
         return data
 
-    def _fabric(self, data, label, nested):
-        mod = _Mod(_id(data["id"]), _version(data["version"]), label, "fabric", nested)
+    def _fabric(self, data, label, nested, parent):
+        mod = _Mod(_id(data["id"]), _version(data["version"]), label, "fabric", nested, parent=parent)
         for key, kind in (("depends", "required"), ("breaks", "incompatible"),
                           ("recommends", "recommended"), ("conflicts", "discouraged")):
             for target, versions in data.get(key, {}).items():
@@ -178,7 +184,7 @@ class _Scan:
             return [item["path"] for item in _array(self._metadata(jar, JARJAR), "jars")]
         return []
 
-    def _scan(self, source, label, depth=0, client_check=False):
+    def _scan(self, source, label, depth=0, client_check=False, parent=None):
         with zipfile.ZipFile(source) as jar:
             names = set(jar.namelist())
             require(len(jar.filelist) <= 65536 and len(names) == len(jar.filelist), "ambiguous archive")
@@ -207,8 +213,12 @@ class _Scan:
                 require(environment in ("*", "server", "dedicated_server"), "unknown environment")
             if client_check:
                 return False
+            owner = len(self.mods)
             if kind == "fabric":
-                jars = self._fabric(data, label, bool(depth))
+                jars = self._fabric(data, label, bool(depth), parent)
+                if depth and self.loader == "fabric":
+                    # Nested sources are bounded in-memory buffers. Equal labels need not mean equal contents.
+                    self.mods[owner].fingerprint = hashlib.sha256(source.getbuffer()).digest()
             elif kind == "quilt":
                 jars = self._quilt(data["quilt_loader"], label, bool(depth))
             else:
@@ -221,7 +231,7 @@ class _Scan:
                         "invalid nested path")
                 raw = _member(jar, name, min(self.nested_left, MAX_NESTED))
                 self.nested_left -= len(raw)
-                self._scan(io.BytesIO(raw), label + "!" + _filename(name.split("/")[-1]), depth + 1)
+                self._scan(io.BytesIO(raw), label + "!" + _filename(name.split("/")[-1]), depth + 1, parent=owner)
         return False
 
     def read(self, path, client_check=False):
@@ -265,6 +275,65 @@ def _match(version, constraint, kind, depth=0):
     return None if None in results else every
 
 
+def _fabric_exclusion(mod, versions):
+    """Only fixed built-ins can disqualify a whole nested branch before resolving providers."""
+    for target, constraint, kind, _ in mod.rules:
+        if target not in ("minecraft", "fabricloader") or kind not in ("required", "incompatible"):
+            continue
+        match = _match(versions[target], constraint, mod.kind)
+        if kind == "required" and match is False:
+            return f"{target} outside required range"
+        if kind == "incompatible" and match is True:
+            return f"{target} explicitly incompatible"
+    return None
+
+
+def _candidates(scan, versions):
+    """Fabric Loader requires a selected parent for nested JARs. Check every physical occurrence.
+
+    Use traversal indices, never display filenames or IDs, for the parent relationship.
+    If another eligible parent bundles the same mod we still consider that copy.
+    Java can vary between candidate reports. Leave it and unknown constraints to the normal checks.
+    """
+    if scan.loader != "fabric":
+        return scan.mods
+    direct = {mod.id for mod in scan.mods if not mod.nested}
+    candidates, fingerprints = {}, {}
+    ambiguous = set()
+    for index, mod in enumerate(scan.mods):
+        reason = None
+        if mod.nested:
+            if mod.parent not in candidates or candidates[mod.parent].id in versions:
+                reason = "inactive parent"
+            elif mod.id in versions:
+                reason = "provided by runtime"
+            elif mod.id in direct:
+                reason = "provided by direct JAR"
+            else:
+                reason = _fabric_exclusion(mod, versions)
+        if reason is not None:
+            scan.inactive.append({"id": mod.id, "version": mod.version, "file": mod.file, "reason": reason})
+            continue
+        candidates[index] = mod
+        if mod.nested:
+            scan.parents.setdefault(mod.id, set()).add(candidates[mod.parent].id)
+            if fingerprints.setdefault(mod.id, mod.fingerprint) != mod.fingerprint:
+                ambiguous.add(mod.id)
+
+    # Different files may declare even the same ID and version. A child found only in an
+    # ambiguous branch must not satisfy an exact adapter pin. Identical copies under a
+    # separate unambiguous parent still count, independent of discovery order.
+    reliable, supplied = set(), set()
+    for index, mod in candidates.items():
+        if not mod.nested or (mod.parent in reliable and mod.id not in ambiguous):
+            reliable.add(index)
+            supplied.add(mod.id)
+    scan.uncertain = set(scan.parents) - supplied
+    for name in sorted(ambiguous):
+        scan.warnings.append(f"{name}: multiple embedded candidates, check loader selection")
+    return candidates.values()
+
+
 def _providers(scan, loader_version):
     versions = {"minecraft": scan.game, "java": None}
     key = {"fabric": "fabricloader", "quilt": "quilt_loader"}.get(scan.loader, scan.loader)
@@ -279,16 +348,16 @@ def _providers(scan, loader_version):
     # or embedded candidate must never hide a known game or loader mismatch.
     primary = set(versions)
     selected = []
-    for mod in sorted(scan.mods, key=lambda m: m.nested):
+    for mod in sorted(_candidates(scan, versions), key=lambda m: m.nested):
         if mod.id in versions:
             if not mod.nested:
                 scan.blockers.append(f"{mod.id}: duplicate or reserved mod ID in {mod.file}")
-            elif mod.id not in primary and mod.version != versions[mod.id]:
+            elif mod.id not in primary and mod.id not in scan.uncertain and mod.version != versions[mod.id]:
                 scan.warnings.append(f"{mod.id}: multiple embedded candidates, check loader selection")
                 versions[mod.id] = None
             continue
         selected.append(mod)
-        versions[mod.id] = mod.version
+        versions[mod.id] = None if mod.id in scan.uncertain else mod.version
         if not mod.nested:
             primary.add(mod.id)
         if not mod.version:
@@ -297,6 +366,8 @@ def _providers(scan, loader_version):
     scan.mods = selected
     for mod in selected:
         for alias, version in mod.aliases:
+            if mod.id in scan.uncertain:
+                version = None
             if alias in versions and versions[alias] != version:
                 scan.warnings.append(f"{alias}: ambiguous provided mod version")
                 if alias not in primary:
@@ -306,7 +377,7 @@ def _providers(scan, loader_version):
     return versions
 
 
-def _optional_nested(mods):
+def _optional_nested(mods, parents):
     """Fabric loads nested mods IF_POSSIBLE unless a required chain reaches them."""
     by_id = {mod.id: mod for mod in mods}
     for mod in mods:
@@ -319,6 +390,10 @@ def _optional_nested(mods):
         if mod.id in required:
             continue
         required.add(mod.id)
+        # A required nested mod needs a parent. Only a unique eligible parent is mandatory.
+        owners = parents.get(mod.id, ())
+        if len(owners) == 1:
+            pending.append(by_id[next(iter(owners))])
         for target, _, kind, _ in mod.rules:
             if kind == "required" and target in by_id:
                 pending.append(by_id[target])
@@ -327,7 +402,7 @@ def _optional_nested(mods):
 
 def _relationships(scan, versions):
     order = TopologicalSorter()
-    optional = _optional_nested(scan.mods)
+    optional = _optional_nested(scan.mods, scan.parents)
     for mod in scan.mods:
         if mod.nested and versions[mod.id] is None:
             scan.warnings.append(f"{mod.id}: embedded candidate requirements need loader verification")
@@ -388,12 +463,17 @@ def check_candidates(folder, loader, loader_version, minecraft_version, candidat
             scan.blockers.append(str(exc))
             if scan.rules_left < 0 or len(scan.mods) >= 4096:
                 break
+    yield from reports(scan, loader_version, candidates)
+
+
+def reports(scan, loader_version, candidates):
+    """Evaluate a completed scan identically for local packs and in-memory release inspections."""
     versions = _providers(scan, loader_version)
-    records = [{"id": mod.id, "version": mod.version, "file": mod.file} for mod in scan.mods]
+    records = [{"id": mod.id, "version": versions[mod.id], "file": mod.file} for mod in scan.mods]
     blockers, warnings = scan.blockers, scan.warnings
     for java in candidates:
         scan.blockers, scan.warnings = blockers.copy(), warnings.copy()
         versions["java"] = str(java) if java else None
         _relationships(scan, versions)
-        yield {"mods": records, "blockers": list(dict.fromkeys(scan.blockers)),
+        yield {"mods": records, "inactive_mods": scan.inactive, "blockers": list(dict.fromkeys(scan.blockers)),
                "warnings": list(dict.fromkeys(scan.warnings)), "runtime_verified": False}

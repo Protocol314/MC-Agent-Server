@@ -142,8 +142,8 @@
           text('Players need the matching client.mrpack.','참가자도 같은 client.mrpack을 설치해야 합니다.'):
           text('Server-side mods only.','서버에만 모드를 설치합니다.'),'ext-note'));
         if (components.includes('grimac-fabric')) box.append(make('p',
-          text('GrimAC bundles pre-release libraries. Check loader warnings and movement in a private trial.',
-            'GrimAC에 시험 단계 라이브러리가 포함돼 있습니다. 비공개 환경에서 로더 경고와 이동 판정을 확인하세요.'),'ext-caution'));
+          text('GrimAC includes Cloud beta and a PacketEvents snapshot. Test movement and permissions as a non-operator before opening.',
+            'GrimAC에는 Cloud 베타와 PacketEvents 스냅샷이 포함됩니다. 공개 전에 일반 플레이어 계정으로 이동 판정과 권한을 확인하세요.'),'ext-caution'));
       }
     }
     const action=make('div','','ext-row ext-action');

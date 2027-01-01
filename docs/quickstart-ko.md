@@ -174,9 +174,16 @@ python -B -m mcagent extension-check ../raid-server --expect INSTALLATION_SHA256
 | 수호자 원정, 협동 방어전 | 서버와 참가자에게 [Icy Foes](https://modrinth.com/mod/icy-foes)가 필요합니다. 마지막 웨이브는 서리 황제입니다. 부하 소환·이탈·경기장 간 간섭을 확인하세요. 제한 시간 종료 시 42블록 안의 해당 경기장 태그가 붙은 보스만 정리합니다. |
 | 계절 목장 | 26.4는 서버 전용 [Feeding Trough](https://modrinth.com/mod/feeding-trough), 26.4.1은 참가자 설치도 필요한 Animal Feeding Trough를 씁니다. 시작 여물통과 사료 주기를 확인합니다. |
 | 단계형 자원섬, 성장형 채석장 | 기존 Tech Reborn을 유지합니다. 참가자에게도 동일한 모드팩이 필요합니다. |
-| 낙하 코스, 연속 파쿠르, 축소 경계전 | Fabric용 GrimAC 정식 파일에는 시험 단계 라이브러리도 들어 있습니다. 검토 시 `review_notes`, 설치 후 `mod_warnings`를 보고 Cloud 라이브러리 선택, 버전별 어댑터, 권한과 이동 오탐을 시험하세요. |
+| 낙하 코스, 연속 파쿠르, 축소 경계전 | 서버에 [GrimAC 2.3.75](https://modrinth.com/plugin/grimac/version/EL2HfjI0)와 권장 권한 모드 [LuckPerms 5.5.98](https://modrinth.com/plugin/luckperms/version/v5.5.98-fabric)를 설치합니다. 참가자용 모드팩은 필요하지 않습니다. |
 | 순환 채집지, 층별 광산 | Fabric용 Veinminer와 Fabric Language Kotlin을 사용합니다. 연쇄 채굴 상한은 `ore`의 두 배이며 최대 100개입니다. 도구 종류와 내구도 소모를 확인합니다. |
 | 건축·채집 허브, 모험 도시권, 계절별 원정망 | 정식 Velocity와 [FabricProxy-Lite](https://modrinth.com/mod/fabricproxy-lite)를 구성합니다. 각 서버 기동과 프록시를 통한 이동, 직접 접속 거부, 대체 경로와 재접속을 시험합니다. |
+
+**세 코스의 이동 판정과 권한 확인**
+
+- 26.4와 26.4.1에서 `--profile fabric`으로 새 폴더에 설치할 때 `extension_sha256`을 다시 검토하세요. 기존 서버와 기본 Paper 구성은 유지됩니다.
+- `review_notes`에 안내된 Cloud 베타와 PacketEvents 스냅샷은 GrimAC에 그대로 들어 있습니다. 해당 게임 버전용 어댑터와 내장 라이브러리, LuckPerms의 권한 API를 대조합니다. 설치 후 `mod_warnings`와 제외 사유가 담긴 `inactive_mods`를 구분해서 확인하세요.
+- LuckPerms는 로컬 H2에 저장하고 권한 관리 명령은 콘솔에서만 받도록 설정합니다. 관리자 권한과 검사 면제 권한은 부여하지 않습니다. `config/luckperms/luckperms.conf`와 `mods/luckperms/`의 플레이어 식별 정보·권한 데이터는 접근을 제한하고 서버 전체 백업과 복구 시험에 포함하세요.
+- 공개 전에 실제 기동 로그를 확인하세요. 일반 계정으로 고리 통과 후 물에 착지하기, 파쿠르 체크포인트 복귀, 안전 구역 축소와 원점 복귀를 시험합니다. 정상 이동이 되돌려지지 않는지, 참가자가 권한을 바꿀 수 없는지도 확인하세요.
 
 판매 명령은 품목만 선택합니다. 지급 대상은 명령을 쓴 플레이어로 고정하고, 이름이나 사용자 데이터가 지정된 아이템은 받지 않습니다. 비공개 계정으로 차감·입금과 권한을 확인하세요. 차감 후 입금이 확인되지 않으면 `mc_due`가 후속 판매를 보류합니다. 서버 중단 시 아이템과 잔액 기록이 엇갈릴 수 있으므로 운영자가 대조한 후 보류를 해제하세요. 플레이어 식별 정보·거래 기록·잔액 순위의 공개 범위와 보관 기간도 확인합니다.
 
@@ -317,7 +324,7 @@ python -B -m mcagent modpack-check ../modded-server/mods --pack ../pack.mrpack -
 python -B -m mcagent modpack-check ../server/mods --minecraft 1.20.1 --loader forge --loader-version 47.2.0 --java 17
 ```
 
-Fabric·Quilt·Forge·NeoForge의 선언 정보를 읽어 필수 모드 누락, 버전 불일치, 중복 ID, 명시적 충돌과 로드 순환을 검사합니다. `blockers`가 있으면 종료 코드 2로 설치를 중단합니다. Fabric은 내장 JAR을 3단계까지, 다른 로더는 2단계까지 검사합니다. 개수와 해제 용량 한도도 적용합니다. 선택 모듈, 권장 의존성, 해석할 수 없는 조건 등은 `warnings`로 보고합니다. 정적 검사에 통과해도 `runtime_verified`는 `false`입니다. 실제 기동 검사는 위의 `modpack-verify`를 사용하세요. [지원 경로와 크기 제한, 실패 시 복구 안내](modpacks.md)를 참고하세요.
+Fabric·Quilt·Forge·NeoForge의 선언 정보를 읽어 필수 모드 누락, 버전 불일치, 중복 ID, 명시적 충돌과 로드 순환을 검사합니다. `blockers`가 있으면 종료 코드 2로 설치를 중단합니다. Fabric은 내장 JAR을 3단계까지, 다른 로더는 2단계까지 검사합니다. 개수와 해제 용량 한도도 적용합니다. Fabric에서 게임·로더의 필수 조건이나 명시적 충돌로 제외되는 내장 모듈, 직접 설치한 모드와 ID가 겹치는 내장 모듈 및 그 하위 항목은 `inactive_mods`에 기록합니다. 파일은 삭제하지 않습니다. 다른 유효한 경로의 복사본은 계속 검사합니다. 필수 모듈이 한 상위 모듈에만 들어 있다면 그 상위 모듈의 필수 의존성도 확인합니다. 필수 모드·별칭 누락은 차단합니다. 권장 의존성 누락, 같은 ID와 버전이지만 내용이 다른 파일, 해석할 수 없는 조건은 `warnings`로 보고합니다. 정적 검사에 통과해도 `runtime_verified`는 `false`입니다. 실제 기동 검사는 위의 `modpack-verify`를 사용하세요. [지원 경로와 크기 제한, 실패 시 복구 안내](modpacks.md)를 참고하세요.
 
 ## 클론한 뒤 바로 시작하기
 

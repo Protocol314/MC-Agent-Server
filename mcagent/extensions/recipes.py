@@ -34,6 +34,7 @@ PROJECT_NAMES = {
     "shopshelves": "ShopShelves",
     "claimmod": "ClaimMod",
     "grimac-fabric": "GrimAC (Fabric)",
+    "luckperms": "LuckPerms",
     "veinminer-fabric": "Veinminer (Fabric)",
     "fabric-language-kotlin": "Fabric Language Kotlin",
     "icy-foes": "Icy Foes",
@@ -159,8 +160,9 @@ def components(name, version, profile="original"):
         projects.keys() & {"icy-foes", "techreborn", "animal_feeding_trough"}))
     notes = []
     if "grimac-fabric" in projects:
-        notes.append("GrimAC is a release with pre-release bundled libraries. Check the selected Cloud libraries, "
-                     "optional adapters and permissions, then test movement before admission.")
+        notes.append("GrimAC bundles Cloud beta and PacketEvents snapshot libraries. The static check verifies "
+                     "the matching adapters. Test movement and permissions with a non-operator before admission.")
+        notes.append("LuckPerms uses local H2 storage and console-only permission commands. No grants are added.")
     return {"platform": platform, "profile": profile, "backend": "fabric" if fabric else "paper",
             "review_notes": notes,
             "client_pack": client, "included": choice["included"],

@@ -85,12 +85,17 @@ python -B -m mcagent modpack-check ../modded-server/mods --pack ../pack.mrpack -
 python -B -m mcagent modpack-check ../server/mods --minecraft 1.20.1 --loader forge --loader-version 47.2.0 --java 17
 ```
 
-The checker reads [Fabric](https://wiki.fabricmc.net/documentation:fabric_mod_json_spec), [Quilt](https://github.com/QuiltMC/rfcs/blob/main/specification/0002-quilt.mod.json.md), [Forge](https://docs.minecraftforge.net/en/latest/gettingstarted/modfiles/) and [NeoForge](https://docs.neoforged.net/docs/gettingstarted/modfiles/) declarations, including supported embedded JARs. Fabric permits up to three embedded levels for multi-version mods. Other loaders permit two. Total entry, nested archive count and decompression limits still apply. Optional adapters and multiple candidate versions can raise warnings that require a private loader check. It checks common version predicates and [Maven ranges](https://maven.apache.org/pom.html#version-requirement-specification). Give `--java` to evaluate Java requirements against a target major version. This does not inspect the system JVM.
+The checker reads [Fabric](https://wiki.fabricmc.net/documentation:fabric_mod_json_spec), [Quilt](https://github.com/QuiltMC/rfcs/blob/main/specification/0002-quilt.mod.json.md), [Forge](https://docs.minecraftforge.net/en/latest/gettingstarted/modfiles/) and [NeoForge](https://docs.neoforged.net/docs/gettingstarted/modfiles/) declarations, including supported embedded JARs. Fabric permits up to three embedded levels for multi-version mods. Other loaders permit two. Total entry, nested archive count and decompression limits still apply.
+
+The checker follows [Fabric Loader's parent rule](https://github.com/FabricMC/fabric-loader/blob/0.20.1/src/main/java/net/fabricmc/loader/impl/discovery/ModSolver.java#L790-L814). A nested declaration is inactive if its hard Minecraft or Fabric Loader constraint rules it out, a direct JAR provides its ID, or its parent is inactive. Copies under other eligible parents still count. Required dependencies include a nested mod’s only eligible parent. Missing required dependencies and aliases still block a direct mod. Distinct embedded files with the same ID can be ambiguous even when they declare the same version. Verify actual selection privately.
+
+The checker evaluates common version predicates and [Maven ranges](https://maven.apache.org/pom.html#version-requirement-specification). Give `--java` to evaluate Java requirements against a target major version. This does not inspect the system JVM.
 
 | Result | How to use it |
 | --- | --- |
 | `mods_checked` | A local installation preview returns false. The JAR check runs after the files are available or when you use `modpack-check`. |
 | `blockers` | Resolve missing required dependencies, duplicate mod IDs, incompatible versions, hard conflicts, unsupported server JARs and explicit load order cycles. For example, a mod requiring library 2 or newer with only library 1 installed blocks publication. |
+| `inactive_mods` | For Fabric, review the ID, version, file and reason for each excluded embedded occurrence. Multiple copies may have the same ID. No files are removed. |
 | `warnings` | Review recommendations, soft conflicts, ambiguous versions, advanced rules and [optional Fabric submodules](https://wiki.fabricmc.net/documentation:fabric_loader). A warning can coexist with a successful installation. |
 | `runtime_verified: false` | Static rules cannot prove successful startup, mixin compatibility, client handshakes or correct gameplay. Verify those on an isolated copy before admitting players. |
 

@@ -45,7 +45,16 @@ def settings(spec, projects):
             "maxChain": min(100, spec["options"]["ore"] * 2), "cooldown": 20, "needCorrectTool": True,
             "decreaseDurability": True, "permissionRestricted": False, "autoUpdate": False, "metrics": False,
         }) + "\n"
+    if "luckperms" in projects:
+        # The Fabric adapter reads HOCON, which accepts JSON. Keep permission data local.
+        files["config/luckperms/luckperms.conf"] = encode({
+            "storage-method": "h2", "messaging-service": "none", "auto-install-translations": False,
+            "auto-op": False, "debug-logins": False, "auto-push-updates": False,
+            "push-log-entries": False, "broadcast-received-log-entries": False,
+            "disable-luckperms-commands": {"players": True, "console": False},
+        }) + "\n"
     if "grimac-fabric" in projects:
+        require("luckperms" in projects, "the GrimAC Fabric profile requires its reviewed permissions provider")
         files["config/bStats/config.yml"] = "enabled: false\nlogFailedRequests: false\nlogSentData: false\n"
         for group, changes in (("config", {"check-for-updates": False}),
                                ("database", {"database.enabled": False}), ("discord", {"enabled": False})):

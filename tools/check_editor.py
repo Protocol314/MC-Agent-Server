@@ -209,6 +209,15 @@ def check_operations(page):
     page.wait_for_selector("#ops-error")
     require(page.locator("#ops-save").is_disabled() and not page.locator("#ops-command").text_content(), "bad import")
     page.click("#ops-reset")
+    # Imported labels must never reach the release selector, commands or rendered markup.
+    invalid = {**expected, "minecraft_version": "26.4.1<em id='imported-label'>extra</em>"}
+    page.set_input_files("#ops-import", {"name": "custom.json", "mimeType": "application/json",
+                                        "buffer": json.dumps(invalid).encode()})
+    page.wait_for_selector("#ops-error")
+    require(page.locator("#ops-open").is_disabled() and page.locator("#ops-save").is_disabled()
+            and not page.locator("#ops-command").text_content() and not page.locator("#ops-extensions code").count()
+            and not page.locator("#imported-label").count(), "untrusted version entered the editor")
+    page.click("#ops-reset")
     require(page.locator("#example-json code").text_content() == previous, "map draft changed during review")
     for key in cards:
         page.select_option("#ops-choice",key)
@@ -298,7 +307,14 @@ def check_release_profiles(page):
                         and line.endswith(" --dry-run"), line)
                 profile = row["fabric"][version]
                 require(("client.mrpack" in box.text_content()) == profile["client_pack"], key)
-                require(("grimac-fabric" in profile["components"]) == bool(box.locator(".ext-caution").count()), key)
+                movement = key in {"parkour_chain", "drop_course", "closing_ring"}
+                stack = box.locator(".ext-stack").text_content()
+                require(("GrimAC" in stack) == ("LuckPerms" in stack) == movement, (key, stack))
+                caution = box.locator(".ext-caution")
+                require(caution.count() == int(movement), key)
+                if movement:
+                    require(not profile["client_pack"] and all(name in caution.text_content()
+                            for name in ("Cloud", "PacketEvents")), key)
     require(changed == 43, changed)
     page.select_option("#ops-choice", "guardian_raid")
     page.select_option("#ops-version", "26.4.1")
@@ -329,7 +345,7 @@ def check_release_profiles(page):
     page.click("#ops-reset")
     require(page.locator("#ops-extensions-profile").input_value() == "original", "reset leaked a profile")
     page.set_viewport_size({"width": 320, "height": 900})
-    for key in ("seasonal_ranch", "build_hub"):
+    for key in ("seasonal_ranch", "build_hub", "parkour_chain"):
         page.select_option("#ops-choice", key)
         page.select_option("#ops-version", "26.4")
         for lang in ("en", "ko"):

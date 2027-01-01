@@ -152,6 +152,8 @@ Omit `size`, `features` and `protected_chunks` for survival. Use `deploy` direct
 
 All 24 operations designs have an optional [external installation](docs/extensions.md). For example, prepare a Paper chest market, a Fabric boss fight or a Velocity hub. **1.20.1 and 26.3** have a pinned set for every design. On **26.4 and 26.4.1** all 24 designs also have a release option. Choose **Installation profile → Fabric · Release** where offered or use `--profile fabric`. This keeps the game version and changes the [components and controls](docs/extensions.md#fabric-release-profiles). Original Paper builds retain their trial status. Release coverage is based on publisher metadata. Test the installed server privately before admission.
 
+New Fabric release installs for `drop_course`, `parkour_chain` and `closing_ring` pair GrimAC with server-side LuckPerms. The [movement profile checks](docs/extensions.md#movement-and-permissions) list inactive adapters separately from warnings. Test normal movement and permissions with a non-operator before opening the server.
+
 ```sh
 python -B -m mcagent extensions market_district
 python -B -m mcagent extension-install examples/market_district.json ../market-server --version 26.3 --dry-run

@@ -70,6 +70,100 @@ class ModCheckTests(unittest.TestCase):
                            "nested.jar": archive(inner)})
         self.assertIn("oversized JAR metadata", str(self.check(java=25)["blockers"]))
 
+    def test_fabric_selects_children_of_compatible_adapters_in_either_order(self):
+        def branch(adapter, game, version, alias):
+            lib = fabric("shared", version=version, provides=[alias])
+            meta = fabric(adapter, depends={"minecraft": game}, jars=[{"file": "lib.jar"}])
+            return archive({"fabric.mod.json": meta, "lib.jar": archive({"fabric.mod.json": lib})})
+
+        # The sanitized display labels intentionally collide. Only the parent index distinguishes the copies.
+        branches = {"old/adapter.jar": branch("legacy", "<26", "1.0", "retired"),
+                    "new/adapter.jar": branch("current", ">=26.4", "2.0", "available")}
+        for names in (list(branches), list(reversed(branches))):
+            with self.subTest(first=names[0]):
+                outer = fabric("outer", depends={"available": "2.0"}, jars=[{"file": n} for n in names])
+                self.jar("outer", {"fabric.mod.json": outer, **branches})
+                result = self.check(game="26.4.1", version="0.20.1", java=25)
+                self.assertFalse(result["warnings"] or result["blockers"])
+                self.assertEqual({m["id"]: m["version"] for m in result["mods"]},
+                                 {"outer": "1.0.0", "current": "1.0.0", "shared": "2.0"})
+                self.assertEqual([(m["id"], m["reason"]) for m in result["inactive_mods"]],
+                                 [("legacy", "minecraft outside required range"), ("shared", "inactive parent")])
+        self.jar("consumer", {"fabric.mod.json": fabric("consumer", depends={"retired": "*", "legacy": "*"})})
+        result = self.check(game="26.4", version="0.20.1", java=25)
+        self.assertEqual(result["blockers"], ["consumer: missing required dependency retired",
+                                             "consumer: missing required dependency legacy"])
+
+    def test_only_definite_fabric_restrictions_exclude_a_nested_provider(self):
+        entries = {"old.jar": fabric("old", depends={"fabricloader": "<0.15"}),
+                   "break.jar": fabric("broken", breaks={"minecraft": ["1.19", "1.20.x"]}),
+                   "future.jar": fabric("future", breaks={"fabricloader": ">=0.15"}),
+                   "unclear.jar": fabric("unclear", depends={"minecraft": ">=1 || <3"}),
+                   "active.jar": fabric("active", recommends={"permissions": "*"}, conflicts={"minecraft": "*"})}
+        outer = fabric("outer", jars=[{"file": name} for name in entries])
+        self.jar("outer", {"fabric.mod.json": outer,
+                           **{name: archive({"fabric.mod.json": meta}) for name, meta in entries.items()}})
+        result = self.check()
+        self.assertEqual({m["id"] for m in result["inactive_mods"]}, {"old", "broken", "future"})
+        self.assertIn("unclear: minecraft version constraint not checked", str(result["warnings"]))
+        self.assertIn("missing recommended dependency permissions", str(result["warnings"]))
+        self.assertIn("discouraged with minecraft", str(result["warnings"]))
+        self.assertFalse(result["blockers"])
+        self.assertFalse(self.check("quilt", "0.25.0")["inactive_mods"])
+
+    def test_eligible_duplicates_remain_ambiguous_and_invalid_inactive_archives_still_fail(self):
+        for name, version in (("left", "1.0"), ("right", "2.0")):
+            outer = fabric(name, jars=[{"file": "lib.jar"}])
+            inner = fabric("shared", version=version)
+            self.jar(name, {"fabric.mod.json": outer, "lib.jar": archive({"fabric.mod.json": inner})})
+        report = self.check()
+        self.assertIn("multiple embedded candidates", str(report["warnings"]))
+        self.assertIsNone(next(mod["version"] for mod in report["mods"] if mod["id"] == "shared"))
+        outer = fabric("app", jars=[{"file": "old.jar"}])
+        old = fabric("legacy", depends={"minecraft": "<1.19"}, jars=[{"file": "missing.jar"}])
+        self.jar("app", {"fabric.mod.json": outer, "old.jar": archive({"fabric.mod.json": old})})
+        self.assertIn("app.jar: invalid", str(self.check()["blockers"]))
+
+    def test_different_parent_contents_make_descendant_alias_uncertain_in_both_orders(self):
+        child = archive({"fabric.mod.json": fabric("child", provides=["child_api"])})
+        parent = fabric("parent", jars=[{"file": "child.jar"}])
+        copies = {"one.jar": archive({"fabric.mod.json": parent, "child.jar": child}),
+                  "two.jar": archive({"fabric.mod.json": fabric("parent")})}
+        for names in (list(copies), list(reversed(copies))):
+            outer = fabric("outer", depends={"child_api": "1.0.0"}, jars=[{"file": n} for n in names])
+            self.jar("outer", {"fabric.mod.json": outer, **copies})
+            report = self.check()
+            self.assertIn("parent: multiple embedded candidates", str(report["warnings"]))
+            self.assertIn("child_api version constraint not checked", str(report["warnings"]))
+            self.assertIsNone(next(m["version"] for m in report["mods"] if m["id"] == "child"))
+        self.jar("other", {"fabric.mod.json": fabric("other", jars=[{"file": "child.jar"}]), "child.jar": child})
+        report = self.check()
+        self.assertEqual(next(m["version"] for m in report["mods"] if m["id"] == "child"), "1.0.0")
+
+    def test_required_embedded_provider_needs_its_only_parent_but_not_every_copy(self):
+        child = archive({"fabric.mod.json": fabric("provider", provides=["needed"])})
+        adapter = fabric("adapter", jars=[{"file": "child.jar"}], depends={"required_lib": "*"})
+        outer = fabric("outer", jars=[{"file": "adapter.jar"}], depends={"needed": "*"})
+        self.jar("outer", {"fabric.mod.json": outer, "adapter.jar": archive(
+            {"fabric.mod.json": adapter, "child.jar": child})})
+        self.assertEqual(self.check()["blockers"], ["adapter: missing required dependency required_lib"])
+        self.jar("other", {"fabric.mod.json": fabric("other", jars=[{"file": "child.jar"}]), "child.jar": child})
+        result = self.check()
+        self.assertFalse(result["blockers"])
+        self.assertIn("adapter (optional embedded mod)", str(result["warnings"]))
+        self.assertNotIn("multiple embedded candidates", str(result["warnings"]))
+
+    def test_shadowed_fabric_parent_cannot_provide_descendants(self):
+        child = archive({"fabric.mod.json": fabric("child")})
+        lib = fabric("library", jars=[{"file": "child.jar"}])
+        outer = fabric("outer", depends={"child": "*"}, jars=[{"file": "lib.jar"}])
+        self.jar("outer", {"fabric.mod.json": outer, "lib.jar": archive({"fabric.mod.json": lib, "child.jar": child})})
+        self.jar("direct", {"fabric.mod.json": fabric("library")})
+        report = self.check()
+        self.assertEqual(report["blockers"], ["outer: missing required dependency child"])
+        self.assertEqual([m["reason"] for m in report["inactive_mods"]],
+                         ["provided by direct JAR", "inactive parent"])
+
     def test_empty_directory_is_not_a_successful_check(self):
         self.assertIn("no JARs", str(self.check()["blockers"]))
 
@@ -102,6 +196,15 @@ class ModCheckTests(unittest.TestCase):
         self.assertIn("discouraged", str(report["warnings"]))
         self.assertIn("helper", str(report["warnings"]))
         self.assertIn("constraint not checked", str(report["warnings"]))
+
+    def test_reserved_parent_id_cannot_supply_nested_mods(self):
+        child = archive({"fabric.mod.json": fabric("child", provides=["needed"])})
+        self.jar("bad", {"fabric.mod.json": fabric("minecraft", jars=[{"file": "child.jar"}]), "child.jar": child})
+        self.jar("app", {"fabric.mod.json": fabric("app", depends={"needed": "*"})})
+        report = self.check()
+        self.assertIn("duplicate or reserved mod ID", str(report["blockers"]))
+        self.assertIn("missing required dependency needed", str(report["blockers"]))
+        self.assertEqual([m["id"] for m in report["inactive_mods"]], ["child"])
 
     def test_alias_does_not_shadow_runtime_versions(self):
         self.jar("ambiguous", {"fabric.mod.json": fabric("ambiguous", provides=["minecraft", "fabricloader"],

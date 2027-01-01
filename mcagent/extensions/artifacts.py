@@ -125,9 +125,15 @@ def _copy_fabric(root, server, expected):
 def verify_fabric_ids(projects, mods):
     """Match declared providers to the approved files. Nested providers cannot stand in for a top-level mod."""
     loaded = {(m["id"], m["file"]) for m in mods}
+    sources = {name for _, name in loaded}
     for project in projects:
+        require(project["filename"] in sources, "missing approved Fabric mod file")
         if "mod_id" in project:
             require((project["mod_id"], project["filename"]) in loaded, "Fabric mod ID differs from approval")
+        for mod_id, version in project.get("required_embedded", {}).items():
+            require(any(m["id"] == mod_id and m["version"] == version
+                        and m["file"].startswith(project["filename"] + "!") for m in mods),
+                    f"missing or mismatched embedded provider: {mod_id}")
         if project["project"] == "techreborn":
             require(any(mod_id == "reborncore" and name.startswith(project["filename"] + "!")
                         for mod_id, name in loaded), "missing embedded RebornCore")
@@ -151,6 +157,7 @@ def fabric(stage, review):
     verified = packruntime.verify_pack(root)
     require(verified["installation_sha256"] == result["installation_sha256"], "changed modpack receipt")
     verify_fabric_ids(review["projects"], result["mods"])
+    diagnostics = {"mod_warnings": result["warnings"], "inactive_mods": result["inactive_mods"]}
     java_path = "pack/" + verified["java_path"]
     start, script = config.launcher(java_path, "fabric", review["launchers"])
     data, _, _, fingerprint = packruntime._receipt(root)
@@ -167,7 +174,7 @@ def fabric(stage, review):
     backend = {"distribution": "fabric", "build": result["loader_version"], "content_sha256": fingerprint}
     java_version = result["runtime"]["java_version"]
     if review["platform"] != "velocity":
-        return {**backend, "java_version": java_version}, result["warnings"]
+        return {**backend, "java_version": java_version}, diagnostics
     require(java == 25 and len(review["servers"]) == 1 and review["servers"][0]["name"] == "velocity",
             "unexpected Fabric network runtime")
     proxy = review["servers"][0]
@@ -175,4 +182,4 @@ def fabric(stage, review):
     start, script = config.launcher(java_path, "velocity", review["launchers"])
     storage.write(stage / "proxy", start, script, executable=True)
     return {"distribution": "velocity", "build": f"{proxy['version']}+{proxy['build']}",
-            "java_version": java_version, "content_sha256": proxy["sha256"], "backend": backend}, result["warnings"]
+            "java_version": java_version, "content_sha256": proxy["sha256"], "backend": backend}, diagnostics

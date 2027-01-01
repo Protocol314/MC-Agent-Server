@@ -84,7 +84,7 @@ def inspect_fabric():
     """Read approved release files into bounded memory. No extraction, installation or JVM."""
     cache, warnings = {}, []
     remaining = 128 << 20
-    checked = 0
+    checked, inactive = 0, Counter()
     for game in recipes.FABRIC_GAMES:
         for name in recipes.RECIPES:
             row = recipes.components(name, game, "fabric")
@@ -100,21 +100,22 @@ def inspect_fabric():
                 data = cache[key]
                 files[pin["project"]] = data
                 scan._scan(io.BytesIO(data), pin["filename"])
-            versions = modcheck._providers(scan, recipes.LOCK["fabric_loader"])
-            versions["java"] = str(row["server_java"])
-            modcheck._relationships(scan, versions)
-            require(not scan.blockers, f"{game} {name} has mod compatibility blockers: {scan.blockers}")
-            artifacts.verify_fabric_ids(row["projects"], [{"id": m.id, "file": m.file} for m in scan.mods])
+            check = next(modcheck.reports(scan, recipes.LOCK["fabric_loader"], [row["server_java"]]))
+            require(not check["blockers"], f"{game} {name} has mod compatibility blockers: {check['blockers']}")
+            artifacts.verify_fabric_ids(row["projects"], check["mods"])
+            if check["inactive_mods"]:
+                inactive[len(check["inactive_mods"])] += 1
             spec, _, _ = recipes.source(ROOT / "examples" / (name + ".json"), game)
             _, rules = fabricmods.settings(spec, files)
             for rule in rules.values():
                 fabricmods.configure(io.BytesIO(files[rule["project"]]), rule)
-            if scan.warnings:
-                warnings.append(f"{game} {name} ({len(set(scan.warnings))})")
+            if check["warnings"]:
+                warnings.append(f"{game} {name} ({len(check['warnings'])})")
             checked += 1
     print(f"Static Fabric inspection: {len(cache)} files, {checked} profiles. No runtime test.")
-    if warnings:
-        print("Profiles with loader warnings: " + ", ".join(warnings))
+    for count, profiles in sorted(inactive.items()):
+        print(f"{profiles} profiles with {count} inactive embedded declarations each.")
+    print("Profiles with static warnings: " + (", ".join(warnings) or "none"))
 
 
 def check(online):

@@ -7,7 +7,7 @@ import tomllib
 import unittest
 
 from mcagent import catalog, gamepack, opsdesign, opsmatrix, profiles, scenarios, versions
-from mcagent.extensions import config, fabricmods, gameplay, plugins, recipes, storage
+from mcagent.extensions import artifacts, config, fabricmods, gameplay, plugins, recipes, storage
 from mcagent.world import writer
 from tools.check_plan import ROOT
 
@@ -227,6 +227,49 @@ class FabricReleaseTests(unittest.TestCase):
             self.assertEqual((len(blocked), len(preview)), (9, trials))
             self.assertEqual(clients, {"tiered_isle", "growth_quarry", "guardian_raid", "coop_defense"}
                              | ({"seasonal_ranch"} if version == "26.4.1" else set()))
+
+    def test_only_movement_release_profiles_include_local_permissions(self):
+        movement = {"drop_course", "parkour_chain", "closing_ring"}
+        for game in recipes.FABRIC_GAMES:
+            for name in recipes.RECIPES:
+                original = recipes.components(name, game)
+                self.assertNotIn("luckperms", {p["project"] for p in original["projects"]})
+                profile = recipes.components(name, game, "fabric")
+                projects = {p["project"]: p for p in profile["projects"]}
+                self.assertEqual("luckperms" in projects, name in movement)
+                if name not in movement:
+                    continue
+                self.assertFalse(profile["client_pack"])
+                self.assertEqual(projects["luckperms"]["id"], "gErlpuEF")
+                self.assertEqual(projects["grimac-fabric"]["id"], "EL2HfjI0")
+                files, _ = fabricmods.settings(example(name, game), projects)
+                settings = json.loads(files["config/luckperms/luckperms.conf"])
+                self.assertEqual(settings["storage-method"], "h2")
+                self.assertEqual(settings["messaging-service"], "none")
+                self.assertFalse(settings["auto-op"] or settings["debug-logins"] or settings["auto-push-updates"])
+                self.assertEqual(settings["disable-luckperms-commands"], {"players": True, "console": False})
+                with self.assertRaisesRegex(ValueError, "permissions provider"):
+                    fabricmods.settings(example(name, game), set(projects) - {"luckperms"})
+
+    def test_required_adapters_must_be_unambiguous_and_belong_to_the_pinned_parent(self):
+        profile = recipes.components("drop_course", "26.4", "fabric")
+        embedded = {p["project"]: p for p in profile["projects"] if "required_embedded" in p}
+        api = next(p for p in profile["projects"] if p["project"] == "fabric-api")
+        with self.assertRaisesRegex(ValueError, "missing approved Fabric mod file"):
+            artifacts.verify_fabric_ids([api], [{"file": "another.jar!" + api["filename"], "id": "fabric-api"}])
+        self.assertEqual(set(embedded), {"grimac-fabric", "luckperms"})
+        self.assertEqual(embedded["luckperms"]["required_embedded"], {"fabric-permissions-api-v0": "0.7.2"})
+        self.assertIn("grimac-fabric-mc264", embedded["grimac-fabric"]["required_embedded"])
+        self.assertIn("packetevents-fabric-mc264", embedded["grimac-fabric"]["required_embedded"])
+        for project in embedded.values():
+            root = {"file": project["filename"], "id": project["mod_id"]}
+            providers = [{"file": root["file"] + "!" + name + ".jar", "id": name, "version": version}
+                         for name, version in project["required_embedded"].items()]
+            artifacts.verify_fabric_ids([project], [root, *providers])
+            for change in ({"id": "missing"}, {"version": None}, {"version": "other"},
+                           {"file": "another.jar!lib.jar"}, {"file": "direct.jar"}):
+                with self.assertRaisesRegex(ValueError, "embedded provider"):
+                    artifacts.verify_fabric_ids([project], [root, {**providers[0], **change}, *providers[1:]])
 
     def test_sales_have_constant_beneficiary_amounts_inventory_and_hold(self):
         for name, prices in plugins.PRICES.items():

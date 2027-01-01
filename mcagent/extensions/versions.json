@@ -2542,7 +2542,16 @@
           },
           "requires": [
             "P7dR8mSH"
-          ]
+          ],
+          "required_embedded": {
+            "grimac-fabric-official": "2.3.75",
+            "cloud": "2.0.0-beta.17",
+            "org_incendo_cloud-brigadier": "2.0.0-beta.16",
+            "grimac-fabric-mc264": "2.3.75",
+            "packetevents": "2.15.2+15c3cc2-SNAPSHOT",
+            "packetevents-fabric-official": "2.15.2+15c3cc2-SNAPSHOT",
+            "packetevents-fabric-mc264": "2.15.2+15c3cc2-SNAPSHOT"
+          }
         }
       ]
     },
@@ -2638,6 +2647,32 @@
             "sha512": "c9305e33ce1926df0e333c5dcebdf693a2a48e6deabc179e7f826eef9e34a80f443d75289b94f6b3c9c6a0d72d7afba78a9b1fcdf7ba00ed2ac8d57bee54c156"
           },
           "requires": []
+        }
+      ]
+    },
+    "luckperms": {
+      "id": "Vebnzrzj",
+      "platform": "fabric",
+      "mod_id": "luckperms",
+      "artifacts": [
+        {
+          "version": "v5.5.98-fabric",
+          "id": "gErlpuEF",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "LuckPerms-Fabric-5.5.98.jar",
+          "url": "https://cdn.modrinth.com/data/Vebnzrzj/versions/gErlpuEF/LuckPerms-Fabric-5.5.98.jar",
+          "size": 1637643,
+          "hashes": {
+            "sha1": "fd95aa06f9e004a3b1d88b33a554a5b558643ce3",
+            "sha512": "9eb2128ae3fc8ec4224f978b49925744c938fa3570c81e9df11edd3f0e1b61eed740f1971f9b9bd898ed0db88e63a251c690d48935d68459e3a75f70f28a62e7"
+          },
+          "requires": [],
+          "required_embedded": {
+            "fabric-permissions-api-v0": "0.7.2"
+          }
         }
       ]
     }
