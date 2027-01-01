@@ -19,7 +19,7 @@ except ModuleNotFoundError as exc:
         sys.exit("Install the dependency first: python -m pip install -r requirements-check.txt")
     raise
 
-from . import controller, ledger
+from . import __version__, controller, ledger
 from .adapters import Memory, Vanilla
 from .draft import draft
 from .job import digest, encode, load_job, require
@@ -31,6 +31,8 @@ def arguments(argv):
     parser = argparse.ArgumentParser(
         description=__doc__,
         epilog="For survival and quest plans, use tools/check_plan.py. See docs/server-types.md for examples.")
+    parser.add_argument("--version", action="version", version=f"MC Agent Server v{__version__}",
+                        help="show the MC Agent Server version and exit")
     commands = parser.add_subparsers(dest="action", required=True)
 
     def command(name, help_text):

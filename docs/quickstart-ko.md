@@ -1,5 +1,7 @@
 # MC Agent Server 한국어 시작 안내
 
+[MC Agent Server v1.0.0](https://github.com/Protocol314/MC-Agent-Server/releases/tag/v1.0.0) · `python -B -m mcagent --version`으로 프로그램 버전을 확인하세요. `deploy`, `install`, `generate` 뒤의 `--version`은 마인크래프트 버전을 선택하는 옵션입니다.
+
 [영문 README](../README.md) · [서버 유형별 예제](#서버-유형별-예제) · [역할별 지시문](../examples/sample-agent-roles.md)
 
 **MC Agent Server로 도시·마을·서바이벌·퀘스트 등 다양한 마인크래프트 Java 서버를 설계하고 관리할 수 있습니다.** Codex 에이전트 6명이 작업 범위와 보호 구역을 검토합니다. 새 바닐라 서버에서는 설치, 맵 생성, 상태 감시와 예약 백업을 자동화할 수 있고, 기존 서버에서는 조사한 구역에 한해 블록 배치를 제안할 수 있습니다.

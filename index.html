@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MC Agent Server | Build a Minecraft Java server with Codex</title>
+<title>MC Agent Server v1.0.0 | Build a Minecraft Java server with Codex</title>
 <meta name="description" content="Choose a Minecraft Java version, preview a city, village, survival or quest server and deploy it privately with Codex.">
-<meta property="og:title" content="MC Agent Server">
+<meta property="og:title" content="MC Agent Server v1.0.0">
 <meta property="og:description" content="Choose a Minecraft Java version and deploy a private city, village, survival or quest server.">
 <meta property="og:image" content="https://protocol314.github.io/MC-Agent-Server/assets/og.jpg">
 <style>
@@ -48,6 +48,9 @@ nav a.active:after{content:"";position:absolute;bottom:0;width:100%;height:3px;b
 .eyebrow:before{content:"";width:9px;height:9px;background:currentColor;box-shadow:0 0 12px #8ce75255}
 h1{font:400 clamp(110px,10.25vw,162px)/.72 var(--pixel);margin:16px 0 24px -3px;letter-spacing:-.012em;text-shadow:0 .043em #959890,0 .073em #080f0b,0 .09em .09em #0a100a}
 h1 span{display:block;color:var(--green);text-shadow:0 .043em #4b8f30,0 .073em #081208,0 .09em .09em #0a100a}
+.release-link{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;vertical-align:.35em;border:1px solid #8ac365;background:#142013;color:#b3f18c;text-shadow:none;font:700 clamp(13px,1.2vw,16px)/1.2 Consolas,monospace;letter-spacing:0}
+.release-link svg{width:13px;height:13px}
+.release-link:hover,.release-link:focus-visible{background:var(--green);color:var(--ink)}
 .hero p{max-width:480px;font-size:clamp(17px,1.35vw,20px);line-height:1.52;color:#e0e5e0;text-shadow:0 2px 4px #000;text-wrap:balance}
 .actions{display:flex;gap:15px;margin-top:29px}
 section:not(.hero){padding:56px 0 64px;border-top:1px solid var(--line)}
@@ -489,7 +492,7 @@ html[lang=ko] .hero p{max-width:460px}
     <div class="wrap">
       <div>
         <div class="eyebrow" data-ko="마인크래프트 자바 에디션 · 26.4.1">Minecraft Java Edition · 26.4.1</div>
-        <h1>MC Agent <span>Server</span></h1>
+        <h1>MC Agent <span>Server <a class="release-link" href="https://github.com/Protocol314/MC-Agent-Server/releases/tag/v1.0.0">v1.0.0<svg aria-hidden="true"><use href="#arrow"/></svg></a></span></h1>
         <p data-ko="Codex와 도시·마을·서바이벌·퀘스트 서버를 설계하세요. 마인크래프트 버전을 고르고 설정을 미리 검토한 뒤 새 바닐라 서버를 비공개로 배포할 수 있습니다.">Design a city, village, survival or quest server with Codex. Choose a Minecraft version, preview the settings and deploy a new private Vanilla server.</p>
         <div class="actions">
           <a class="btn primary" href="#quick-start"><span data-ko="서버 구축하기">Build a server</span><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 2h2v12h2v-2h2v-2h2v3h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3v-3h2v2h2v2h2z" fill="currentColor"/></svg></a>

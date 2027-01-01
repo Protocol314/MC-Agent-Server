@@ -8,7 +8,7 @@ from pathlib import Path
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
-from mcagent import backup, deploy, installer, runtime, server
+from mcagent import __version__, backup, deploy, installer, runtime, server
 from mcagent.__main__ import arguments, main
 from mcagent.job import digest
 from mcagent.rcon import RconError
@@ -17,6 +17,27 @@ from mcagent.world import generator, survey, writer
 from tools.check_plan import ROOT
 
 EXAMPLE = ROOT / "examples/city.json"
+
+
+class ProjectVersionTests(unittest.TestCase):
+    def test_project_version_is_separate_from_minecraft_selection(self):
+        with redirect_stdout(io.StringIO()) as output, self.assertRaises(SystemExit) as result:
+            arguments(["--version"])
+        self.assertEqual(result.exception.code, 0)
+        self.assertEqual(output.getvalue().strip(), f"MC Agent Server v{__version__}")
+        for command in (["install"], ["generate", str(EXAMPLE)], ["deploy", str(EXAMPLE)]):
+            with self.subTest(command=command):
+                self.assertEqual(arguments(command + ["--version", "1.20.1"]).version, "1.20.1")
+
+    def test_release_links_match_project_version(self):
+        self.assertRegex(__version__, r"^\d+\.\d+\.\d+$")
+        tag = f"v{__version__}"
+        url = f"https://github.com/Protocol314/MC-Agent-Server/releases/tag/{tag}"
+        for path in ("README.md", "docs/quickstart-ko.md", "index.html"):
+            with self.subTest(path=path):
+                text = (ROOT / path).read_text(encoding="utf-8")
+                self.assertIn(url, text)
+                self.assertIn(f"MC Agent Server {tag}", text)
 
 
 class VersionTests(unittest.TestCase):

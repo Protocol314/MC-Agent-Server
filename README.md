@@ -1,5 +1,6 @@
 # MC Agent Server
 
+[![MC Agent Server v1.0.0](https://img.shields.io/badge/Release-v1.0.0-15803d)](https://github.com/Protocol314/MC-Agent-Server/releases/tag/v1.0.0)
 [![GitHub last commit](https://img.shields.io/github/last-commit/Protocol314/MC-Agent-Server?logo=github&color=2563eb)](https://github.com/Protocol314/MC-Agent-Server/commits/main/)
 [![GitHub stars](https://img.shields.io/github/stars/Protocol314/MC-Agent-Server?style=flat&logo=github&color=b45309)](https://github.com/Protocol314/MC-Agent-Server/stargazers)
 [![MIT license](https://img.shields.io/github/license/Protocol314/MC-Agent-Server?color=0f766e)](LICENSE)
@@ -39,6 +40,8 @@ git clone https://github.com/Protocol314/MC-Agent-Server.git
 cd MC-Agent-Server
 python -m pip install -r requirements-check.txt
 ```
+
+Run `python -B -m mcagent --version` to check the MC Agent Server version. The `--version` option after `deploy`, `install` or `generate` selects the Minecraft release.
 
 ### 2. Open the folder in Codex
 
