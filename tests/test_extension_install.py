@@ -1,0 +1,325 @@
+"""Operator-only paths exercised with local, inert bytes. No real JAR, Java or game process."""
+from contextlib import redirect_stderr, redirect_stdout
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+from mcagent import installer, opsmatrix, packfetch, packloader, packruntime
+from mcagent.__main__ import main
+from mcagent.extensions import artifacts, config, install, plugins, recipes, storage
+from tools.check_plan import ROOT
+
+
+class Fixtures(unittest.TestCase):
+    def setUp(self):
+        self.base = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="ax"))).resolve()
+        self.out = self.base / "new"
+        self.platform = "x64_windows" if os.name == "nt" else "x64_linux"
+        self.enterContext(patch.object(installer, "_platform", return_value=self.platform))
+        for action in ("socket.create_connection", "subprocess.Popen", "mcagent.installer._download",
+                       "mcagent.packloader._fetch", "mcagent.packboot.run_probe"):
+            self.enterContext(patch(action, side_effect=AssertionError))
+        self.enterContext(patch.object(storage, "regions", return_value=[]))
+        self.java = self.enterContext(patch.object(installer, "portable_java", side_effect=self.private_java))
+        self.loader = self.enterContext(patch.object(packloader, "install_loader", side_effect=self.fabric_loader))
+        self.paper = self.enterContext(patch.object(artifacts, "HTTPSConnection"))
+        self.responses = {}
+        self.read = self.enterContext(patch.object(packfetch, "_response",
+                                      side_effect=lambda url, provider: io.BytesIO(self.responses[url])))
+        self.enterContext(patch.object(install.shutil, "disk_usage", return_value=type("Disk", (), {"free":64 << 30})))
+
+    def private_java(self, assets, major):
+        version = installer.TEMURIN[major]
+        path = (assets / f"temurin-{version}-{self.platform}" / "jre" / "bin"
+                / ("java.exe" if os.name == "nt" else "java"))
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"inert Java fixture")
+        return {"java": str(path), "java_version": version, "java_sha256": installer._sha256(path),
+                "jre_sha256": installer.JRE_SHA256[major][self.platform]}
+
+    @staticmethod
+    def fabric_loader(stage, java, target):
+        plan = packloader.loader_plan(target)
+        (stage / plan["launch_args"][1]).write_bytes(b"loader fixture")
+        (stage / "server.jar").write_bytes(b"server fixture")
+        (stage / "libraries").mkdir()
+        (stage / "libraries" / "fabric").write_bytes(b"library fixture")
+        return plan
+
+    def synthetic(self, name, version="26.3"):
+        components = recipes.components(name, version)
+        replies = []
+        for server in components["servers"]:
+            pin = recipes.LOCK["velocity"] if server["name"]=="velocity" else recipes.LOCK["paper"][version]
+            data = server["name"].encode()
+            self.enterContext(patch.dict(pin, size=len(data), sha256=hashlib.sha256(data).hexdigest()))
+            response = io.BytesIO(data)
+            response.status = 200
+            replies.append(response)
+        self.paper.return_value.getresponse.side_effect = replies
+        projects = {p["project"]: p for p in components["projects"]}
+        spec = recipes.source(self.example(name), version)[0]
+        edits = plugins.overrides(spec, projects)
+        for key, item in projects.items():
+            row = next(p for p in recipes.PROJECTS[key]["artifacts"] if p["id"] == item["id"])
+            archive = io.BytesIO()
+            with zipfile.ZipFile(archive, "w") as z:
+                if "plugin" in item:
+                    z.writestr("plugin.yml", f"name: '{item['plugin']}'\r\nmain: app.Plugin\r\n")
+                    z.writestr("app/Plugin.class", b"\xca\xfe\xba\xbe\0\0\0" + bytes([item["entry_java"]+44]))
+                    for entry in edits.values():
+                        if entry["project"] != key:
+                            continue
+                        groups = {}
+                        for field in entry["values"]:
+                            group, _, child = field.rpartition(".")
+                            groups.setdefault(group, []).append(child)
+                        template = "".join((group+":\n" if group else "") +
+                                           "".join(("  " if group else "")+key+": false\n" for key in keys)
+                                           for group, keys in groups.items())
+                        z.writestr(entry["resource"], template)
+                else:
+                    z.writestr("fabric.mod.json", json.dumps({"schemaVersion": 1, "id": key, "version": "1.0",
+                                                            "depends": {"minecraft": version}}))
+            raw = self.responses[item["url"]] = archive.getvalue()
+            self.enterContext(patch.dict(row, size=len(raw), hashes={
+                k:hashlib.new(k, raw).hexdigest() for k in ("sha1", "sha512")}))
+
+    @staticmethod
+    def example(name):
+        return ROOT / "examples" / (name + ".json")
+
+    def cli(self, *args, status=0):
+        with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
+            code = main(list(map(str, args)))
+        self.assertEqual(code, status, err.getvalue())
+        if out.getvalue():
+            return json.loads(out.getvalue())
+
+    def publish(self, name, version="26.3"):
+        self.synthetic(name, version)
+        command = ("extension-install", self.example(name), self.out, "--version", version)
+        before = self.cli(*command, "--dry-run")
+        self.assertEqual(list(self.base.iterdir()), [])
+        self.assertFalse(before["installed"])
+        self.read.assert_not_called()
+        self.java.assert_not_called()
+        self.paper.assert_not_called()
+        result = self.cli(*command, "--approve", before["extension_sha256"])
+        self.assertTrue(result["installed"] and result["files_verified"])
+        self.assertFalse(any(result[k] for k in ("dry_run", "server_started", "runtime_verified",
+                                                  "admission", "eula_accepted", "backup_scheduled")))
+        self.assertEqual(list(self.base.iterdir()), [self.out])
+        self.assertFalse(list(self.out.rglob("eula.txt")))
+        self.assertFalse(list(self.out.rglob("*.mca")))
+        check = self.cli("extension-check", self.out, "--expect", result["installation_sha256"])
+        self.assertTrue(check["files_verified"])
+        review = json.loads((self.out / "design.review.json").read_text(encoding="ascii"))
+        runtime = json.loads((self.out / "runtime.json").read_text(encoding="ascii"))
+        self.assertEqual(opsmatrix.matrix(review, runtime)["design_sha256"], before["design_sha256"])
+        self.assertEqual(runtime, result["runtime"])
+        return result
+
+    def test_custom_source_is_preserved_and_authority_is_not_imported(self):
+        config_file = self.base / "edited.json"
+        data = json.loads(self.example("trade_route").read_text(encoding="utf-8"))
+        data.update(seed=12345678, backup_hours=4, minecraft_version="1.20.1")
+        data["build_areas"][0]["origin"] = [400, 200]
+        config_file.write_text(json.dumps(data), encoding="utf-8")
+        plan = install.install(config_file, self.out)
+        digest = plan["extension_sha256"]
+        self.assertTrue(digest)
+        data["seed"] += 1
+        config_file.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            install.install(config_file, self.out, approve=digest)
+        source = ROOT / "examples/designs/build_hub.review.json"
+        original = json.loads(source.read_text(encoding="utf-8"))
+        for injection in ({"approve":digest}, {"review_only":False}, {"runtime":{}},
+                          {"parameters":{**original["parameters"],"port":25568}}):
+            config_file.write_text(json.dumps({**original, **injection}), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                install.install(config_file, self.out)
+        self.assertFalse(self.out.exists())
+        self.paper.assert_not_called()
+        self.java.assert_not_called()
+
+    def test_publication_refuses_a_late_destination(self):
+        def build(stage):
+            storage.record(stage, "map.json", {"test":True})
+            digest = storage.seal(stage, {"extension_sha256":"1"*64,"scenario":"test","minecraft_version":"26.3"}, {})
+            self.out.mkdir()
+            (self.out / "other").write_bytes(b"keep")
+            return {"installation_sha256": digest}
+        with self.assertRaises(ValueError):
+            storage.publish(self.out, build)
+        self.assertEqual((self.out / "other").read_bytes(), b"keep")
+        self.assertEqual(list(self.base.iterdir()), [self.out])
+
+    def test_approval_is_scoped_and_never_falls_back(self):
+        path = self.example("guardian_raid")
+        blocked = self.cli("extension-install", path, self.out, "--dry-run", status=2)
+        self.assertEqual(blocked["minecraft_version"], "26.4.1")
+        self.assertIn("26.3", blocked["available_versions"]["stable"])
+        self.assertIsNone(blocked["extension_sha256"])
+        report = install.install(path, self.out, version="26.3")
+        fingerprint = report["extension_sha256"]
+        self.assertEqual(fingerprint, install.install(path, self.out, version="26.3")["extension_sha256"])
+        variants = ((path,self.base / "alt","26.3",25565), (path,self.out,"1.20.1",25565),
+                    (path,self.out,"26.3",25566), (self.example("capture"),self.out,"26.3",25565))
+        for source, dest, version, port in variants:
+            with self.assertRaises(ValueError):
+                install.install(source, dest, version=version, port=port, approve=fingerprint)
+        with self.assertRaises(ValueError):
+            install.install(path, self.out, approve=fingerprint)
+        with patch.object(install.shutil, "disk_usage", return_value=type("Disk", (), {"free": 0})):
+            self.assertIsNone(install.install(path, self.out, version="26.3")["extension_sha256"])
+        self.assertEqual(list(self.base.iterdir()), [])
+        self.java.assert_not_called()
+        self.paper.assert_not_called()
+
+    def test_preview_requires_opt_in_and_supported_revisions(self):
+        source = self.example("market_district")
+        report = install.install(source, self.out)
+        self.assertTrue(report["preview"] and report["blockers"])
+        self.assertIsNone(report["extension_sha256"])
+        explicit = install.install(source, self.out, allow_preview=True)
+        self.assertFalse(explicit["blockers"])
+        self.assertEqual(explicit["servers"][0]["channel"], "BETA")
+        with self.assertRaises(ValueError):
+            install.install(source, self.out, approve=explicit["extension_sha256"])
+        for item in (ROOT / "foo", self.base, Path.home() / ".mcagent"):
+            with self.assertRaises((ValueError, FileNotFoundError)):
+                install.install(source, item)
+        for preset in ("city", "survival", "farmstead"):
+            with self.assertRaises(ValueError):
+                install.install(self.example(preset), self.out)
+        spec = json.loads(source.read_text(encoding="utf-8"))
+        user = self.base / "custom.json"
+        for bad in ({**spec, "plugin_url":"https://invalid.example"},
+                    {**spec, "options": {**spec["options"], "shops": True}}):
+            user.write_text(json.dumps(bad), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                install.install(user, self.out)
+        spec["options"]["shops"] = 7
+        spec["seed"] = -9223372036854775808
+        user.write_text(json.dumps(spec), encoding="utf-8")
+        result = install.install(user, self.out, version="26.3")
+        self.assertEqual(result["plugin_settings"]["plugins/QuickShop-Hikari/config.yml"]["values"]["limits.default"], 7)
+        self.assertNotEqual(result["city_sha256"], install.install(source, self.out, version="26.3")["city_sha256"])
+
+    def test_proxy_publishes_independent_backends_and_redacts_material(self):
+        result = self.publish("build_hub", "1.20.1")
+        self.assertCountEqual([c.args[1] for c in self.java.call_args_list], [21,25])
+        key = (self.out / "proxy" / "forwarding.secret").read_bytes()
+        self.assertEqual(len(key), 64)
+        self.assertNotIn(key, json.dumps(result).encode())
+        self.assertNotIn(key, (self.out / storage.RECEIPT).read_bytes())
+        for node, port in result["routes"]["servers"].items():
+            root = self.out / node
+            self.assertIn(key, (root / "config" / "paper-global.yml").read_bytes())
+            self.assertIn(f"server-port={port}", (root/"server.properties").read_text())
+            self.assertEqual((root/"paper.jar").read_bytes(), b"paper")
+            self.assertEqual((root/"paper.jar").stat().st_nlink, 1)
+        self.assertEqual(result["runtime"]["distribution"], "velocity")
+        self.assertEqual(result["runtime"]["java_version"], installer.TEMURIN[25])
+        (self.out / "proxy" / "forwarding.secret").write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            storage.verify(self.out, result["installation_sha256"])
+
+    def test_paper_publication_and_whole_tree_verification(self):
+        result = self.publish("market_district")
+        server = self.out / "server"
+        script = server / ("start.cmd" if os.name=="nt" else "start.sh")
+        self.assertIn("-jar paper.jar nogui", script.read_text())
+        self.assertNotIn(str(self.base), script.read_text())
+        self.assertEqual(len(list((server / "plugins").glob("*.jar"))), 3)
+        self.assertIn("default: 3", (server / "plugins/QuickShop-Hikari/config.yml").read_text())
+        self.assertIn("starting-balance: 100", (server / "plugins/Essentials/config.yml").read_text())
+        with self.assertRaises(ValueError):
+            storage.verify(self.out, "0"*64)
+        with self.assertRaises(ValueError):
+            install.install(self.example("market_district"), self.out, version="26.3")
+        (server / "plugins" / "unexpected.jar").write_bytes(b"unexpected")
+        with self.assertRaises(ValueError):
+            storage.verify(self.out, result["installation_sha256"])
+
+    def test_fabric_private_pack_and_matching_client(self):
+        result = self.publish("guardian_raid")
+        probe = packruntime.verify_pack(self.out / "pack")
+        self.assertFalse(probe["runtime_verified"])
+        self.assertEqual(probe["installation_sha256"], result["runtime"]["content_sha256"])
+        with zipfile.ZipFile(self.out / "client.mrpack") as bundle:
+            self.assertEqual(bundle.namelist(), ["modrinth.index.json"])
+            data = json.loads(bundle.read("modrinth.index.json"))
+        self.assertEqual(data["dependencies"], {"minecraft":"26.3", "fabric-loader":recipes.LOCK["fabric_loader"]})
+        for item in data["files"]:
+            original = self.out / "pack" / item["path"]
+            copy = self.out / "server" / item["path"]
+            self.assertEqual(original.read_bytes(), copy.read_bytes())
+            self.assertFalse(copy.samefile(original))
+            self.assertEqual(hashlib.sha512(copy.read_bytes()).hexdigest(), item["hashes"]["sha512"])
+        self.assertIn("adventurez:blackstone_golem",
+                      next((self.out / "server").rglob("spawn/0.mcfunction")).read_text(encoding="utf-8"))
+        self.loader.assert_called_once()
+
+    def test_no_partial_publication_for_failed_or_tampered_downloads(self):
+        path = self.example("trade_route")
+        self.synthetic("trade_route")
+        report = install.install(path, self.out, version="26.3")
+        self.responses[report["projects"][0]["url"]] = b"wrong bytes"
+        with self.assertRaisesRegex(ValueError, "truncated"):
+            install.install(path, self.out, version="26.3", approve=report["extension_sha256"])
+        self.assertEqual(list(self.base.iterdir()), [])
+
+    def test_paper_rejects_redirects_and_mismatched_bytes(self):
+        item = recipes.components("build_hub","26.3")["servers"][0]
+        for status in (302, 200):
+            response = io.BytesIO(b"wrong bytes")
+            response.status = status
+            self.paper.return_value.getresponse.return_value = response
+            with self.assertRaises(ValueError):
+                artifacts.paper_download(item, self.base / str(status))
+        with self.assertRaises(ValueError):
+            artifacts.paper_download({**item, "url":"https://invalid.example"}, self.base/"other")
+        self.assertEqual(self.paper.call_count, 2)
+        for java in ("../../bin/java", "app & other/bin/java", "app%USER%/bin/java.exe", "a/../bin/java.exe"):
+            with self.assertRaises(ValueError):
+                config.launcher(java, "paper", config.launchers("paper"))
+
+    def test_launcher_review_and_corrupt_fabric_copy(self):
+        path = self.example("guardian_raid")
+        self.synthetic("guardian_raid")
+        first = install.install(path, self.out, version="26.3")
+        with patch.object(config, "launch_template", return_value=("start.sh", b"changed")):
+            with self.assertRaisesRegex(ValueError, "resolve blockers"):
+                install.install(path, self.out, version="26.3", approve=first["extension_sha256"])
+        self.loader.assert_not_called()
+        with patch.object(artifacts.shutil, "copyfile", side_effect=lambda src, dst, **kw: dst.write_bytes(b"bad")):
+            with self.assertRaisesRegex(ValueError, "Fabric copy"):
+                install.install(path, self.out, version="26.3", approve=first["extension_sha256"])
+        self.assertFalse(self.out.exists())
+
+    def test_fabric_missing_dependency_and_plugin_identity_fail_closed(self):
+        self.synthetic("growth_quarry")
+        report = install.install(self.example("growth_quarry"), self.out, version="26.3")
+        with self.assertRaisesRegex(ValueError, "RebornCore"):
+            install.install(self.example("growth_quarry"), self.out, version="26.3",
+                            approve=report["extension_sha256"])
+        self.assertEqual(list(self.base.iterdir()), [])
+        item = recipes.components("market_district", "26.3")["projects"][0]
+        with self.assertRaises(ValueError):
+            artifacts.inspect_plugin(io.BytesIO(b"not a plugin"),item,25,{})
+        for owner, major in (("Other",item["entry_java"]), (item["plugin"], 26)):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, "w") as jar:
+                jar.writestr("plugin.yml", f"name: {owner}\nmain: Entry\n")
+                jar.writestr("Entry.class", b"\xca\xfe\xba\xbe\0\0\0"+bytes([major+44]))
+            with self.assertRaises(ValueError):
+                artifacts.inspect_plugin(data,item,25,{})

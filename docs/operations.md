@@ -6,6 +6,8 @@ Use [Plan server operations](https://protocol314.github.io/MC-Agent-Server/?lang
 
 Each scenario also has a [single-world Vanilla map](vanilla-scenarios.md) in the [36-map catalog](map-presets.md). Choose **Open as Vanilla map** or run `python -B -m mcagent catalog --from-design examples/designs/build_hub.review.json --output my-hub.json`. Review it with `python -B -m mcagent deploy my-hub.json --dry-run`. The original design file remains a rehearsal input. Its hash cannot approve a deployment. The Vanilla variant does not configure external plugins, proxies, mod loaders or economies.
 
+To set up a separate local distribution from the same settings, use [automatic installation](extensions.md). Run `python -B -m mcagent extension-install examples/designs/build_hub.review.json ../hub-network --version 26.3 --dry-run`. The installer validates the whole design, derives a fresh map and requires its own approval. It never consumes journal events, roster slots, rights or credentials. `design-check` and `ops-rehearse` stay offline.
+
 Run a rehearsal without a server from the clone.
 
 ```sh
@@ -56,6 +58,7 @@ Every event contains exactly `event`, `action` and `data`. IDs start with a lowe
 
 - `open` requires `design`, `runtime`, `roster`, `home`, `resource` and `land`. Use 1 to 64 distinct slots. For travel supply a separate resource ID, otherwise null. For plot scenarios supply an object with `bounds`, `roads` and `protected`, otherwise null. Every box is `[x0,z0,x1,z1]` in blocks with exclusive upper ends. Both exclusion lists are required. Leave unknown ownership out of the available bounds.
 - `runtime` contains `java_version`, `distribution`, `build`, `content_sha256` and `integration_sha256`. Use exact builds. For modpacks the distribution is the loader ID and the content hash is the installation receipt fingerprint. For Paper or Velocity pin the server build and content manifest. The integration hash identifies the reviewed bridge, plugins and policy. No special compatibility is inferred for forks.
+- With `extension-install`, take the matching pair from `design.review.json` and `runtime.json` under the new root. The Fabric witness uses its pristine `pack/` subdirectory. Keep gameplay and restore evidence for the configured `server/` or network separately. After a material change, capture new identities and review the integration again.
 - `ops-status` includes the immutable matrix, state, current revision, pending award IDs, roster hashes, transfer holds, swap lock and next required observation. A board is bounded to 128 rounds, 2,048 reserved award slots, 128 rotations and a 4 MiB snapshot. Stop outbound trips at 4,096 recorded or in-flight transfers. Return trips remain available. Use separate boards for separate epochs after reconciliation. Keep prior receipts.
 
 ### Plot access

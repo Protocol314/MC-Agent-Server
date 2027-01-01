@@ -126,9 +126,9 @@ def _publish(bundle, destination, report, target, downloads, projects, overrides
             clean = Path(work) / "runtime"
             clean.mkdir(mode=0o700)
             runtime = packruntime.provision(clean, target, report["java"], report["runtime_plan"])
-            for child in clean.iterdir():
-                require(not os.path.lexists(stage / child.name), "loader output conflicts with pack files")
-                child.rename(stage / child.name)
+            # Close the directory iterator before moving any child on Windows.
+            for child in list(clean.iterdir()):
+                packruntime.move_staged(child, stage / child.name)
             report.update(runtime=runtime, loader_installed=True, java_installed=True)
         # A receipt binds the actual contents, including overrides and API-resolved files.
         loader = report.get("runtime_plan", {}).get("loader")

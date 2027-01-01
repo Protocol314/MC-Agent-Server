@@ -71,6 +71,13 @@ def check_views(page):
                          "solo_sky","guardian_raid","adventure_region","frontier","town_alliance"):
                 select(name)
                 require(page.evaluate("document.documentElement.scrollWidth") <= width, (name,lang,width))
+                if name == "city":
+                    require(page.locator("#map-extensions").is_hidden(), "extensions on baseline")
+                if name == "guardian_raid":
+                    ext = page.locator("#map-extensions")
+                    require(ext.get_attribute("data-state") == "blocked" and not ext.locator("code").count(),
+                            "unsupported version leaked a command")
+                    require(("조합 미지원" if lang == "ko" else "Unavailable") in ext.text_content(), lang)
             print("Viewport", width, lang, "OK", flush=True)
     with tempfile.TemporaryDirectory() as directory:
         for name in page.evaluate("Object.keys(MCMapCatalog.templates)"):
@@ -181,6 +188,7 @@ def check_operations(page):
                     expected["minecraft_version"] == "1.20.1" and
                     expected["parameters"][field] == card["controls"][field][2], key)
             require("ops-rehearse" in page.locator("#ops-command").text_content(), "unexpected command")
+            require(page.locator("#ops-extensions-version").input_value()=="1.20.1", key)
             with page.expect_download() as result:
                 page.click("#ops-save")
             path = Path(directory) / result.value.suggested_filename
@@ -193,6 +201,8 @@ def check_operations(page):
             require(spec() == expected, "import mismatch")
     page.fill("#ops-param-"+field,"0")
     require(page.locator("#ops-save").is_disabled() and not page.locator("#ops-json").text_content(), "stale plan")
+    require(page.locator("#ops-extensions").is_hidden() and not page.locator("#ops-extensions code").count(),
+            "stale design installation")
     page.click("#ops-reset")
     page.set_input_files("#ops-import", {"name":"bad.json","mimeType":"application/json",
                                         "buffer":b'{"review_only":true,"review_only":false}'})
@@ -204,12 +214,32 @@ def check_operations(page):
         page.select_option("#ops-choice",key)
         page.click("#ops-reset")
         page.select_option("#ops-version","1.20.1")
+        ext = page.locator("#ops-extensions")
+        require(ext.get_attribute("data-state")=="stable" and
+                f"extension-install {key}.review.json ../{key}-server --dry-run" in ext.locator("code").text_content(),key)
         page.click("#ops-open")
         page.wait_for_selector("#terrain-preview[data-state=ready]")
         require(page.locator("#layout-error").is_hidden(),key)
         cfg = json.loads(page.locator("#example-json code").text_content())
         require(cfg["preset"] == key and cfg["minecraft_version"] == "1.20.1" and "review_only" not in cfg, key)
         require(page.locator("#scenario-note").is_visible() and page.locator(".map-commands").is_visible(),key)
+        require(f"extension-install my-{key}.json ../{key}-server --dry-run"
+                in page.locator("#map-extensions code").text_content(),key)
+    page.select_option("#ops-choice","market_district")
+    page.select_option("#ops-extensions-version","26.4.1")
+    require(spec()["minecraft_version"]=="26.4.1" and
+            "--allow-preview --dry-run" in page.locator("#ops-extensions code").text_content(), "beta switch")
+    page.select_option("#ops-extensions-version","26.3")
+    require(spec()["minecraft_version"]=="26.3" and
+            "QuickShop-Hikari" in page.locator("#ops-extensions").text_content(), "market stack")
+    page.select_option("#map-preset","guardian_raid")
+    page.select_option("#map-extensions-version","26.3")
+    page.wait_for_selector("#terrain-preview[data-state=ready]")
+    require(json.loads(page.locator("#example-json code").text_content())["minecraft_version"]=="26.3"
+            and page.locator("input[value='26.3']").is_checked() and
+            "AdventureZ" in page.locator("#map-extensions").text_content(), "modded boss stack")
+    page.check("input[value='26.4.1']")
+    require(not page.locator("#map-extensions code").count(), "stale boss command")
     page.select_option("#map-preset","coop_isles")
     page.fill(".scenario-fields [data-field=spacing]","512")
     page.wait_for_selector("#terrain-preview[data-state=ready]")
@@ -218,14 +248,17 @@ def check_operations(page):
     page.fill(".scenario-fields [data-field=spacing]","2048")
     require(page.locator("#map-stage").get_attribute("data-stage")=="review" and
             page.locator(".map-commands").is_hidden(), "oversized site")
+    require(not page.locator("#map-extensions code").count(), "oversized extension")
     page.fill(".scenario-fields [data-field=spacing]","384")
     page.fill("[data-section=area] [data-field=width]","32")
     require(page.locator("#map-stage").get_attribute("data-stage")=="invalid", "truncated site")
+    require(page.locator("#map-extensions").is_hidden(), "stale map extension")
     page.click(".fit-site")
     page.wait_for_selector("#terrain-preview[data-state=ready]")
     require(page.locator("#map-stage").get_attribute("data-stage")=="managed", "refit site")
     print("24 Vanilla exports, auto-fit and edit limits OK", flush=True)
     print("24 independent designs, local reimports and errors OK", flush=True)
+    print("24 external installations, version switches and blocked commands OK", flush=True)
 
 
 def main():

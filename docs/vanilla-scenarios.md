@@ -28,7 +28,9 @@ python -B -m mcagent deploy my-match.json --dry-run
 - One cycle day counts 20 minutes of occupied Overworld play. Featured destinations, supplies or individual mining counters change by cycle. Land, inventories and saves are never automatically wiped. Starter kits are issued once. A kit can be lost on death under Vanilla rules.
 - The island maps have open air beneath the platforms and a catch floor at Y=-64 **inside the site**. The rest of the world is flat. Island access, lot registration and tier unlocks guide play. Physical travel can bypass gates on a shared world. Use trusted players and a separate integration for enforceable isolation.
 
-| Map | Vanilla gameplay | Requires separate integration |
+The third column lists features outside each Vanilla map. [External installation by design](extensions.md#what-each-design-installs) shows the specific parts the installer supplies and the remaining limits.
+
+| Map | Vanilla gameplay | Outside the Vanilla map |
 | --- | --- | --- |
 | [Fishing islands](../examples/fishing_isles.json) | Fish from wooden piers, visit waterfront homes and stalls or take a boat across the lake. | Custom fish and trading |
 | [Frontier expedition](../examples/frontier.json) | Explore natural terrain with structures. Resistance applies inside a square around the origin. The world spawn can be elsewhere. | Claim protection and party permissions |

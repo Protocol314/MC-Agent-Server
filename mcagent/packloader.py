@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from tools.check_plan import ROOT, unique_keys
-from . import modpack
+from . import modpack, packruntime
 from .job import require
 from .packboot import java_environment
 from .versions import resolve
@@ -199,5 +199,5 @@ def install_loader(stage: Path, java: Path, target: dict) -> dict:
                 item = Path(directory) / name
                 require(item.resolve() == item, "unexpected link in loader libraries")
         for name in retain:
-            (output / name).rename(stage / name)
+            packruntime.move_staged(output / name, stage / name)
     return plan

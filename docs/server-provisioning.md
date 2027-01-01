@@ -2,6 +2,8 @@
 
 Choose one of [36 managed deployment files](map-presets.md), including [24 playable scenarios](vanilla-scenarios.md). Use one fresh operator home per new Vanilla server. The controller manages one instance under `~/.mcagent/managed`. Changing ports alone cannot switch its world, profile or release. Keep the directory private and RCON firewalled.
 
+For an economy, Fabric boss or multiple Velocity destinations use [external installation](extensions.md). Its separate destination, component choices, ports and approval do not modify the managed home. The managed version table below applies to Vanilla. Run `python -B -m mcagent extensions SCENARIO` to see the exact external subset.
+
 ## Preview and deploy
 
 Choose one of these offline previews. The first two use the versions in the files. The last two demonstrate exact [version overrides](#managed-versions).

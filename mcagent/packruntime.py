@@ -6,6 +6,7 @@ import re
 import shutil
 import stat
 import tempfile
+import time
 from pathlib import Path
 
 from tools.check_plan import ROOT, reject_number, unique_keys
@@ -39,14 +40,10 @@ def plan(target, java):
     return {"java_candidates": [choice for choice in choices if choice], "loader": loader_plan(target)}
 
 
-def provision(stage, target, major, reviewed):
-    """Install before merging any pack content. Save only relocatable launch paths."""
-    from .packloader import install_loader
-    selected = plan(target, major)
-    candidate = selected["java_candidates"][0]
-    require(candidate in reviewed["java_candidates"] and selected["loader"] == reviewed["loader"],
-            "runtime selection differs from the approved plan")
-    assets = stage / RUNTIME
+def install_java(assets, candidate):
+    """Install a reviewed private distribution in a new, relocatable directory."""
+    major = candidate["major"]
+    require(_candidate(major) == candidate, "Java candidate differs from the approved plan")
     assets.mkdir(mode=0o700)
     info = installer.portable_java(assets, major)
     java = Path(info["java"])
@@ -62,6 +59,18 @@ def provision(stage, target, major, reviewed):
             require(original.is_relative_to(assets) and original.is_file(), "unsupported JRE link")
             path.unlink()
             shutil.copy2(original, path)
+    return info
+
+
+def provision(stage, target, major, reviewed):
+    """Install before merging any pack content. Save only relocatable launch paths."""
+    from .packloader import install_loader
+    selected = plan(target, major)
+    candidate = selected["java_candidates"][0]
+    require(candidate in reviewed["java_candidates"] and selected["loader"] == reviewed["loader"],
+            "runtime selection differs from the approved plan")
+    info = install_java(stage / RUNTIME, candidate)
+    java = Path(info["java"])
     loader = install_loader(stage, java, target)
     expected = selected["loader"]["installer_sha256"]
     require(loader["launch_args"] == selected["loader"]["launch_args"]
@@ -79,6 +88,57 @@ def _regular(path, directory=False):
             and not getattr(meta, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT,
             "links and special files are not accepted in a pack verification copy")
     return meta.st_size
+
+
+def staged_files(root, *, omit=(), limit=16 << 30):
+    """Hash discovered entries only. A receipt can never supply or redirect a path."""
+    files, total = {}, 0
+    _regular(root, directory=True)
+    pending = [root]
+    count = 0
+    while pending:
+        folder = pending.pop()
+        with os.scandir(folder) as entries:
+            for entry in entries:
+                count += 1
+                require(count <= 120000, "installation has too many entries")
+                path = Path(entry.path)
+                name = path.relative_to(root).as_posix()
+                require(len(name) <= 1024 and len(path.relative_to(root).parts) <= 40, "excessive install path")
+                if entry.is_dir(follow_symlinks=False):
+                    _regular(path, directory=True)
+                    pending.append(path)
+                    files[name + "/"] = None
+                    continue
+                total += _regular(path)
+                require(total <= limit, "installation exceeds verification limit")
+                if name not in omit:
+                    files[name] = installer._sha256(path)
+    return files
+
+
+def move_staged(source, destination):
+    """Retry a Windows sharing violation only on the same private, unchanged output."""
+    folder = source.is_dir()
+
+    def snapshot():
+        require(source.resolve(strict=True) == source, "linked runtime output")
+        _regular(source, directory=folder)
+        return staged_files(source) if folder else installer._sha256(source)
+
+    before = snapshot()
+    for delay in (0, 0.05, 0.15, 0.4):
+        if delay:
+            time.sleep(delay)
+            require(snapshot() == before, "runtime output changed before retry")
+        require(not os.path.lexists(destination) and destination.parent.resolve(strict=True) == destination.parent,
+                "loader output conflicts with pack files")
+        try:
+            source.rename(destination)
+            return
+        except PermissionError as exc:
+            if getattr(exc, "winerror", None) not in (5, 32, 33) or delay == 0.4:
+                raise
 
 
 def _receipt(root):

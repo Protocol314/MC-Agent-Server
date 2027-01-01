@@ -1,0 +1,2387 @@
+{
+  "paper": {
+    "1.19.4": {
+      "version": "1.19.4",
+      "build": 550,
+      "channel": "STABLE",
+      "size": 42666406,
+      "sha256": "e587d78cba3e99ef8c4bc24cf20cc3bdbbe89e33b0b572070446af4eb6be5ccf"
+    },
+    "1.20": {
+      "version": "1.20",
+      "build": 17,
+      "channel": "STABLE",
+      "size": 43328884,
+      "sha256": "1e4ccfc0599f491ee6fee4455d3722332ac5d78584fccd55cbb3b51e11504505"
+    },
+    "1.20.1": {
+      "version": "1.20.1",
+      "build": 196,
+      "channel": "STABLE",
+      "size": 43230582,
+      "sha256": "234a9b32098100c6fc116664d64e36ccdb58b5b649af0f80bcccb08b0255eaea"
+    },
+    "1.20.2": {
+      "version": "1.20.2",
+      "build": 318,
+      "channel": "STABLE",
+      "size": 41741453,
+      "sha256": "ba340a835ac40b8563aa7eda1cd6479a11a7623409c89a2c35cd9d7490ed17a7"
+    },
+    "1.20.4": {
+      "version": "1.20.4",
+      "build": 499,
+      "channel": "STABLE",
+      "size": 42781488,
+      "sha256": "cabed3ae77cf55deba7c7d8722bc9cfd5e991201c211665f9265616d9fe5c77b"
+    },
+    "1.20.5": {
+      "version": "1.20.5",
+      "build": 22,
+      "channel": "ALPHA",
+      "size": 45593685,
+      "sha256": "3cd7da2f8df92e082a501a39c674aab3c0343edd179b86f5baccaebfc9974132"
+    },
+    "1.20.6": {
+      "version": "1.20.6",
+      "build": 151,
+      "channel": "STABLE",
+      "size": 45826876,
+      "sha256": "4b011f5adb5f6c72007686a223174fce82f31aeb4b34faf4652abc840b47e640"
+    },
+    "1.21": {
+      "version": "1.21",
+      "build": 130,
+      "channel": "STABLE",
+      "size": 49049109,
+      "sha256": "ab9bb1afc3cea6978a0c03ce8448aa654fe8a9c4dddf341e7cbda1b0edaa73f5"
+    },
+    "1.21.1": {
+      "version": "1.21.1",
+      "build": 133,
+      "channel": "STABLE",
+      "size": 49394394,
+      "sha256": "39bd8c00b9e18de91dcabd3cc3dcfa5328685a53b7187a2f63280c22e2d287b9"
+    },
+    "1.21.3": {
+      "version": "1.21.3",
+      "build": 83,
+      "channel": "STABLE",
+      "size": 50931273,
+      "sha256": "87e973e1d338e869e7fdbc4b8fadc1579d7bb0246a0e0cf6e5700ace6c8bc17e"
+    },
+    "1.21.4": {
+      "version": "1.21.4",
+      "build": 232,
+      "channel": "STABLE",
+      "size": 51437498,
+      "sha256": "5ee4f542f628a14c644410b08c94ea42e772ef4d29fe92973636b6813d4eaffc"
+    },
+    "1.21.5": {
+      "version": "1.21.5",
+      "build": 114,
+      "channel": "ALPHA",
+      "size": 51427274,
+      "sha256": "2ae6ae22adf417699746e0f89fc2ef6cb6ee050a5f6608cee58f0535d60b509e"
+    },
+    "1.21.6": {
+      "version": "1.21.6",
+      "build": 48,
+      "channel": "STABLE",
+      "size": 52639704,
+      "sha256": "35e2dfa66b3491b9d2f0bb033679fa5aca1e1fdf097e7a06a80ce8afeda5c214"
+    },
+    "1.21.7": {
+      "version": "1.21.7",
+      "build": 32,
+      "channel": "STABLE",
+      "size": 52771702,
+      "sha256": "83838188699cb2837e55b890fb1a1d39ad0710285ed633fbf9fc14e9f47ce078"
+    },
+    "1.21.8": {
+      "version": "1.21.8",
+      "build": 60,
+      "channel": "STABLE",
+      "size": 52811717,
+      "sha256": "8de7c52c3b02403503d16fac58003f1efef7dd7a0256786843927fa92ee57f1e"
+    },
+    "1.21.9": {
+      "version": "1.21.9",
+      "build": 59,
+      "channel": "ALPHA",
+      "size": 53440323,
+      "sha256": "aec002e77c7566e49494fdf05430b96078ffd1d7430e652d4f338fef951e7a10"
+    },
+    "1.21.10": {
+      "version": "1.21.10",
+      "build": 130,
+      "channel": "STABLE",
+      "size": 54475623,
+      "sha256": "158703f75a26f842ea656b3dc6d75bf3d1ec176b97a2c36384d0b80b3871af53"
+    },
+    "1.21.11": {
+      "version": "1.21.11",
+      "build": 133,
+      "channel": "STABLE",
+      "size": 54844192,
+      "sha256": "2b1e11c038d4ea44d7932c3bbd00c41b120f7e5b7824dd008fdc4dd18e5e8db1"
+    },
+    "26.1.1": {
+      "version": "26.1.1",
+      "build": 29,
+      "channel": "ALPHA",
+      "size": 52896049,
+      "sha256": "43d08ed52c7af4e9f72769122501a5c15f99c7ace0c428a3eef040fd3f6fdbc5"
+    },
+    "26.1.2": {
+      "version": "26.1.2",
+      "build": 74,
+      "channel": "STABLE",
+      "size": 52893229,
+      "sha256": "1d70b1dab9cf4a6de615209a536f3a45a2186240253c428213ce2188ab95e5f7"
+    },
+    "26.2": {
+      "version": "26.2",
+      "build": 135,
+      "channel": "STABLE",
+      "size": 64525370,
+      "sha256": "ef3dbc68b013deafdbbee3bebf1ba351671ebcda94a8f136809b7532d5ba2fe1"
+    },
+    "26.3": {
+      "version": "26.3",
+      "build": 278,
+      "channel": "STABLE",
+      "size": 55330203,
+      "sha256": "4f241ca112ac83c862ef6ccb06fa9b6f89a2e65a3ca20d0d3e0ab90815683a80"
+    },
+    "26.4": {
+      "version": "26.4",
+      "build": 71,
+      "channel": "ALPHA",
+      "size": 55686025,
+      "sha256": "78efd34434bddbce82c796b2a5829ecebe1a7ef96260ecb66d380e0da5c69ddd"
+    },
+    "26.4.1": {
+      "version": "26.4.1",
+      "build": 100,
+      "channel": "BETA",
+      "size": 55765910,
+      "sha256": "d9bc2df4bb8afda95ca7f9a977844add2c82d2db7bfd890128278950d89c2838"
+    }
+  },
+  "velocity": {
+    "version": "4.4.2",
+    "build": 1,
+    "channel": "STABLE",
+    "size": 42569000,
+    "sha256": "14b79bd5d7fb75217d5933ba5582e41b4dcaf67a16e428c6969970430a214b7d"
+  },
+  "fabric_loader": "0.20.1",
+  "projects": {
+    "essentialsx": {
+      "id": "hXiIvTyT",
+      "platform": "paper",
+      "artifacts": [
+        {
+          "version": "2.22.1",
+          "id": "B0EYVC8h",
+          "games": [
+            "1.19.4",
+            "1.20.6",
+            "1.21.11",
+            "26.1.2",
+            "26.2",
+            "26.3",
+            "26.4.1"
+          ],
+          "filename": "EssentialsX-2.22.1.jar",
+          "url": "https://cdn.modrinth.com/data/hXiIvTyT/versions/B0EYVC8h/EssentialsX-2.22.1.jar",
+          "size": 4825842,
+          "hashes": {
+            "sha1": "d5b852e73892ef8bb8e3cfaa353acb210ce636a8",
+            "sha512": "fcba6507224594fe50113675878ec0fcbf22eb9bc9d2aac4187fab29c87fae67774df34a6963152a83fc166e48927ea3fce117a7980992b355d31a0ef636d829"
+          },
+          "requires": [],
+          "entry_java": 8
+        },
+        {
+          "version": "2.20.1",
+          "id": "puUfqBpY",
+          "games": [
+            "1.20.1"
+          ],
+          "filename": "EssentialsX-2.20.1.jar",
+          "url": "https://cdn.modrinth.com/data/hXiIvTyT/versions/puUfqBpY/EssentialsX-2.20.1.jar",
+          "size": 3070345,
+          "hashes": {
+            "sha1": "e626f9f250470bcf2feffbc3740f738f9cee50ef",
+            "sha512": "d6453063b8197b96c5f244f5b23bd97abf75c9bd60206e1f9e40ae4bb6e93d0141a3b253dce588a6335a43f8c2c37f02d14563587668edbff0d60daac80b42ca"
+          },
+          "requires": [],
+          "entry_java": 8
+        },
+        {
+          "version": "2.21.0",
+          "id": "SKQwLLoQ",
+          "games": [
+            "1.21.4"
+          ],
+          "filename": "EssentialsX-2.21.0.jar",
+          "url": "https://cdn.modrinth.com/data/hXiIvTyT/versions/SKQwLLoQ/EssentialsX-2.21.0.jar",
+          "size": 4605977,
+          "hashes": {
+            "sha1": "fc71f668dba90040e63992361793ba73941b810e",
+            "sha512": "b9ebac202a129cda3bcdce4c553519425d0aad55ef585b5197367cc868d3a80ee6917b9069cff0f320b1e6daf5699ef3b5a395e23b19ce453d7ac502c4e8b34f"
+          },
+          "requires": [],
+          "entry_java": 8
+        },
+        {
+          "version": "2.21.1",
+          "id": "V4qyvs91",
+          "games": [
+            "1.21.5"
+          ],
+          "filename": "EssentialsX-2.21.1.jar",
+          "url": "https://cdn.modrinth.com/data/hXiIvTyT/versions/V4qyvs91/EssentialsX-2.21.1.jar",
+          "size": 4655797,
+          "hashes": {
+            "sha1": "707e73c008ae692c96f3682c41f3be1df8dc210d",
+            "sha512": "32aa5529aac63e0d6ae52b17337798a5aafe5087c898d972b0306414669a215ad34a9ef93f6b57eaae33b6d57e3ae16c7b6f8f5d14c44da9df9cfb4c94b7d084"
+          },
+          "requires": [],
+          "entry_java": 8
+        },
+        {
+          "version": "2.21.2",
+          "id": "Oa9ZDzZq",
+          "games": [
+            "1.21.8"
+          ],
+          "filename": "EssentialsX-2.21.2.jar",
+          "url": "https://cdn.modrinth.com/data/hXiIvTyT/versions/Oa9ZDzZq/EssentialsX-2.21.2.jar",
+          "size": 4734714,
+          "hashes": {
+            "sha1": "f678ee85da1a8adf309df163d8b4166d2dc65554",
+            "sha512": "0571b015dce84cf03e906c2d498e8bc3827d86debafafb89851517a76c3eec0391b9bb90f6ec4a5f0dbf4c18bee84ead5e354fc0a5be0cc567fdaa9fc8d96c15"
+          },
+          "requires": [],
+          "entry_java": 8
+        }
+      ],
+      "plugin": "Essentials"
+    },
+    "vaultunlocked": {
+      "id": "ayRaM8J7",
+      "platform": "paper",
+      "artifacts": [
+        {
+          "version": "2.21.1",
+          "id": "PekMzpZA",
+          "games": [
+            "1.19.4",
+            "1.20",
+            "1.20.1",
+            "1.20.2",
+            "1.20.4",
+            "1.20.5",
+            "1.20.6",
+            "1.21",
+            "1.21.1",
+            "1.21.3",
+            "1.21.4",
+            "1.21.5",
+            "1.21.6",
+            "1.21.7",
+            "1.21.8",
+            "1.21.9",
+            "1.21.10",
+            "1.21.11",
+            "26.1.1",
+            "26.1.2",
+            "26.2",
+            "26.3",
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "VaultUnlocked-2.21.1.jar",
+          "url": "https://cdn.modrinth.com/data/ayRaM8J7/versions/PekMzpZA/VaultUnlocked-2.21.1.jar",
+          "size": 216887,
+          "hashes": {
+            "sha1": "515b9a16850c050893631f8d9ec40c095b7b2b76",
+            "sha512": "0ae5ffb3dd6e5adfb0e98791d8c28a2e2e3f9a380ac775f0affa8aade681c08ec34be5f9a150ba43cea343b2d40faf9402830769b0b85817fdeda883bf76f62e"
+          },
+          "requires": [],
+          "entry_java": 17
+        }
+      ],
+      "plugin": "Vault"
+    },
+    "quickshop-hikari": {
+      "id": "ijC5dDkD",
+      "platform": "paper",
+      "artifacts": [
+        {
+          "version": "6.2.0.6",
+          "id": "yr8al7fH",
+          "games": [
+            "1.19.4"
+          ],
+          "filename": "QuickShop-Hikari-6.2.0.6.jar",
+          "url": "https://cdn.modrinth.com/data/ijC5dDkD/versions/yr8al7fH/QuickShop-Hikari-6.2.0.6.jar",
+          "size": 3742606,
+          "hashes": {
+            "sha1": "9666651ec90676cfda4ec91c0c9320f11eac2cb6",
+            "sha512": "70151edbba2e25077e5102ab79437b8a699c3753083db66a28fc9bc7796258b948a83c3f54cfd0eb4522d8af2dabea96f4f2dc8e055ed6ce4d433efa798ed34d"
+          },
+          "requires": [],
+          "entry_java": 17
+        },
+        {
+          "version": "6.2.0.11",
+          "id": "QdShnamC",
+          "games": [
+            "1.20",
+            "1.20.1",
+            "1.20.2",
+            "1.20.4",
+            "1.20.5",
+            "1.20.6",
+            "1.21",
+            "1.21.1",
+            "1.21.3",
+            "1.21.4",
+            "1.21.5",
+            "1.21.6",
+            "1.21.7",
+            "1.21.8",
+            "1.21.9",
+            "1.21.10",
+            "1.21.11"
+          ],
+          "filename": "QuickShop-Hikari-6.2.0.11.jar",
+          "url": "https://cdn.modrinth.com/data/ijC5dDkD/versions/QdShnamC/QuickShop-Hikari-6.2.0.11.jar",
+          "size": 4444734,
+          "hashes": {
+            "sha1": "8401eec4e179e9176a7f0c3cd41b619ca5f6305a",
+            "sha512": "8d6f138891e8a95f3e680cc2c851d4e12ee94c329aa98a9522091c2436b30e829a04ec3aee34592289514efcbd5776c7910dbc4466ac1cdf681211309c9af596"
+          },
+          "requires": [],
+          "entry_java": 21
+        },
+        {
+          "version": "6.3.0.6",
+          "id": "dJg44Cdr",
+          "games": [
+            "26.1.1",
+            "26.1.2",
+            "26.2",
+            "26.3",
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "QuickShop-Hikari-6.3.0.6.jar",
+          "url": "https://cdn.modrinth.com/data/ijC5dDkD/versions/dJg44Cdr/QuickShop-Hikari-6.3.0.6.jar",
+          "size": 4713949,
+          "hashes": {
+            "sha1": "eb4499426be24f95c2816e8e014e7d39954b9c2e",
+            "sha512": "01b6c27a03a6e5d5affc4398ec09e028667fbbe852c1d98cf707c3a529f7fa8496dde5e27c99172643af033cfa7c48d3bc5e57857a951d0d0433dc284d942710"
+          },
+          "requires": [],
+          "entry_java": 25
+        }
+      ],
+      "plugin": "QuickShop-Hikari"
+    },
+    "griefprevention": {
+      "id": "O4o4mKaq",
+      "platform": "paper",
+      "artifacts": [
+        {
+          "version": "16.18.3",
+          "id": "RQv9pNC6",
+          "games": [
+            "1.19.4",
+            "1.20",
+            "1.20.1",
+            "1.20.2",
+            "1.20.4",
+            "1.20.5"
+          ],
+          "filename": "GriefPrevention.jar",
+          "url": "https://cdn.modrinth.com/data/O4o4mKaq/versions/RQv9pNC6/GriefPrevention.jar",
+          "size": 365225,
+          "hashes": {
+            "sha1": "02bf45c4d531b6c644515091ef0d5e4b751f2852",
+            "sha512": "25173c1d793999fce520fe3ae9fe3777167dece9e79985908d3fd39c8193603f818d0ab7117908c6a8587eee71c41a9072290f46513aa0512754e2740f73dc2e"
+          },
+          "requires": [],
+          "entry_java": 16
+        },
+        {
+          "version": "16.18.4",
+          "id": "ue7jAjJ5",
+          "games": [
+            "1.20.6"
+          ],
+          "filename": "GriefPrevention-16.18.4.jar",
+          "url": "https://cdn.modrinth.com/data/O4o4mKaq/versions/ue7jAjJ5/GriefPrevention-16.18.4.jar",
+          "size": 365114,
+          "hashes": {
+            "sha1": "1b6bf6bc24cdaf21d1e40cc4cfac99f0701bc4dd",
+            "sha512": "6dcd2036740f44cf7cfbe72d829601abccaa6e33c79804df183e516ee1e0fecd70c60a023b1ff7608e41de05b8af84707479dec7ae67af8aa9554f0413966459"
+          },
+          "requires": [],
+          "entry_java": 16
+        },
+        {
+          "version": "16.18.5",
+          "id": "iaJtn30B",
+          "games": [
+            "1.21",
+            "1.21.1",
+            "1.21.3",
+            "1.21.4",
+            "1.21.5",
+            "1.21.6",
+            "1.21.7",
+            "1.21.8",
+            "1.21.9"
+          ],
+          "filename": "GriefPrevention.jar",
+          "url": "https://cdn.modrinth.com/data/O4o4mKaq/versions/iaJtn30B/GriefPrevention.jar",
+          "size": 369245,
+          "hashes": {
+            "sha1": "5fd724fe7b70ca243381cfb7cc7dfa869eef1719",
+            "sha512": "35e5bced4cec2ea13f2b7bdbd7ab11da04c2650e2b8b3c1aefff0d518e6605eece951bcb9fd33425cf3363bfc43683c5b224d4126515d8482847d376b0a5bca2"
+          },
+          "requires": [],
+          "entry_java": 21
+        },
+        {
+          "version": "16.18.7",
+          "id": "dGfCZHqk",
+          "games": [
+            "1.21.10",
+            "1.21.11",
+            "26.1.1",
+            "26.1.2",
+            "26.2"
+          ],
+          "filename": "GriefPrevention.jar",
+          "url": "https://cdn.modrinth.com/data/O4o4mKaq/versions/dGfCZHqk/GriefPrevention.jar",
+          "size": 380232,
+          "hashes": {
+            "sha1": "642c06bb3ef907a934e612914ad8397f56c7bbf4",
+            "sha512": "c9bc692253ba3860327e5c38767ce3dc66c798264fe650a08b4ae888337ff75bc16e9bd1db7b39a514a275bf2cc2a3f1f8cd95cf080b89ae42a0f684fc2bfc66"
+          },
+          "requires": [],
+          "entry_java": 21
+        },
+        {
+          "version": "16.18.8",
+          "id": "MtwPHMAS",
+          "games": [
+            "26.3",
+            "26.4"
+          ],
+          "filename": "GriefPrevention.jar",
+          "url": "https://cdn.modrinth.com/data/O4o4mKaq/versions/MtwPHMAS/GriefPrevention.jar",
+          "size": 384582,
+          "hashes": {
+            "sha1": "12d8ad8419091b4954f60ec3facfa9188250d36a",
+            "sha512": "248edc681e94fe333aa4262b4e8858e9e8f79e7e4872a76348ff6df213cc56e6069eea9916c5c4e6476b1513575f0d45db76c91526f5dc032e02b8806341b9e9"
+          },
+          "requires": [],
+          "entry_java": 21
+        }
+      ],
+      "plugin": "GriefPrevention"
+    },
+    "worldedit": {
+      "id": "1u6JkXh5",
+      "platform": "paper",
+      "artifacts": [
+        {
+          "version": "7.2.20",
+          "id": "DfjpjdP5",
+          "games": [
+            "1.19.4"
+          ],
+          "filename": "worldedit-bukkit-7.2.20.jar",
+          "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/DfjpjdP5/worldedit-bukkit-7.2.20.jar",
+          "size": 6428667,
+          "hashes": {
+            "sha1": "c07668fd664d01260f52e18f5f0db947668e0401",
+            "sha512": "862004622b183a4aa9d96b45b77521d0ea79c2770993563d0f0ddbaa0673f4b91a3969ad481621a4721fb6817d0c1be041d0a9b27dd875e8ed9c68b59e4d21a2"
+          },
+          "requires": [],
+          "entry_java": 8
+        },
+        {
+          "version": "7.3.1",
+          "id": "j8KJp1Ch",
+          "games": [
+            "1.20",
+            "1.20.1"
+          ],
+          "filename": "worldedit-bukkit-7.3.1.jar",
+          "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/j8KJp1Ch/worldedit-bukkit-7.3.1.jar",
+          "size": 5923693,
+          "hashes": {
+            "sha1": "961c674f9cf82b7fc45b05f9b2c34f71afba4587",
+            "sha512": "0205dfe179ea2a16308def212c336d87540bc7df579d74c7fa47f0c767ed26737664386f838f18cdb1d0a32b57c89d15ca6ededc62c8a2f9fe3f252e55771d4b"
+          },
+          "requires": [],
+          "entry_java": 21
+        },
+        {
+          "version": "7.3.9",
+          "id": "Bu1zaaoc",
+          "games": [
+            "1.20.2",
+            "1.20.4",
+            "1.20.5",
+            "1.20.6",
+            "1.21",
+            "1.21.1"
+          ],
+          "filename": "worldedit-bukkit-7.3.9.jar",
+          "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/Bu1zaaoc/worldedit-bukkit-7.3.9.jar",
+          "size": 6108176,
+          "hashes": {
+            "sha1": "db95878d6d4c1505c8cd75949948f593c16c87af",
+            "sha512": "ce19097ab93a3ff75a929a1efec58138adc5b700f876ec8ac7a96c97d98d77a06f22661f0418c3407d644ca2d9713fde417d5789c79864d9c2094f203f372c76"
+          },
+          "requires": [],
+          "entry_java": 21
+        },
+        {
+          "version": "7.3.18",
+          "id": "XlUIRmF8",
+          "games": [
+            "1.21.3"
+          ],
+          "filename": "worldedit-bukkit-7.3.18.jar",
+          "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/XlUIRmF8/worldedit-bukkit-7.3.18.jar",
+          "size": 6703395,
+          "hashes": {
+            "sha1": "e1c436cbb0b536ca64f8a0e4c28bf2fe3d96aea7",
+            "sha512": "12931d4762d1a0e3f5fd2bf60ed7526b97699d52528c57715d4eced30ba151616aaa165515ce3885c0bcba3e5413847d78f94a8d5ff2d58bd03d83b38b19e45f"
+          },
+          "requires": [],
+          "entry_java": 21
+        },
+        {
+          "version": "7.3.19",
+          "id": "2YDdVDmG",
+          "games": [
+            "1.21.4",
+            "1.21.5",
+            "1.21.6",
+            "1.21.7",
+            "1.21.8",
+            "1.21.9",
+            "1.21.10",
+            "1.21.11"
+          ],
+          "filename": "worldedit-bukkit-7.3.19.jar",
+          "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/2YDdVDmG/worldedit-bukkit-7.3.19.jar",
+          "size": 7313661,
+          "hashes": {
+            "sha1": "652162e53cfca132dc95c2c538ebcaa5d55a44df",
+            "sha512": "105b1f2c3d1f55ba8db3357421655f0d2597f736b1419336aae5c9210a492c0a8d6c136dfc1143131bfc4186f247393ef0b1eabf497796030317371e5196acde"
+          },
+          "requires": [],
+          "entry_java": 21
+        },
+        {
+          "version": "7.4.6",
+          "id": "YFnqiUlL",
+          "games": [
+            "26.1.1",
+            "26.1.2",
+            "26.2",
+            "26.3"
+          ],
+          "filename": "worldedit-bukkit-7.4.6.jar",
+          "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/YFnqiUlL/worldedit-bukkit-7.4.6.jar",
+          "size": 7870216,
+          "hashes": {
+            "sha1": "4de34cb32f338a7727f0c1cc4a0f7ebff3fcc3a3",
+            "sha512": "1fe3975132857093f971fed9efc601299bfa76fa7885f52a542fee41e7a0165ca9cb3cbcf5ae244474887d774d650b0db6f8f79aa80f98b245dea44f1c1b4152"
+          },
+          "requires": [],
+          "entry_java": 25
+        }
+      ],
+      "plugin": "WorldEdit"
+    },
+    "worldguard": {
+      "id": "DKY9btbd",
+      "platform": "paper",
+      "artifacts": [
+        {
+          "version": "7.0.8",
+          "id": "w0K0yycS",
+          "games": [
+            "1.19.4"
+          ],
+          "filename": "worldguard-bukkit-7.0.8-dist.jar",
+          "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/w0K0yycS/worldguard-bukkit-7.0.8-dist.jar",
+          "size": 1166227,
+          "hashes": {
+            "sha1": "c51bc589adc4f623058c9825037522a8d1c304b6",
+            "sha512": "91fdebf585f20db4dd841406fc3f61f314457c8efbc7b760247a589d8f57443be8f9eff564a63339a69861b1a8239231553d7489656371b00405b0e252b1d9e7"
+          },
+          "requires": [
+            "1u6JkXh5"
+          ],
+          "entry_java": 17
+        },
+        {
+          "version": "7.0.9",
+          "id": "NpagB1YQ",
+          "games": [
+            "1.20",
+            "1.20.1",
+            "1.20.2",
+            "1.20.4"
+          ],
+          "filename": "worldguard-bukkit-7.0.9-dist.jar",
+          "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/NpagB1YQ/worldguard-bukkit-7.0.9-dist.jar",
+          "size": 1167465,
+          "hashes": {
+            "sha1": "42ea9130bd6df8f3157bbbe7949c9bdcff7c0dff",
+            "sha512": "a16715f02d3e1a021c6263fc53cf6c5acee93c1509d42ace0b9681fb4b2010729547fa3da0e051be9a26332b6fcd8469a7fb64274a9c02e177356d4779c6ac62"
+          },
+          "requires": [
+            "1u6JkXh5"
+          ],
+          "entry_java": 17
+        },
+        {
+          "version": "7.0.10",
+          "id": "W2ty7vtx",
+          "games": [
+            "1.20.6"
+          ],
+          "filename": "worldguard-bukkit-7.0.10-dist.jar",
+          "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/W2ty7vtx/worldguard-bukkit-7.0.10-dist.jar",
+          "size": 1167650,
+          "hashes": {
+            "sha1": "1577eedcc3fc0775a7614abc2ef99ff442a7acaf",
+            "sha512": "846bdd9fc0accffb7c803af4070e931324b1331b1d7b658a7ee41954d04215eb062aa8f080f3f0562beda1de72ef1a94c16bbd917b9cff82516cc0a470389845"
+          },
+          "requires": [
+            "1u6JkXh5"
+          ],
+          "entry_java": 21
+        },
+        {
+          "version": "7.0.12",
+          "id": "J66QOTLZ",
+          "games": [
+            "1.21",
+            "1.21.1"
+          ],
+          "filename": "worldguard-bukkit-7.0.12-dist.jar",
+          "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/J66QOTLZ/worldguard-bukkit-7.0.12-dist.jar",
+          "size": 1163769,
+          "hashes": {
+            "sha1": "85689d36f5fc052031f1df37e44bb608cf075314",
+            "sha512": "5917a0bf2de577021a3881e440386acefa285dfb3625c4a69be12922e4bc03cfea16ea07335f0cc71d4ea516f19477679001f6968d853969a89bfee0c9ecd7b9"
+          },
+          "requires": [
+            "1u6JkXh5"
+          ],
+          "entry_java": 21
+        },
+        {
+          "version": "7.0.13",
+          "id": "f9NoeotB",
+          "games": [
+            "1.21.4"
+          ],
+          "filename": "worldguard-bukkit-7.0.13-dist.jar",
+          "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/f9NoeotB/worldguard-bukkit-7.0.13-dist.jar",
+          "size": 1165637,
+          "hashes": {
+            "sha1": "feaf5b220cd84fec51423c527a36ffae60f43b94",
+            "sha512": "75bd095a490b8b193a89b6b6244ecb7e7539c33afc0ac9066950cdb1a0aea8aba8073843d7d91fbb7cda80a305e7cabc2de60a2988e8c21dfaeb75b692f0d1b5"
+          },
+          "requires": [
+            "1u6JkXh5"
+          ],
+          "entry_java": 21
+        },
+        {
+          "version": "7.0.14",
+          "id": "PO4MKx7e",
+          "games": [
+            "1.21.5",
+            "1.21.6",
+            "1.21.7",
+            "1.21.8"
+          ],
+          "filename": "worldguard-bukkit-7.0.14-dist.jar",
+          "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/PO4MKx7e/worldguard-bukkit-7.0.14-dist.jar",
+          "size": 1166046,
+          "hashes": {
+            "sha1": "524173f3b79880b58e74a30bdca845740c661106",
+            "sha512": "2d0f513d3c78a51fe840c33bec5f7be98091a41e38cad86d2a0dc341e01b00cd427ecaa6372b42925a9dae4f058f6b40240e23f217030f81e07b299978c02347"
+          },
+          "requires": [
+            "1u6JkXh5"
+          ],
+          "entry_java": 21
+        },
+        {
+          "version": "7.0.15",
+          "id": "WaElxvDz",
+          "games": [
+            "1.21.10"
+          ],
+          "filename": "worldguard-bukkit-7.0.15.jar",
+          "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/WaElxvDz/worldguard-bukkit-7.0.15.jar",
+          "size": 1166792,
+          "hashes": {
+            "sha1": "07075d7dc0882e24e5a2d7357dd8a8beda3323de",
+            "sha512": "bb62ff5cac7e0ec7e261cb1f17d8b53779e614f528893de03e75a88b61425481ef584fe69ba885a94d28d5e69705aee750ab443363d4cd0e4fd6035db8473ed7"
+          },
+          "requires": [],
+          "entry_java": 21
+        },
+        {
+          "version": "7.0.17",
+          "id": "pI4UHLJL",
+          "games": [
+            "1.21.11"
+          ],
+          "filename": "worldguard-bukkit-7.0.17.jar",
+          "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/pI4UHLJL/worldguard-bukkit-7.0.17.jar",
+          "size": 1177934,
+          "hashes": {
+            "sha1": "73ea8824209672a0b3a20964dabde3eb245ae10b",
+            "sha512": "5da539cf8618079f9e7f5a0ab578c62d31ebd88e35b39ca047a2f9115e397e0d4dd781a94ca373e93333fce3371f7eaf503cd0b6abb6363085e3f4968ea51e4b"
+          },
+          "requires": [
+            "1u6JkXh5"
+          ],
+          "entry_java": 21
+        },
+        {
+          "version": "7.0.18",
+          "id": "btHBavWa",
+          "games": [
+            "26.1.1",
+            "26.1.2"
+          ],
+          "filename": "worldguard-bukkit-7.0.18.jar",
+          "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/btHBavWa/worldguard-bukkit-7.0.18.jar",
+          "size": 1198472,
+          "hashes": {
+            "sha1": "2fb02cb19397c3b44433c4199c1dbc14144eb99b",
+            "sha512": "9404a0eacebc5c85bdcf4a7d343330b4894dcd87246548adca75c43dbf2a3c0539f75bb15665cdd04d7f980e8d0d2a95d79e96861ba74fcd5636d685496f47f2"
+          },
+          "requires": [
+            "1u6JkXh5"
+          ],
+          "entry_java": 25
+        },
+        {
+          "version": "7.0.19",
+          "id": "TtfwTyi6",
+          "games": [
+            "26.2"
+          ],
+          "filename": "worldguard-bukkit-7.0.19.jar",
+          "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/TtfwTyi6/worldguard-bukkit-7.0.19.jar",
+          "size": 1199021,
+          "hashes": {
+            "sha1": "52e3d1819061308be001d14206b9d73a9c53a618",
+            "sha512": "e9ad7ad53c93a07a7d5c3af3d844a677abbe894de4d7ff69fc03397daae5e8532217d57de23a3cddbe0d94ae81ee7acde6c78384b9596aa1eb3001bb37087d41"
+          },
+          "requires": [],
+          "entry_java": 25
+        },
+        {
+          "version": "7.0.22",
+          "id": "dsmlZDF4",
+          "games": [
+            "26.3",
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "worldguard-bukkit-7.0.22.jar",
+          "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/dsmlZDF4/worldguard-bukkit-7.0.22.jar",
+          "size": 1201738,
+          "hashes": {
+            "sha1": "bd4d86541e47fe07cc1772d7fa3f8ae607d4391e",
+            "sha512": "958173e572baccbad007232b9894ef91a2e18c4c3a7703ec690e1d8e7be973c76be5c4f9022455536cc3e7fff92e4a70b9cbcaefb00eebe46b4559e989d429ca"
+          },
+          "requires": [],
+          "entry_java": 25
+        }
+      ],
+      "plugin": "WorldGuard"
+    },
+    "grimac": {
+      "id": "LJNGWSvH",
+      "platform": "paper",
+      "artifacts": [
+        {
+          "version": "2.3.75",
+          "id": "G9nzusTV",
+          "games": [
+            "1.19.4",
+            "1.20",
+            "1.20.1",
+            "1.20.2",
+            "1.20.4",
+            "1.20.5",
+            "1.20.6",
+            "1.21",
+            "1.21.1",
+            "1.21.3",
+            "1.21.4",
+            "1.21.5",
+            "1.21.6",
+            "1.21.7",
+            "1.21.8",
+            "1.21.9",
+            "1.21.10",
+            "1.21.11",
+            "26.1.1",
+            "26.1.2",
+            "26.2",
+            "26.3",
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "grimac-bukkit-2.3.75.jar",
+          "url": "https://cdn.modrinth.com/data/LJNGWSvH/versions/G9nzusTV/grimac-bukkit-2.3.75.jar",
+          "size": 13377390,
+          "hashes": {
+            "sha1": "37bfd9bb96edea46dcb98fdcc9b9589a26026e7c",
+            "sha512": "d77b1da5c174ac796b48119d13625d92971685a15e2a069e17d5e456a8617cdf155e73495ac614b0afcef0b20cc50cd31c66b1bc2b332c1e28628348dcdb6530"
+          },
+          "requires": [],
+          "entry_java": 17
+        }
+      ],
+      "plugin": "GrimAC"
+    },
+    "veinminer": {
+      "id": "OhduvhIc",
+      "platform": "paper",
+      "artifacts": [
+        {
+          "version": "2.4.2",
+          "id": "1GsfXkQh",
+          "games": [
+            "1.19.4",
+            "1.20",
+            "1.20.1",
+            "1.20.2",
+            "1.20.4"
+          ],
+          "filename": "veinminer-paper-2.4.2.jar",
+          "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/1GsfXkQh/veinminer-paper-2.4.2.jar",
+          "size": 1207481,
+          "hashes": {
+            "sha1": "a82583ae96c1f835dfeb3cec7197c5808385ab97",
+            "sha512": "1543147f4ee26996e5bc96969708cd2c74574b76961936df9f7ba588ab8c4ccdd6074463f776cc2849f849f8ac4ac8bb5c4014eff60389ae8cce548837722304"
+          },
+          "requires": [],
+          "entry_java": 21
+        },
+        {
+          "version": "2.6.0",
+          "id": "xyKcAltm",
+          "games": [
+            "1.20.5",
+            "1.20.6",
+            "1.21",
+            "1.21.3",
+            "1.21.4",
+            "1.21.5",
+            "1.21.6",
+            "1.21.7",
+            "1.21.8",
+            "1.21.9",
+            "1.21.10"
+          ],
+          "filename": "veinminer-paper-2.6.0.jar",
+          "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/xyKcAltm/veinminer-paper-2.6.0.jar",
+          "size": 245806,
+          "hashes": {
+            "sha1": "4c59c59a0cf36ce4476053d93fad0f94742fc36a",
+            "sha512": "26a985bbaad6534e6e9fa2db95fc487a3706437e7be64c1d30d290c118dff3949d5b0be999fdb74413a2800a826d1e0de3975f98f9b0d3441511c593a437d123"
+          },
+          "requires": [],
+          "entry_java": 21
+        },
+        {
+          "version": "2.14.1",
+          "id": "KlCAEdXi",
+          "games": [
+            "1.21.1"
+          ],
+          "filename": "veinminer-paper-2.14.1+1.21.1.jar",
+          "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/KlCAEdXi/veinminer-paper-2.14.1%2B1.21.1.jar",
+          "size": 1334162,
+          "hashes": {
+            "sha1": "dc1edd1785a1edad4301523aff79d7b5474623de",
+            "sha512": "285df16f0c7cbda161aba79974e8054c875d80076f8900f5ecb4b2d6b4e832ae9fc1a4fd0fcd1a4a35a778161a449d4e94ffc3b26cc67cd4c37161c5f1ae7c94"
+          },
+          "requires": [],
+          "entry_java": 21
+        },
+        {
+          "version": "2.14.1",
+          "id": "U7kXnGq2",
+          "games": [
+            "1.21.11"
+          ],
+          "filename": "veinminer-paper-2.14.1+1.21.11.jar",
+          "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/U7kXnGq2/veinminer-paper-2.14.1%2B1.21.11.jar",
+          "size": 1320640,
+          "hashes": {
+            "sha1": "b7fd07460c203069964cfad351bbcec934b3c015",
+            "sha512": "fd8db2cf40355ba769828637f69e0e024fe190c8ea39c8ff7b828974bba6fcaab3ea9c4d75d070c7ade60a21652c403f9376fdd628ec8038abf8cff49bc4d756"
+          },
+          "requires": [],
+          "entry_java": 21
+        },
+        {
+          "version": "2.14.1",
+          "id": "br3NnBxO",
+          "games": [
+            "26.1.1",
+            "26.1.2",
+            "26.2",
+            "26.3"
+          ],
+          "filename": "veinminer-paper-2.14.1.jar",
+          "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/br3NnBxO/veinminer-paper-2.14.1.jar",
+          "size": 1320121,
+          "hashes": {
+            "sha1": "c063305b13c11ddcded8808cafc9910dbb8dc209",
+            "sha512": "c980dc8880548ceb50c5b60466b26d7a0647d56d5c2a208c49ab67b315a772dffb86de9adbe97eaeaaa594718c630c0e4096a3179863911c3f1872af422857b3"
+          },
+          "requires": [],
+          "entry_java": 25
+        },
+        {
+          "version": "2.14.1",
+          "id": "SFHXVWPw",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "veinminer-paper-2.14.1.jar",
+          "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/SFHXVWPw/veinminer-paper-2.14.1.jar",
+          "size": 1320322,
+          "hashes": {
+            "sha1": "d6b428d7764e4f4e2e86f0c5de93859202b4f41f",
+            "sha512": "5c8a26ce5563f0ec3f20f317ca60f514defb083da05bbb32f2203f8e868220cdadc4d8af6db0ee2ccb5413b572381f86b079c9926162a59370fc82d7778fc830"
+          },
+          "requires": [],
+          "entry_java": 25
+        }
+      ],
+      "plugin": "Veinminer"
+    },
+    "adventurez": {
+      "id": "defK2XM3",
+      "platform": "fabric",
+      "artifacts": [
+        {
+          "version": "1.4.18+1.20",
+          "id": "6483KEb7",
+          "games": [
+            "1.20"
+          ],
+          "filename": "adventurez-1.4.18.jar",
+          "url": "https://cdn.modrinth.com/data/defK2XM3/versions/6483KEb7/adventurez-1.4.18.jar",
+          "size": 4947449,
+          "hashes": {
+            "sha1": "e7da90fe06cd84738ba1a063bbc281c5fda5f935",
+            "sha512": "6b3b874ecba6660d5e30a5778c078e7be3977c800a9ca2e2a3227c71dfd5402cecd5c8dc6e3b0c1119e899787acd8730f82148b20b259d4e8edb85c89dd7ca95"
+          },
+          "requires": [
+            "9s6osm5g",
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "1.4.20+1.20.1",
+          "id": "mBYmRou0",
+          "games": [
+            "1.20.1"
+          ],
+          "filename": "adventurez-1.4.20.jar",
+          "url": "https://cdn.modrinth.com/data/defK2XM3/versions/mBYmRou0/adventurez-1.4.20.jar",
+          "size": 4952938,
+          "hashes": {
+            "sha1": "a727891db0b750fda3c4e6f15e2781b89c490647",
+            "sha512": "9d39505877fba9f1655ec5655715f5a579acabc525c0a25832942389ad5ecb3807e6ae59e43aca57e9897cf65a82f157d070df20a429df6f9f6e37b6459ba1c1"
+          },
+          "requires": [
+            "P7dR8mSH",
+            "9s6osm5g"
+          ]
+        },
+        {
+          "version": "1.4.21+1.21",
+          "id": "acNWrg1d",
+          "games": [
+            "1.21"
+          ],
+          "filename": "adventurez-1.4.21.jar",
+          "url": "https://cdn.modrinth.com/data/defK2XM3/versions/acNWrg1d/adventurez-1.4.21.jar",
+          "size": 4946069,
+          "hashes": {
+            "sha1": "179e6046bc572aa75470a061eafcc41e9afd9291",
+            "sha512": "7b8d7c9db0a3f771798e2471f9ff9660be7801f602911cf08470d81effe3358180e058243298bd8254a33d7ecb0d798d8f754c6363ba8a5f47ce74c1fcdabbbc"
+          },
+          "requires": [
+            "P7dR8mSH",
+            "9s6osm5g"
+          ]
+        },
+        {
+          "version": "1.5.3+1.21.1",
+          "id": "TTVOzI0u",
+          "games": [
+            "1.21.1"
+          ],
+          "filename": "adventurez-1.5.3.jar",
+          "url": "https://cdn.modrinth.com/data/defK2XM3/versions/TTVOzI0u/adventurez-1.5.3.jar",
+          "size": 5583391,
+          "hashes": {
+            "sha1": "9c516013ec3e163f87c93d62d51baac8e03c73d9",
+            "sha512": "d7f4f4470fedbe25ce3e9f7c1bc59e283f7f36d232e35225ee3f289ae8669d2e57780c8ec8b180da9cb293d2e725cf2055e49f4d8cdd03931f62b280ba27304c"
+          },
+          "requires": [
+            "P7dR8mSH",
+            "9s6osm5g"
+          ]
+        },
+        {
+          "version": "1.6.3+26.3-fabric",
+          "id": "KzmVTiAR",
+          "games": [
+            "26.3"
+          ],
+          "filename": "adventurez-fabric-1.6.3+26.3.jar",
+          "url": "https://cdn.modrinth.com/data/defK2XM3/versions/KzmVTiAR/adventurez-fabric-1.6.3%2B26.3.jar",
+          "size": 5715662,
+          "hashes": {
+            "sha1": "44e3714b767de569701c43aad70cbd21986e6192",
+            "sha512": "26e68964b3706089ea717ad592baa905a2e65bc0677da31ad59d4f5fd051d0bdd9b18cf6e4896443136553e50eab54f1d305a06dd4e4d67f0ad0d971b04e187b"
+          },
+          "requires": [
+            "P7dR8mSH",
+            "9s6osm5g"
+          ]
+        }
+      ]
+    },
+    "animal_feeding_trough": {
+      "id": "bRFWnJ87",
+      "platform": "fabric",
+      "artifacts": [
+        {
+          "version": "1.0.3+1.19.4",
+          "id": "YH0j9o2I",
+          "games": [
+            "1.19.4"
+          ],
+          "filename": "animal_feeding_trough-1.0.3+1.19.4.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/YH0j9o2I/animal_feeding_trough-1.0.3%2B1.19.4.jar",
+          "size": 240013,
+          "hashes": {
+            "sha1": "b4384517bd5303ab6f30b76359a1d96e545bee44",
+            "sha512": "81430c7b80afb81a409416480906aacdca783280473f7b83ed2772367811ce99b844862add3c45427f65a662816e1acb91fc1bfffed3b03cb4dc090ab5a93468"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.0.3+1.20",
+          "id": "OcTZukzY",
+          "games": [
+            "1.20"
+          ],
+          "filename": "animal_feeding_trough-1.0.3+1.20.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/OcTZukzY/animal_feeding_trough-1.0.3%2B1.20.jar",
+          "size": 239821,
+          "hashes": {
+            "sha1": "3eb3bd62fe4b85d7922df7484840a7414be590bc",
+            "sha512": "0b0190f4951dec910ec5fe9c4f91f70f412e2314c36adf9a558545b53e0eb59bbb74d8287ca950a80b03300bd8efffd95b7c64de2b8241d7d2b670003985f918"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.1.0+1.20.1",
+          "id": "WkJeqkhZ",
+          "games": [
+            "1.20.1"
+          ],
+          "filename": "animal_feeding_trough-1.1.0+1.20.1.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/WkJeqkhZ/animal_feeding_trough-1.1.0%2B1.20.1.jar",
+          "size": 237378,
+          "hashes": {
+            "sha1": "48a06994464e0e9e1751676de15b2eecccfd8ad4",
+            "sha512": "88a51133662db318bf42a12a59de76b169bcf6eba7f5c429c3f8f782c69cb730e9263bc855d8d9ca085309c449cc3b468ea23fe016fb5b32805cf05554fac535"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.0.3+1.20.2",
+          "id": "BkgCgj6k",
+          "games": [
+            "1.20.2"
+          ],
+          "filename": "animal_feeding_trough-1.0.3+1.20.2.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/BkgCgj6k/animal_feeding_trough-1.0.3%2B1.20.2.jar",
+          "size": 237102,
+          "hashes": {
+            "sha1": "aa0d6007caf545f8cc2cec86b625069d089702af",
+            "sha512": "f7fcafc2e53bd48edf6347da78c4fd2b58c578e0f2b100db2d2bbbac617092742707cd705c3932e953e6882b9e2a8336f3c9950199706cff2be23db5e4262008"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.0.3+1.20.4",
+          "id": "n7sCIOln",
+          "games": [
+            "1.20.4"
+          ],
+          "filename": "animal_feeding_trough-1.0.3+1.20.4.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/n7sCIOln/animal_feeding_trough-1.0.3%2B1.20.4.jar",
+          "size": 235872,
+          "hashes": {
+            "sha1": "bdda7bec1faca07f72c2f30d2c985c51d1a04c14",
+            "sha512": "67b0d075675f5fe2f9d4153d93791a2004ffa36640f3835112235bee5b4f5cf4a7ba15144234e4d0261ed31faff717989a982102c15b6996162f4975109e13a5"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.1.0+1.20.6",
+          "id": "eYmkjntQ",
+          "games": [
+            "1.20.6"
+          ],
+          "filename": "animal_feeding_trough-1.1.0+1.20.6.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/eYmkjntQ/animal_feeding_trough-1.1.0%2B1.20.6.jar",
+          "size": 236014,
+          "hashes": {
+            "sha1": "595f04526bd1b28bcead4cd661ec4d2be97ae927",
+            "sha512": "cefd60d7df80fb43342bb0ecd954dd4418fe8342a62ed547021c1a18605d1a6b94ebed68ed14c8c34942d37287a8f7fbeb7aa284e23006d84302a77b3ea4234f"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.1.2+1.21",
+          "id": "eiiM9p7j",
+          "games": [
+            "1.21"
+          ],
+          "filename": "animal_feeding_trough-1.1.2+1.21.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/eiiM9p7j/animal_feeding_trough-1.1.2%2B1.21.jar",
+          "size": 236988,
+          "hashes": {
+            "sha1": "6b0e752bf395a5bd84fe86b71b1838cb39d8f7f5",
+            "sha512": "93dd71bfc38593021fd374b5c5d6dfeea23a22168b6c2e7fec7eb1421de953b87b17a10cd00c0be21c5887fba4c35be68a19d963cc8b6a26f3011225aaba8f4c"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.1.2+1.21.1",
+          "id": "BgW2cRLu",
+          "games": [
+            "1.21.1"
+          ],
+          "filename": "animal_feeding_trough-1.1.2+1.21.1.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/BgW2cRLu/animal_feeding_trough-1.1.2%2B1.21.1.jar",
+          "size": 236998,
+          "hashes": {
+            "sha1": "9139f325648d543aa9e04e4d6e63f4796e39574e",
+            "sha512": "cfe3598c2ef5cc71333fafcca0f636254c85be172320dfb46bed6417f435cdd7429189800a1986d130ff0ae2894906ad49c5457aef860d1c9cc6b726e27d38df"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.1.3+1.21.3",
+          "id": "MYBYAlNP",
+          "games": [
+            "1.21.3"
+          ],
+          "filename": "animal_feeding_trough-1.1.3+1.21.3.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/MYBYAlNP/animal_feeding_trough-1.1.3%2B1.21.3.jar",
+          "size": 237844,
+          "hashes": {
+            "sha1": "920bd5551c3b087d3a9fe098ea5432b3354cd968",
+            "sha512": "5c4685f0194903f7a39386da7d62c9cbb3752852c0048ae7bd306c76cc8035bcf7b8f05c882dcba0c75a85d789eda9eddabfe641dc7771a1445cac6235219f2c"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.1.4+1.21.4",
+          "id": "tfDWilqJ",
+          "games": [
+            "1.21.4"
+          ],
+          "filename": "animal_feeding_trough-1.1.4+1.21.4.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/tfDWilqJ/animal_feeding_trough-1.1.4%2B1.21.4.jar",
+          "size": 239550,
+          "hashes": {
+            "sha1": "d259dcee54dbd458f732e15a3a233a656788e04c",
+            "sha512": "dfdf47be6c7deaa0fb4d90da5212d4e8f44f9caeb67d5a7f3a22725704b37d3c5f0c038536ac1237344c4626670d396defb8378ed2d7f301f76c958b27cc98ba"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.1.4+1.21.5",
+          "id": "QaRs9tK6",
+          "games": [
+            "1.21.5"
+          ],
+          "filename": "animal_feeding_trough-1.1.4+1.21.5.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/QaRs9tK6/animal_feeding_trough-1.1.4%2B1.21.5.jar",
+          "size": 239313,
+          "hashes": {
+            "sha1": "729962f4b4a69c6a785d2bf3b87c00416f5c8a13",
+            "sha512": "1e1ed4cb2696279fa6b6b0caf93a538b02229eee55a72a8236908872891e01c95bcd4bda9b242145768c3974af2a637313699bdad8d0bb5fb4b7ddf6619ad8a7"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.1.5+1.21.6",
+          "id": "tmQ23wUn",
+          "games": [
+            "1.21.6"
+          ],
+          "filename": "animal_feeding_trough-1.1.5+1.21.6.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/tmQ23wUn/animal_feeding_trough-1.1.5%2B1.21.6.jar",
+          "size": 239366,
+          "hashes": {
+            "sha1": "6cdf11db100f01770a319b75f6b477ce66770392",
+            "sha512": "9b6e76f60f635ae1806669c8bd99560abd1064ee30a6e1c09b2417a42d94e149837d58486fae2c6ca35bb37682ecfb0cc53c7cbe3986b4ff0644bc79f0d898ea"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.1.5+1.21.7",
+          "id": "fQFSojj3",
+          "games": [
+            "1.21.7"
+          ],
+          "filename": "animal_feeding_trough-1.1.5+1.21.7.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/fQFSojj3/animal_feeding_trough-1.1.5%2B1.21.7.jar",
+          "size": 239368,
+          "hashes": {
+            "sha1": "4326e983c3b292b84bb16614f87314795dd055d4",
+            "sha512": "7cc62a96581aae556acf2820a34993274ea4c3f4659b1b02185cdd355813416a7c91a0e75e8fb174cc6bd929eea360d430183071a62fca112d8b1ec4216a0d21"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.2.0+1.21.10",
+          "id": "YvGQHPv3",
+          "games": [
+            "1.21.10"
+          ],
+          "filename": "animal_feeding_trough-1.2.0+1.21.10.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/YvGQHPv3/animal_feeding_trough-1.2.0%2B1.21.10.jar",
+          "size": 268544,
+          "hashes": {
+            "sha1": "268953416031aeef544084aeae502e1997eda4a3",
+            "sha512": "d8d62f6374bdec0785007da2561a0cec938deb0e8ccd5d944b5710c86d4d03315b7d9a49b887575a1f14abbe9528627341c755fad43a736d2c236da95d8a8bee"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.2.0+1.21.11",
+          "id": "aTRE6QT1",
+          "games": [
+            "1.21.11"
+          ],
+          "filename": "animal_feeding_trough-1.2.0+1.21.11.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/aTRE6QT1/animal_feeding_trough-1.2.0%2B1.21.11.jar",
+          "size": 267541,
+          "hashes": {
+            "sha1": "6213c759066acb793e23151f95649e734be4207f",
+            "sha512": "f6f8a80cf17b88912e02bb6eb0cc3a88aaa64d658b429159c0f5b62a9d9c3a1cb0c3596491b802b05f49607e0df5f5179d7f9cee60907d10fcdfc1b3cc6ba8dd"
+          },
+          "requires": [
+            "lhGA9TYQ"
+          ]
+        },
+        {
+          "version": "1.2.2+26.1.2",
+          "id": "dJKjJDRm",
+          "games": [
+            "26.1.2"
+          ],
+          "filename": "animal_feeding_trough-1.2.2+26.1.2.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/dJKjJDRm/animal_feeding_trough-1.2.2%2B26.1.2.jar",
+          "size": 274087,
+          "hashes": {
+            "sha1": "54e8a259334e61efad335bd811b8e8babf582d17",
+            "sha512": "e7f8657148c3470a06ccef02f5d452be8fc8ab1077a5ad56507dcf66af8644b25085877ad77b059d01868f0d04e219783bc4688857143d119b50461c18bcda55"
+          },
+          "requires": []
+        },
+        {
+          "version": "1.2.2+26.2",
+          "id": "sS59de4W",
+          "games": [
+            "26.2"
+          ],
+          "filename": "animal_feeding_trough-1.2.2+26.2.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/sS59de4W/animal_feeding_trough-1.2.2%2B26.2.jar",
+          "size": 274100,
+          "hashes": {
+            "sha1": "98aa437114188c47007b4388ffe049b85b639840",
+            "sha512": "aef30870348144c40d83de63a6d3fdf7ee5c4dfe45611a84ba59ed1fcfdd434980fa8418549b2602be02631599ec9764b88f27c767c910fa433816a49a6a025e"
+          },
+          "requires": []
+        },
+        {
+          "version": "1.2.2+26.3",
+          "id": "makUMOZu",
+          "games": [
+            "26.3"
+          ],
+          "filename": "animal_feeding_trough-1.2.2+26.3.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/makUMOZu/animal_feeding_trough-1.2.2%2B26.3.jar",
+          "size": 274202,
+          "hashes": {
+            "sha1": "30ce94cca3a9e8737b3c27be75a5f20781fe2bed",
+            "sha512": "3cc40604aed2ffe488bc3c9d37702e6555862e91a46f515974d245b3555b4b994456ac9f3ae94b1e5d179a21960263b5068899bda51d158bf1c8d5df2c1af06d"
+          },
+          "requires": []
+        },
+        {
+          "version": "1.2.2+26.4.1",
+          "id": "cy2KrErY",
+          "games": [
+            "26.4.1"
+          ],
+          "filename": "animal_feeding_trough-1.2.2+26.4.1.jar",
+          "url": "https://cdn.modrinth.com/data/bRFWnJ87/versions/cy2KrErY/animal_feeding_trough-1.2.2%2B26.4.1.jar",
+          "size": 274338,
+          "hashes": {
+            "sha1": "9a4a3f0479d599dbc996143e083ea2ffb0f39925",
+            "sha512": "f6b9dfc4dbed6f0241d1ee9387cc9ef1e9f4f6688868846aeacf286e9554278ac8cc5cbb83d0819a30fc5688cd46e48041e443e5a9b54afacf38b5ce6c15a5b3"
+          },
+          "requires": []
+        }
+      ]
+    },
+    "fabric-seasons": {
+      "id": "KJe6y9Eu",
+      "platform": "fabric",
+      "artifacts": [
+        {
+          "version": "2.3+1.19.4",
+          "id": "hp6m6aJl",
+          "games": [
+            "1.19.4"
+          ],
+          "filename": "fabric-seasons-2.3+1.19.4.jar",
+          "url": "https://cdn.modrinth.com/data/KJe6y9Eu/versions/hp6m6aJl/fabric-seasons-2.3%2B1.19.4.jar",
+          "size": 426401,
+          "hashes": {
+            "sha1": "31ee6ec2a012caf35436152bab3e1593e0805314",
+            "sha512": "2af4a7fb31ddea4bbea8a82bf8074abf8cf84ea9e4a3af3a856e52869ebe2b456b1888fcb24b55e43b94fc848371a1849ad3430bc4e5f182d7275c37dc60ec7e"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "2.2.1+1.20",
+          "id": "dJtxMqxE",
+          "games": [
+            "1.20"
+          ],
+          "filename": "fabric-seasons-2.2.1+1.20.jar",
+          "url": "https://cdn.modrinth.com/data/KJe6y9Eu/versions/dJtxMqxE/fabric-seasons-2.2.1%2B1.20.jar",
+          "size": 426427,
+          "hashes": {
+            "sha1": "7d74bc7963930006a38f4f61b6fd78130cfad5df",
+            "sha512": "685943f58dee9d80e10e6282c557240a788b7278652b46c60dfda7d0fac926abbc3bcb5568b9b314a1d39001373647c2534deb130ec9631842ffe5d40ffd21d3"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "2.3+1.20",
+          "id": "uMEzKato",
+          "games": [
+            "1.20.1"
+          ],
+          "filename": "fabric-seasons-2.3+1.20.jar",
+          "url": "https://cdn.modrinth.com/data/KJe6y9Eu/versions/uMEzKato/fabric-seasons-2.3%2B1.20.jar",
+          "size": 428398,
+          "hashes": {
+            "sha1": "ad7a86f9bf9d2fed80b186422ab5e73bf235f4f8",
+            "sha512": "6ec4ca16e70fa95adb516ed984f1da4c009710ee43941b36cb9f441b42d6772de7f9a9c74909d10657b51d8b2a4d158917b7112a2094729949cccf7b8f169e21"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        }
+      ]
+    },
+    "fabric-api": {
+      "id": "P7dR8mSH",
+      "platform": "fabric",
+      "artifacts": [
+        {
+          "version": "0.87.2+1.19.4",
+          "id": "nyAmoHlr",
+          "games": [
+            "1.19.4"
+          ],
+          "filename": "fabric-api-0.87.2+1.19.4.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/nyAmoHlr/fabric-api-0.87.2%2B1.19.4.jar",
+          "size": 2055860,
+          "hashes": {
+            "sha1": "586ac174c831da9fd35edce1e36eb14c7f878ce3",
+            "sha512": "d839c678699130db605ac580484b5193c302dfa1ed91014c138cb1354874cef0d16580c7c11bedece3cf8a027ddbb4755d4924f6045970a6af608ff0fed898eb"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.83.0+1.20",
+          "id": "n2c5lxAo",
+          "games": [
+            "1.20"
+          ],
+          "filename": "fabric-api-0.83.0+1.20.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/n2c5lxAo/fabric-api-0.83.0%2B1.20.jar",
+          "size": 1974627,
+          "hashes": {
+            "sha1": "3b0bcacbb175ae6adbbb2af203fce3a37189e494",
+            "sha512": "b121ee00b13804d6850cdf506f9b216348a76ee8c1998492062d1b3d09f7ee921c89153449fd9d8ad907d1b8efb660a9cf4c540c20dc0ae892e0f567ac6541fe"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.92.13+1.20.1",
+          "id": "yrEIcolH",
+          "games": [
+            "1.20.1"
+          ],
+          "filename": "fabric-api-0.92.13+1.20.1.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/yrEIcolH/fabric-api-0.92.13%2B1.20.1.jar",
+          "size": 2137259,
+          "hashes": {
+            "sha1": "075a98bb7ad393f2965f10a129302074e1d61074",
+            "sha512": "fbb0b2f252a5495a65a14f0a12ae850584b0504b0690aaf10442a22c518e1563456605b892889f334ac3b5c78d215c70ddb50483a463f59682689ad8997bf3ff"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.91.6+1.20.2",
+          "id": "8GVp7wDk",
+          "games": [
+            "1.20.2"
+          ],
+          "filename": "fabric-api-0.91.6+1.20.2.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/8GVp7wDk/fabric-api-0.91.6%2B1.20.2.jar",
+          "size": 2085618,
+          "hashes": {
+            "sha1": "7647a59c2b37c673948b0a35961eabac3a5eda96",
+            "sha512": "bfa5c6f949cb782ce84de24ad3ef324690fa4f84dea57e4d2f311e1b30b9ed1dac2c17aee25f7a26d0312d808f2ed6a8ab81c79d38dda9774c87c324305cec67"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.91.1+1.20.3",
+          "id": "Yolngp3s",
+          "games": [
+            "1.20.3"
+          ],
+          "filename": "fabric-api-0.91.1+1.20.3.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/Yolngp3s/fabric-api-0.91.1%2B1.20.3.jar",
+          "size": 2080725,
+          "hashes": {
+            "sha1": "f5441238d7e0a8ed39f2153a15b85c0112910867",
+            "sha512": "03acb0086fcd89ba1b4f5f069a38318536e0e5aefff9722b0068b0fd09563123bf6493a16f4e6cac2816fccbdfe1c4bdacfe29de5f15603c3b5a15bcc8ef5b6a"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.97.3+1.20.4",
+          "id": "BPX6fK06",
+          "games": [
+            "1.20.4"
+          ],
+          "filename": "fabric-api-0.97.3+1.20.4.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/BPX6fK06/fabric-api-0.97.3%2B1.20.4.jar",
+          "size": 2187523,
+          "hashes": {
+            "sha1": "a21f3c7e700b9fc3a28e896979a07ec489507143",
+            "sha512": "ea1e47672a1e0fef7fa3fd7f7b396b5a8fb2c46e6ce33dbc4cc2b8d320bc7b775a0de42a478302419c8063c47fbc18bb2ad7551772f54af8059132ac2cb4f108"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.97.8+1.20.5",
+          "id": "GCdY4I8I",
+          "games": [
+            "1.20.5"
+          ],
+          "filename": "fabric-api-0.97.8+1.20.5.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/GCdY4I8I/fabric-api-0.97.8%2B1.20.5.jar",
+          "size": 2201975,
+          "hashes": {
+            "sha1": "cbfa74cd136f0391e8713651a80fdc9f7358c0e0",
+            "sha512": "4b52fe9bd5bfd50df610f236b6d2fa08985ab5dee51261397c83413cf42cf4bde05190ba851f5100bae3c43a7e2da9e8d0e708477ad8e30d2f00eb1e2af59cb3"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.100.8+1.20.6",
+          "id": "ocg4hG3t",
+          "games": [
+            "1.20.6"
+          ],
+          "filename": "fabric-api-0.100.8+1.20.6.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/ocg4hG3t/fabric-api-0.100.8%2B1.20.6.jar",
+          "size": 2249380,
+          "hashes": {
+            "sha1": "f8a4b3a551fc5bde9a2d3e4bcac9cb21a081c828",
+            "sha512": "414f19f903a093c39006e1919a81bea43c3b6728b88e358dc2611ab44b8087e25abc504c66926f245342fa2a245c07462ed62897f15d6c84006b7acf6214ca46"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.102.0+1.21",
+          "id": "oGwyXeEI",
+          "games": [
+            "1.21"
+          ],
+          "filename": "fabric-api-0.102.0+1.21.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/oGwyXeEI/fabric-api-0.102.0%2B1.21.jar",
+          "size": 2285859,
+          "hashes": {
+            "sha1": "43035a1c6f506285a9910bc8038d1b1b925f8dd1",
+            "sha512": "11732c4e36c3909360a24aa42a44da89048706cf10aaafa0404d7153cbc7395ff68a130f7b497828d6932740e004416b692650c3fbcc1f32babd7cb6eb9791d8"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.116.19+1.21.1",
+          "id": "xAFIszFy",
+          "games": [
+            "1.21.1"
+          ],
+          "filename": "fabric-api-0.116.19+1.21.1.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/xAFIszFy/fabric-api-0.116.19%2B1.21.1.jar",
+          "size": 2453994,
+          "hashes": {
+            "sha1": "4f99f687dd94ef664b6c43f7ad038f1cf861e8cf",
+            "sha512": "f63299c1af20f56938b34cfdd800dceb867906cd02c4c9ff05181c5f2bf4b4511febe4e0ff47541ed22684db560974b4de93952c11cc5ea77165a7c614f26b82"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.106.1+1.21.2",
+          "id": "UEjZZNue",
+          "games": [
+            "1.21.2"
+          ],
+          "filename": "fabric-api-0.106.1+1.21.2.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/UEjZZNue/fabric-api-0.106.1%2B1.21.2.jar",
+          "size": 2301393,
+          "hashes": {
+            "sha1": "4ad6afcfb5353bf9b8ee84d744963fbe31762a93",
+            "sha512": "3c9f04933a71aac76bee6a71d3b48325b65896cb2935ed2c6476d0290d4810648b00e0cea856de0b08ab0086f442eb252c7e816381a0198f7a4b54a5472270bf"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.114.1+1.21.3",
+          "id": "wLq4rGsB",
+          "games": [
+            "1.21.3"
+          ],
+          "filename": "fabric-api-0.114.1+1.21.3.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/wLq4rGsB/fabric-api-0.114.1%2B1.21.3.jar",
+          "size": 2380714,
+          "hashes": {
+            "sha1": "d1ffd05bd3bea0949ada538fa3b1aead57053330",
+            "sha512": "962e64e8418b074ce68809cd38835e99fea3da8dc1b2979a69f10fee047cd3404b2157a8106fa650795d17e0eebfa41a0d21af7ea5a4b9ee3992c57bc3c5d113"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.119.4+1.21.4",
+          "id": "p96k10UR",
+          "games": [
+            "1.21.4"
+          ],
+          "filename": "fabric-api-0.119.4+1.21.4.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/p96k10UR/fabric-api-0.119.4%2B1.21.4.jar",
+          "size": 2149128,
+          "hashes": {
+            "sha1": "1c7871b6af04edc8b8f0dbad12606d67f6118a11",
+            "sha512": "16b679f6a42549ca3b6bc147de710b2c8ba2d5e4661ed88df22782c05a4a5f6c1163d7b13867687ed91acde0fdfe5a5037d05662431c946865b58396284e7ee7"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.128.2+1.21.5",
+          "id": "kKEGlsne",
+          "games": [
+            "1.21.5"
+          ],
+          "filename": "fabric-api-0.128.2+1.21.5.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/kKEGlsne/fabric-api-0.128.2%2B1.21.5.jar",
+          "size": 2248994,
+          "hashes": {
+            "sha1": "920dea0ac4ff08f539099215eace9fda3e3fb2e3",
+            "sha512": "0e42b72d1a63a45c1b64cdabafd15f4d236bbda5521964d687afa1f833d4022f96c7ffab5dd4471aba0190be588f092d156bf14a50b794895fb3286ec899bcf7"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.128.2+1.21.6",
+          "id": "F5TVHWcE",
+          "games": [
+            "1.21.6"
+          ],
+          "filename": "fabric-api-0.128.2+1.21.6.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/F5TVHWcE/fabric-api-0.128.2%2B1.21.6.jar",
+          "size": 2209737,
+          "hashes": {
+            "sha1": "b273a883a3864108453a5d5f0b9e4f0a870c9579",
+            "sha512": "b6d0ec0aec40069cb1fa2159c126d027d7f95e3f6260a3e88ebe9c47f3cb716d1170af8e2e4ff3d4108ce5eeaea70002a889547578374d4d6dfa45755e99431e"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.129.0+1.21.7",
+          "id": "JntuF9Ul",
+          "games": [
+            "1.21.7"
+          ],
+          "filename": "fabric-api-0.129.0+1.21.7.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/JntuF9Ul/fabric-api-0.129.0%2B1.21.7.jar",
+          "size": 2212353,
+          "hashes": {
+            "sha1": "60bb50ad1f7d316be9ba662e84089e1affdd44e6",
+            "sha512": "43bf6af145a6b450503a6d7e7ec9a34912bd1494969b5d8861067f0f846cf710805415fb0fbc93c9ae9f5164d45c7649342f84b4f34552b2abdd892fd3b9838e"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.136.1+1.21.8",
+          "id": "g58ofrov",
+          "games": [
+            "1.21.8"
+          ],
+          "filename": "fabric-api-0.136.1+1.21.8.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/g58ofrov/fabric-api-0.136.1%2B1.21.8.jar",
+          "size": 2269700,
+          "hashes": {
+            "sha1": "56a377bdbf4d83a90d6863ca91b4776f7f09a46b",
+            "sha512": "eb1a6b5fc9912c68409493f10f43c3b61adda1d789ede9c83b16d0a95a2eb96bd630472866e163960479eb1b4d1196d09ade5aadc9da62624e800640c706c4a9"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.134.1+1.21.9",
+          "id": "vczmWJBj",
+          "games": [
+            "1.21.9"
+          ],
+          "filename": "fabric-api-0.134.1+1.21.9.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/vczmWJBj/fabric-api-0.134.1%2B1.21.9.jar",
+          "size": 2290371,
+          "hashes": {
+            "sha1": "c1ccbf0f5d3aca7d86963677da71e700498c3c9b",
+            "sha512": "e9e23dfc1bbe27891be06bfb07f1ff0121a0e5e46bbf73910999b119d7eb15ee15be7f5feb926873c38e7a505a7a2cd6f343db672ec5d0e371b26ffe3591dd84"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.138.4+1.21.10",
+          "id": "tV4Gc0Zo",
+          "games": [
+            "1.21.10"
+          ],
+          "filename": "fabric-api-0.138.4+1.21.10.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/tV4Gc0Zo/fabric-api-0.138.4%2B1.21.10.jar",
+          "size": 2375888,
+          "hashes": {
+            "sha1": "0345c20b71007521a25b393091adeb45328d7c57",
+            "sha512": "5e64c53391dfd1c059777d671c52be17a4e27a29d9bd7340ea9e3f55ce7a770b38db0a15e0966e981ee8c1b9372fb89543a278521624689268acebb85bd5c6e9"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.141.7+1.21.11",
+          "id": "aBAd8A8F",
+          "games": [
+            "1.21.11"
+          ],
+          "filename": "fabric-api-0.141.7+1.21.11.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/aBAd8A8F/fabric-api-0.141.7%2B1.21.11.jar",
+          "size": 2426111,
+          "hashes": {
+            "sha1": "e5805026aba354802b6117cc69ec483650909a73",
+            "sha512": "23758d496268e905b228311dd61fe1c5409323f5ae703d618bce47f50553d1bd882aec218a831079ebf98702646a5f1e12a2c50746a6a1e04c0ddccd8f267487"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.155.5+26.1.2",
+          "id": "eWibLX0f",
+          "games": [
+            "26.1",
+            "26.1.1",
+            "26.1.2"
+          ],
+          "filename": "fabric-api-0.155.5+26.1.2.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar",
+          "size": 2521361,
+          "hashes": {
+            "sha1": "c4ff5bd0bd135074b5618cb3845f0f3c6e94bd86",
+            "sha512": "297dca1f8aa84856cf828704da4507c538d2d81242b28ccac75729de72a4fcbd0bde724e8909d4fb95b47311a17fa391d1e81112594af25bfa1093801c78a6ff"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.161.2+26.2",
+          "id": "DObWGuFb",
+          "games": [
+            "26.2"
+          ],
+          "filename": "fabric-api-0.161.2+26.2.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/DObWGuFb/fabric-api-0.161.2%2B26.2.jar",
+          "size": 2574552,
+          "hashes": {
+            "sha1": "8f9e9b7263127296ff1c607b3944138599ce9919",
+            "sha512": "65591eb493e3061a1b1a626ccd97af6f40cf7d5884eea1a7ec98200b026028090ab9b922ad1f4287a1e4ada213979f928467dc474ad70e655c1a48ef462f8271"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.170.0+26.3",
+          "id": "uim1dISX",
+          "games": [
+            "26.3"
+          ],
+          "filename": "fabric-api-0.170.0+26.3.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/uim1dISX/fabric-api-0.170.0%2B26.3.jar",
+          "size": 1838256,
+          "hashes": {
+            "sha1": "da692dc95948b14896fa9b1dc1e16b6dcfeff7c9",
+            "sha512": "a6788f663f7ab3744611952a1515d61373beb09d8db2f2646003c0260773da8300f6081eb8b67d485a2a7472b42093b85fb8fade63c4cd0284e24c755c49e854"
+          },
+          "requires": []
+        },
+        {
+          "version": "0.170.1+26.4.1",
+          "id": "PBs6hru1",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "fabric-api-0.170.1+26.4.1.jar",
+          "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar",
+          "size": 1846734,
+          "hashes": {
+            "sha1": "d78a69488620b6a8b3cd890c750adc2ebd03b312",
+            "sha512": "376b56e67cd1fba6d07580b5fe905e7a8ae9b624aa19ea5014cee05e077c72153f50a03b6c23dc8f3f28069c86418260149201a787eb21a7aed4c07852d0f5f4"
+          },
+          "requires": []
+        }
+      ]
+    },
+    "cloth-config": {
+      "id": "9s6osm5g",
+      "platform": "fabric",
+      "artifacts": [
+        {
+          "version": "11.1.165+fabric",
+          "id": "skiAGc3N",
+          "games": [
+            "1.20",
+            "1.20.1"
+          ],
+          "filename": "cloth-config-11.1.165-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/skiAGc3N/cloth-config-11.1.165-fabric.jar",
+          "size": 1173023,
+          "hashes": {
+            "sha1": "3ec7e3df1e2c60891b9a247f673c5e0ba772af9e",
+            "sha512": "b4bd3750e2e677041a7a6578a99439709aaa8a30e9ca722f950bacdb16784b0851372bd8a3979e1ad19d1dfbfa64d5fa8b32bb612a0f4d8a9b9193e966252a9c"
+          },
+          "requires": []
+        },
+        {
+          "version": "15.0.166+fabric",
+          "id": "cJ3qekXn",
+          "games": [
+            "1.21",
+            "1.21.1"
+          ],
+          "filename": "cloth-config-15.0.166-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/cJ3qekXn/cloth-config-15.0.166-fabric.jar",
+          "size": 1157952,
+          "hashes": {
+            "sha1": "7953cdac56f2849b7232c68e8bebb9168c8e312f",
+            "sha512": "f6f45ffb35a534d86cffd04131109c5011843ce910a17599485a9658e0697528e2735e8f2253fd7fc3ec8f46d7e0404275ff1bac2327644ed7219961aeaf9551"
+          },
+          "requires": []
+        },
+        {
+          "version": "26.3.172+fabric",
+          "id": "vlfDgGDj",
+          "games": [
+            "26.3"
+          ],
+          "filename": "cloth-config-fabric-26.3.172.jar",
+          "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/vlfDgGDj/cloth-config-fabric-26.3.172.jar",
+          "size": 1135848,
+          "hashes": {
+            "sha1": "83eca40de4d9fa74ea5c4963ac580493934480d3",
+            "sha512": "cc6b872837c1c9080a506293cc14dfc9144fa6bc1d0c28ad4cd8ecc88449e71353f30276f7b76078cf06f29cb4b63027c0062955f2ecefc80302f694aad421fc"
+          },
+          "requires": []
+        }
+      ]
+    },
+    "techreborn": {
+      "id": "3eMENr4V",
+      "platform": "fabric",
+      "artifacts": [
+        {
+          "version": "5.6.0",
+          "id": "hzWDhhla",
+          "games": [
+            "1.19.4"
+          ],
+          "filename": "TechReborn-5.6.0.jar",
+          "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/hzWDhhla/TechReborn-5.6.0.jar",
+          "size": 6155336,
+          "hashes": {
+            "sha1": "68f50d6ada369c5a7951d270a6aae6eb8261bd35",
+            "sha512": "5179bae20fae846b3af8d66e8d44ae2af35a3bf002ed0283bccee8bf4b217df0f55178e477d34358677965ef40cc3f32ffa8714096600acd0f578f08121d29d4"
+          },
+          "requires": [
+            "3NCrJdj3",
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "5.8.15",
+          "id": "5ordAPa5",
+          "games": [
+            "1.20.1"
+          ],
+          "filename": "TechReborn-5.8.15.jar",
+          "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/5ordAPa5/TechReborn-5.8.15.jar",
+          "size": 6217907,
+          "hashes": {
+            "sha1": "d0eef40b106f6595f1d8a85654edc83ce8002c8a",
+            "sha512": "bc4feb57728ba2bb2332b91f907e7cdfd13d0eb6d1c19f38c51268ecf8bc1d5c8a8e552181d92bf8ef22f5e536d7a3d0575167c6e2536cac51bdb0597c1628a5"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "5.9.1",
+          "id": "zM6jEM0G",
+          "games": [
+            "1.20.2"
+          ],
+          "filename": "TechReborn-5.9.1.jar",
+          "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/zM6jEM0G/TechReborn-5.9.1.jar",
+          "size": 6125937,
+          "hashes": {
+            "sha1": "4122de45089c962f38293074de1a7060fc8a1110",
+            "sha512": "52cdfa68fab9e6add1958086f1320a1607f9304d23e727033b65faad9762ca0b2ab90093f44a9f9ac2202e3bdcfb005a1b6d9557d5f255704c6ca6e7129f75e7"
+          },
+          "requires": [
+            "P7dR8mSH",
+            "3NCrJdj3"
+          ]
+        },
+        {
+          "version": "5.10.0",
+          "id": "E5dxG119",
+          "games": [
+            "1.20.3"
+          ],
+          "filename": "TechReborn-5.10.0.jar",
+          "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/E5dxG119/TechReborn-5.10.0.jar",
+          "size": 6119216,
+          "hashes": {
+            "sha1": "faf95b10555a640d5cc0e9d40f149393a9d56b16",
+            "sha512": "bfb6655a6dde58afbf617236ef73027fa3257334221857a24f6d55c0bff1cc86ef77955821b807c157ae43ac67f6f3d3eefa6ac850be0e98600924c3b893a6bd"
+          },
+          "requires": [
+            "3NCrJdj3",
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "5.10.4",
+          "id": "Ig90NK0o",
+          "games": [
+            "1.20.4"
+          ],
+          "filename": "TechReborn-5.10.4.jar",
+          "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/Ig90NK0o/TechReborn-5.10.4.jar",
+          "size": 6288344,
+          "hashes": {
+            "sha1": "1ccfab2a14b79d8feb8c4c77035d3086aa6542e5",
+            "sha512": "f82a1f02f20114466fb0f2ee2320e34165bc4092d47d57cf17cc9f5e74156af119d41eeac4276523533dcbf7688d16753101c71da58b0c83efe15f8079365fe0"
+          },
+          "requires": [
+            "3NCrJdj3",
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "5.11.19",
+          "id": "CNwZZ4FD",
+          "games": [
+            "1.21",
+            "1.21.1"
+          ],
+          "filename": "TechReborn-5.11.19.jar",
+          "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/CNwZZ4FD/TechReborn-5.11.19.jar",
+          "size": 6437216,
+          "hashes": {
+            "sha1": "085d5b27d3ea27b3283acec885bbb8a5794fe115",
+            "sha512": "7afde34c9769c7ccb053e8666833ead92cee615655fa187f5301eceac8b56f4d8602340afd2983c2f403ff6b1105f5bc639163b134e11eb64e25c331a224c7cd"
+          },
+          "requires": [
+            "P7dR8mSH",
+            "3NCrJdj3"
+          ]
+        },
+        {
+          "version": "5.12.9",
+          "id": "s9S93fPv",
+          "games": [
+            "1.21.4"
+          ],
+          "filename": "TechReborn-5.12.9.jar",
+          "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/s9S93fPv/TechReborn-5.12.9.jar",
+          "size": 6411482,
+          "hashes": {
+            "sha1": "c2d051cec32221d6aa8efd4a4427debf943dcc6a",
+            "sha512": "4e22c6b8fe6abe6f28f3256c15da44a7c744f6b6706d4c15d5135c86ced7d88a490e13a01fb830db568f62dbc10f61a0bdf793897921caa8d9761c5b66691a82"
+          },
+          "requires": [
+            "3NCrJdj3",
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "5.13.4",
+          "id": "ATBFXy8R",
+          "games": [
+            "1.21.5"
+          ],
+          "filename": "TechReborn-5.13.4.jar",
+          "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/ATBFXy8R/TechReborn-5.13.4.jar",
+          "size": 6417793,
+          "hashes": {
+            "sha1": "733e81c7f74bd4f916684154958fb96c9830b115",
+            "sha512": "fcdea0f857987ef59d43f9fd7a5966dbc105c6b54701a22379a1067ac39abafa2c25cb971f59326b9a5b75c12f95b9b88ba9ec8e6d5d05c9e817999620f7e942"
+          },
+          "requires": [
+            "P7dR8mSH",
+            "3NCrJdj3"
+          ]
+        },
+        {
+          "version": "6.0.5",
+          "id": "odOcmoOg",
+          "games": [
+            "26.1",
+            "26.1.1",
+            "26.1.2"
+          ],
+          "filename": "TechReborn-6.0.5.jar",
+          "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/odOcmoOg/TechReborn-6.0.5.jar",
+          "size": 6541250,
+          "hashes": {
+            "sha1": "3c9a501b1f536f82fd72318f183d27e0b8818dcc",
+            "sha512": "e825f5c7a111b6cfafa6997e20a9fb01bca3b0e7d48d18bc4793a9137041d5b873c9c96ea930b9d0b2ccbb3d869598ef76308ce7f68e9127864e945e764c5ba5"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "6.1.1",
+          "id": "YsPVZIsK",
+          "games": [
+            "26.2"
+          ],
+          "filename": "TechReborn-6.1.1.jar",
+          "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/YsPVZIsK/TechReborn-6.1.1.jar",
+          "size": 6897317,
+          "hashes": {
+            "sha1": "9b6282156f7d20c06cfe5b0d1040129e04ea200b",
+            "sha512": "3c98bdb75cdcce4de62bd8ef956b0127092d496b37c3dc6a168b522624fb2ab1e969f3f693e0b54baad448f8f0e5c2f6bd2f11814a9ff3b5853e48b0cede50a7"
+          },
+          "requires": []
+        },
+        {
+          "version": "6.2.2",
+          "id": "CbObKkCr",
+          "games": [
+            "26.3"
+          ],
+          "filename": "TechReborn-6.2.2.jar",
+          "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/CbObKkCr/TechReborn-6.2.2.jar",
+          "size": 6924237,
+          "hashes": {
+            "sha1": "1d11e12543693e63d46f561969f826859b5ae225",
+            "sha512": "e73f33605a727a19e95afedc6241f84c976eb7ec5ad3ff5ae883f0b3f4720bbf56faeada9f095c92dbf9fdff2f96bf40fe5f5b2b6f09a8f409ee18b06fb9af02"
+          },
+          "requires": []
+        },
+        {
+          "version": "6.3.0",
+          "id": "yzLJiqcQ",
+          "games": [
+            "26.4"
+          ],
+          "filename": "TechReborn-6.3.0.jar",
+          "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/yzLJiqcQ/TechReborn-6.3.0.jar",
+          "size": 6921742,
+          "hashes": {
+            "sha1": "5b5ea339d74913bc87589479decbb09a86cef719",
+            "sha512": "5e8c6dbdcb1ba06532ea7893966bc6bc20270c938ab219ea133e5fa49eee0ed52af980fbdfb854339f78f1b0f26df9ca12dd42a55de5faf4610e1cf15bde6024"
+          },
+          "requires": []
+        },
+        {
+          "version": "6.3.2",
+          "id": "AEG7qGjJ",
+          "games": [
+            "26.4.1"
+          ],
+          "filename": "TechReborn-6.3.2.jar",
+          "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/AEG7qGjJ/TechReborn-6.3.2.jar",
+          "size": 6917315,
+          "hashes": {
+            "sha1": "72a6b133fe4d2458f4ce1d324ff4854993e0ceca",
+            "sha512": "583431046c617f594d30d1ab88ed5507c2f802069b2f3049d91c8f0906ab2ff04d61ef265fbb9525a07c4559b2a11428e3c10b5c4f24425a71b093d1d073150f"
+          },
+          "requires": []
+        }
+      ]
+    },
+    "architectury-api": {
+      "id": "lhGA9TYQ",
+      "platform": "fabric",
+      "artifacts": [
+        {
+          "version": "8.2.91+fabric",
+          "id": "ibPc02al",
+          "games": [
+            "1.19.4"
+          ],
+          "filename": "architectury-8.2.91-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/ibPc02al/architectury-8.2.91-fabric.jar",
+          "size": 580210,
+          "hashes": {
+            "sha1": "4317efc269a3fdfaa2cd895d16187e01079df317",
+            "sha512": "e2e11e00804e108d2b064e7908af9042e7620d27d37c06f7c1bf43365b0d53673c399e57f6a5e1c8a23d99d2056175a2e8daad36aa794097dad00194bd7f65b0"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "9.2.14+fabric",
+          "id": "WbL7MStR",
+          "games": [
+            "1.20",
+            "1.20.1"
+          ],
+          "filename": "architectury-9.2.14-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/WbL7MStR/architectury-9.2.14-fabric.jar",
+          "size": 585207,
+          "hashes": {
+            "sha1": "4fa65e32dbf63a871a30fe8ec6fbff9a4b8d007d",
+            "sha512": "4cb8f009fd522d68a795d2cf5a657bdbe248b32ba7c33cd968f5ab521e9d60e198f8a3f6c50e7d960a2b8f50375116be0db1fd44b5710ea758697d8ea70d15de"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "10.1.20+fabric",
+          "id": "C2sB1Yq5",
+          "games": [
+            "1.20.2"
+          ],
+          "filename": "architectury-10.1.20-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/C2sB1Yq5/architectury-10.1.20-fabric.jar",
+          "size": 588539,
+          "hashes": {
+            "sha1": "da44fd3468b79df5e9816ad17ceefb16f84731fe",
+            "sha512": "07ca4fc16a53681805d24d7d994efe7e4efc150a00aae56d105f0d1f43f65ccbbc3438c9b841462a80a15951f0bc95094cc6a8222dcb16269ad5b9f7257fd9cd"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "11.1.17+fabric",
+          "id": "kVjQWX0l",
+          "games": [
+            "1.20.4"
+          ],
+          "filename": "architectury-11.1.17-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/kVjQWX0l/architectury-11.1.17-fabric.jar",
+          "size": 587429,
+          "hashes": {
+            "sha1": "578b95d1c3631e614739fa4ac1ca773836950540",
+            "sha512": "294112b2db8b5cef2051fede57dfacfb00cc7fce737cbf7db3c2de8b81f0cd17bd29a3e2849c3e05bd9e801fbfa3d14e5a83b6531b3d37e5d7c650cff4714362"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "12.0.29+fabric",
+          "id": "iqKljDnd",
+          "games": [
+            "1.20.5"
+          ],
+          "filename": "architectury-12.0.29-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/iqKljDnd/architectury-12.0.29-fabric.jar",
+          "size": 601618,
+          "hashes": {
+            "sha1": "35dca339319fd3024422137f599a144e02ee8726",
+            "sha512": "83d65815589703f4806a5fc67ebd62c6a0e6f6d57202aa67a55c320296d4848ceca63c68d9ea1f5ee4602b0767280304bb4984106f57f1d60e0aaadc1ecfbd47"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "12.1.4+fabric",
+          "id": "vvN5UGnq",
+          "games": [
+            "1.20.6"
+          ],
+          "filename": "architectury-12.1.4-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/vvN5UGnq/architectury-12.1.4-fabric.jar",
+          "size": 601612,
+          "hashes": {
+            "sha1": "e5cbfaeb7956aff350a26323f251261bbafdca43",
+            "sha512": "d622784913c4be3ad045c0c04f2d0af937def79d84070a2724fb486cd47591375115aa929424aca5308d331317afbae9f677c31fd6e9893e419c8b3ba7dca8b2"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "13.0.12+fabric",
+          "id": "WklfM1A0",
+          "games": [
+            "1.21",
+            "1.21.1"
+          ],
+          "filename": "architectury-13.0.12-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/WklfM1A0/architectury-13.0.12-fabric.jar",
+          "size": 600949,
+          "hashes": {
+            "sha1": "40207f77dcce4b19e64d2ad8ec53ecdf53147278",
+            "sha512": "e436b24aa54f9401bd0c3bfff95fd8df1fe44ebb7ea6e41aca0b337e09413265fbf96761065b8d7ebf3fabe45bd0fad0dee43d302efbf43e7bb8853dc9c821af"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "14.0.4+fabric",
+          "id": "i3y5Sm14",
+          "games": [
+            "1.21.2",
+            "1.21.3"
+          ],
+          "filename": "architectury-14.0.4-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/i3y5Sm14/architectury-14.0.4-fabric.jar",
+          "size": 592902,
+          "hashes": {
+            "sha1": "6f8664e55b37c1be7c415c0811215747329a5898",
+            "sha512": "81e4d80ee4cca362b795ad2b0e673a663d4370c9ff8a5a8eddb2e15775cff4b609ba7b48a165dd0b2f3193ee3ffc64e2b7db1353ec3dee7696d10c526f1f65f3"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "15.0.3+fabric",
+          "id": "73nlw3WM",
+          "games": [
+            "1.21.4"
+          ],
+          "filename": "architectury-15.0.3-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/73nlw3WM/architectury-15.0.3-fabric.jar",
+          "size": 589645,
+          "hashes": {
+            "sha1": "caa5462498018160de9397dd2558f27922b85751",
+            "sha512": "6acc7cfccfc6e93fd8c1895fb2c489cbabd27265f38f7cbad98ddaab2cb2e6d1601633bd12cf26fc0bb100a87949ee06b872f333cf7b8490cccc0082ac586dcb"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "16.1.4+fabric",
+          "id": "ImZUcNzP",
+          "games": [
+            "1.21.5"
+          ],
+          "filename": "architectury-16.1.4-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/ImZUcNzP/architectury-16.1.4-fabric.jar",
+          "size": 589366,
+          "hashes": {
+            "sha1": "7d26d978a4f64800f15363cebea7b26c79a33fa3",
+            "sha512": "2edf94af0b6fc9e72e91b4a094e7168b4c2fedbdc0c0713b01d817e4294e297a75fdd8cd89e6e50a9a559d7bf0ad75fcb93d35e1b0beb62c9d1d814f94b53cdf"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "17.0.6+fabric",
+          "id": "VxCkJjz7",
+          "games": [
+            "1.21.6"
+          ],
+          "filename": "architectury-17.0.6-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/VxCkJjz7/architectury-17.0.6-fabric.jar",
+          "size": 589649,
+          "hashes": {
+            "sha1": "deff589485cc19abc4a83f37789d09061423e866",
+            "sha512": "5abc7591f6f4c538b8f52c4b9fceab057d84d24d3044efa6aa6455a061689c9be39439c260b62231f1b963156dd8f4447c147bb2eea45e16b4f8266a4bde988b"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "17.0.8+fabric",
+          "id": "XcJm5LH4",
+          "games": [
+            "1.21.7",
+            "1.21.8"
+          ],
+          "filename": "architectury-17.0.8-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/XcJm5LH4/architectury-17.0.8-fabric.jar",
+          "size": 589654,
+          "hashes": {
+            "sha1": "430b9769809ff34076271114f8dbaf5b2badf10e",
+            "sha512": "7965ed7140c9f50cfcf8cf9b415de90497ae44ea4fb6dfe21704c6eba4210d0a34a4a0b0b6baf8b3e9d3b1cb70d0df79ef1ba93d04b5557f09a754959ac9c8b0"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "18.0.5+fabric",
+          "id": "qkIZZKUH",
+          "games": [
+            "1.21.9"
+          ],
+          "filename": "architectury-18.0.5-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/qkIZZKUH/architectury-18.0.5-fabric.jar",
+          "size": 577577,
+          "hashes": {
+            "sha1": "4c6797e93bb13d4e9ad60af554b69512e96a2014",
+            "sha512": "afbfa5feefd47dd2c4a9ae72ac5b812f134d3d7098662e5cceab6179ca54b450c1fe9a9c949bff81f5cb026ebd186e4c208d6304a8fb363d1ded53187d133b4e"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "18.0.8+fabric",
+          "id": "9eRDsZKH",
+          "games": [
+            "1.21.10"
+          ],
+          "filename": "architectury-18.0.8-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/9eRDsZKH/architectury-18.0.8-fabric.jar",
+          "size": 575956,
+          "hashes": {
+            "sha1": "6df5474fa07d4c1225ee625ecdd7b958a9f5c2b5",
+            "sha512": "38e8c335f04783242d9ded589b8999b85d37620e22afbdfcbbc231c248c7cef7f210c38d63ac7eb01a68a76243b1ae5bcb0a21918f587f83e6a1941f622f2cb7"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        },
+        {
+          "version": "19.0.1+fabric",
+          "id": "uNdfrcQ8",
+          "games": [
+            "1.21.11"
+          ],
+          "filename": "architectury-19.0.1-fabric.jar",
+          "url": "https://cdn.modrinth.com/data/lhGA9TYQ/versions/uNdfrcQ8/architectury-19.0.1-fabric.jar",
+          "size": 568474,
+          "hashes": {
+            "sha1": "2d40563f7e36f7a03f094031aeaacb175117928e",
+            "sha512": "7ca532844a0ed3d35e8515e13d1e84f8eadfceaae93281b79ad6b4dac253f4634e3dfcc7592f9543871dec117e1a3092c196ba5eae33735162de223be19dc4ad"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -88,7 +88,7 @@ globalThis.MCMapEditor = function (example) {
     note.hidden=!entry.scenario;
     if (entry.scenario) {
       note.querySelector('b').textContent=spec.terrain==='natural'?'/trigger mc_hint':'/trigger mc_go set 1  ·  /trigger mc_hint';
-      note.querySelector('span').textContent=text('Separate integration · ','별도 연동 · ')+text(...entry.external);
+      note.querySelector('span').textContent=text('Outside the Vanilla preset · ','기본 바닐라 범위 밖 · ')+text(...entry.external);
     }
     const counts=catalog.counts, tests=counts.static_combinations;
     $('#catalog-totals').textContent=text(
@@ -325,6 +325,12 @@ globalThis.MCMapEditor = function (example) {
     path.textContent=file;
     $('.review-hint').hidden=!report.planOnly;
     commands.hidden=report.planOnly;
+    MCOperations.extension($('#map-extensions'),current,spec.minecraft_version,file,next=>{
+      const radio=[...versions.querySelectorAll('input')].find(el=>el.value===next);
+      radio.checked=true;
+      radio.dispatchEvent(new Event('change',{bubbles:true}));
+    },report.planOnly);
+    $('#scenario-note a').hidden=false;
     $('.custom-hint').hidden=!edited;
     $('.original-hint').hidden=edited;
     const command='python -B -m mcagent deploy '+file;
@@ -394,6 +400,8 @@ globalThis.MCMapEditor = function (example) {
       MCMapPreview.update(spec,current,report.map);
     } catch (err) {
       stage('invalid');
+      MCOperations.extension($('#map-extensions'));
+      $('#scenario-note a').hidden=true;
       error.hidden=false;
       error.textContent=ko()&&err.ko?err.ko:err.message;
       code.replaceChildren();

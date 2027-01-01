@@ -8,7 +8,7 @@
 
 ## 서버 유형별 예제
 
-바닐라 서버로 생성하고 배포할 수 있는 예제는 **36개**입니다. `python -B -m mcagent catalog`로 전체 목록을, `python -B -m mcagent catalog farmstead`로 공동 농장 터 설정을 확인하세요. 기존 12개 파일의 승인 해시는 유지됩니다. [추가 게임 유형 24개](#바닐라-시나리오-24개)는 단일 월드용 데이터팩을 함께 설치합니다.
+바닐라 서버로 생성하고 배포할 수 있는 예제는 **36개**입니다. `python -B -m mcagent catalog`로 전체 목록을, `python -B -m mcagent catalog farmstead`로 공동 농장 터 설정을 확인하세요. 기존 12개 파일의 승인 해시는 유지됩니다. [추가 게임 유형 24개](#바닐라-시나리오-24개)는 단일 월드용 데이터팩을 함께 설치합니다. 플러그인·모드·프록시가 필요하면 [외부 기능 자동 설치](#외부-기능-자동-설치)를 선택하세요.
 
 `python -B -m mcagent deploy examples/farmstead.json --dry-run`으로 동쪽 51×51 부지를 검토하세요. 작업 범위 2,601열과 가장자리의 보존 대상 1,495열을 구분합니다. 웹의 생성 면적과 디스크 계산 및 CLI의 `minimum_bytes`는 리전 파일의 최소 용량입니다. 임시 복사본과 백업에는 추가 공간이 필요합니다.
 
@@ -68,7 +68,9 @@ python -B -m mcagent deploy examples/solo_sky.json --approve CITY_SHA256 --accep
 
 ### 바닐라 시나리오 24개
 
-| 배포 파일 | 기본 플레이 | 별도 연동 필요 |
+오른쪽 열은 바닐라 예제에 포함되지 않는 기능입니다. 이 중 [설계별 구성](#설계별-구성)에서 지원하는 항목을 확인하세요.
+
+| 배포 파일 | 기본 플레이 | 바닐라 범위 밖 |
 | --- | --- | --- |
 | [어촌 군도](../examples/fishing_isles.json) | 목조 부두에서 낚시하고 배를 타고 수변 마을과 시장을 방문합니다. | 특수 어종과 거래 경제 |
 | [국경 탐험](../examples/frontier.json) | 구조물이 있는 자연 지형을 탐험합니다. 원점 주위 정사각형에서 저항 효과가 적용되며 스폰 위치는 다를 수 있습니다. | 토지 보호와 파티 권한 |
@@ -103,7 +105,7 @@ python -B -m mcagent deploy examples/solo_sky.json --approve CITY_SHA256 --accep
 
 ### 외부 연동 모의 실행
 
-`operations_format` 설계에는 Paper·Velocity·모드팩의 별도 검증 요건이 있습니다. 이 파일은 모의 실행에만 사용하며 플러그인, 프록시, 월드, 계정이나 재화를 변경하지 않습니다.
+`ops-rehearse`는 `operations_format` 설계로 운영 절차를 연습하며 플러그인, 프록시, 월드, 계정이나 재화를 변경하지 않습니다. 같은 파일을 [외부 기능 자동 설치](#외부-기능-자동-설치)에 사용할 때는 새 설치 계획을 별도로 검토하고 승인합니다.
 
 1. 시나리오를 선택하고 팀 인원, 필지 너비, 교체 주기 등을 조절합니다. 저장한 `.review.json` 파일은 같은 영역의 **설계 불러오기**로 다시 편집합니다. 파일은 64 KiB 미만이어야 합니다. 맵 설정, Plan v1 작업 파일과 구별하세요.
 2. 아래 예제나 저장한 파일을 검사합니다. `ops-rehearse`는 가상 참가자로 메모리에서 이벤트를 재전송합니다. 허브에서는 권한 회수, 이동 실패와 원복을, 점령전에서는 팀 균형, 중단·재개와 중복 지급 방지를 연습합니다. `sample_open`에 나오는 빌드와 식별값은 연습용입니다.
@@ -126,6 +128,54 @@ python -B -m mcagent ops-rehearse examples/designs/capture.review.json
 - **기동 근거**는 `python -B -m mcagent ops-pack PACK_FOLDER PROBE.json`으로 비공개 모드팩 설치 파일과 기동 보고서를 대조합니다. 게임·Java·로더 빌드와 콘텐츠·연동 구성·기능별로 구분합니다. 다른 조합으로 결과를 옮기거나 설계를 자동 공개하지 않습니다.
 - **보관**은 사용자 홈의 `.mcagent/operations/records.sqlite3`에서 이뤄집니다. 운영 기록은 저장소와 채팅에 올리지 마세요. 이름과 실제 사용자 ID 대신 `p1` 같은 임시 번호를 씁니다. 사본과 대응표는 분리 보관하고 필요한 기간만 유지합니다. 기록이 손상되면 쓰기를 중단하고 기존 기록과 백업, 외부 증거를 대조합니다. 검토값은 인증 수단이 아닙니다.
 - **직전 상태**는 두 번째 변경부터 같은 폴더의 `previous.sqlite3`에 함께 기록합니다. `python -B -m mcagent ops-status trial_a --previous`로 직전 기록을 조회하세요. 두 파일의 영수증이 맞지 않으면 현재 권한 확인과 기록을 중단합니다. 두 파일과 SQLite 부속 파일을 모두 보존하세요. 직전 사본은 대조용이며 별도 장치의 백업도 필요합니다.
+
+## 외부 기능 자동 설치
+
+[서버 운영 설계](https://protocol314.github.io/MC-Agent-Server/?lang=ko#scenarios)와 [나만의 맵 설계](https://protocol314.github.io/MC-Agent-Server/?lang=ko#example)에서 24개 시나리오 중 하나를 선택하세요. **외부 기능 자동 설치**에서 지원 버전과 구성품을 확인하고 JSON을 저장합니다. 웹페이지는 파일과 명령을 준비합니다. 실제 설치는 운영자 전용 터미널에서 진행합니다.
+
+1. `python -B -m mcagent extensions`로 전체 목록을 보거나 뒤에 `guardian_raid` 같은 시나리오 ID를 붙입니다. **1.20.1과 26.3은 24개 모두** 배포 파일이 준비돼 있습니다. 전체 648개 조합 중 안정 빌드 355개와 시험 빌드 84개를 구분합니다. 나머지 209개는 필요한 구성품이 맞지 않아 설치가 차단됩니다. 파일 목록 대조 결과이며 실제 기동은 별도 확인이 필요합니다.
+2. 복제한 프로젝트와 `~/.mcagent` 바깥에 새 설치 이름을 정하세요. 상위 폴더는 운영자 전용으로 미리 준비합니다. 맵 JSON은 편집한 시드·난이도·부지·보호 구역을 유지합니다. 운영 설계 JSON은 숫자 설정 3개와 게임 버전을 바탕으로 시드 42의 새 맵을 만듭니다. 게임 버전은 원본 값을 유지하며 `--version`으로만 바꿀 수 있습니다.
+3. 아래 예처럼 파일과 설치 위치를 지정합니다. `--dry-run`은 파일을 내려받거나 실행하지 않습니다. `blockers`가 있으면 `available_versions`와 설정을 확인하세요. 시험용 빌드는 검토와 승인 양쪽에 `--allow-preview`를 명시해야 합니다. 예를 들어 Paper 26.4.1은 베타이고 AdventureZ 보스전은 26.3에서 구성할 수 있습니다.
+
+```sh
+python -B -m mcagent extension-install examples/market_district.json ../market-server --version 1.20.1 --dry-run
+python -B -m mcagent extension-install examples/guardian_raid.json ../raid-server --version 26.3 --dry-run
+python -B -m mcagent extension-install examples/designs/build_hub.review.json ../hub-network --version 26.3 --port 25565 --dry-run
+```
+
+배포처와 이용 조건, 서버·Java·플러그인·모드 버전, 다운로드 해시, 서버별 생성 범위(`scope_per_server`), 포트(`routes`), 프로세스 수와 최대 힙 합계(`process_budget`), 디스크 여유 공간(`free_required_mb`)을 검토하세요. 게임 서버당 최대 힙은 4GiB, 프록시는 1GiB입니다. 운영체제와 JVM의 추가 메모리, 실제 포트 점유는 별도로 확인합니다.
+
+아래 예는 수호자 원정의 검토 결과에서 `extension_sha256`을 복사해 `EXTENSION_SHA256`에 넣습니다. 최초 설치 결과의 `installation_sha256`은 외부에 따로 보관하고 `INSTALLATION_SHA256` 자리에 넣습니다. 두 번째 명령은 **설정 변경·약관 동의·첫 실행 전에** 사용하세요. 빠진 파일, 추가된 파일, 링크와 변경된 해시를 검사합니다. 검토한 입력이나 빌드, 대상 경로, 실행 설정이 바뀌면 다시 승인해야 합니다.
+
+```sh
+python -B -m mcagent extension-install examples/guardian_raid.json ../raid-server --version 26.3 --approve EXTENSION_SHA256
+python -B -m mcagent extension-check ../raid-server --expect INSTALLATION_SHA256
+```
+
+### 설계별 구성
+
+| 운영 설계 | 자동 구성 | 확인할 동작 |
+| --- | --- | --- |
+| 어촌 군도, 무역로 조사, 대칭 점령전 | Paper와 EssentialsX | `/sell hand`로 생선을 판매합니다. 무역로 완주 시 에메랄드 1개를 50에, 점령전 양수 최고 득점 팀의 보상을 10에 판매합니다. 동점도 포함합니다. |
+| 상업 지구 | EssentialsX, VaultUnlocked, QuickShop-Hikari | 시작 잔액 100, 플레이어별 상점 개설 한도 `shops`와 상자 상점 거래를 확인합니다. 상품은 플레이어가 채웁니다. |
+| 부지 확장 농장 | EssentialsX, VaultUnlocked, GriefPrevention | 작물을 판매하고 `/buyclaimblocks`로 블록당 1에 보호 면적을 추가합니다. |
+| 국경 탐험, 단독 하늘섬, 협동 군도, 공동 건축구, 영지 연합 | GriefPrevention | 금 삽으로 두 모서리를 지정하고 `/trust`로 권한을 부여합니다. 주민 명부와 실제 보호 권한은 따로 관리합니다. |
+| 지하 수로 퍼즐 | WorldEdit과 WorldGuard | 퍼즐 부지의 건축·폭발 제한과 열쇠 진행 순서를 확인합니다. |
+| 낙하 코스, 연속 파쿠르, 축소 경계전 | GrimAC | 이동 오탐을 점검합니다. 낙하 최고 착지 수와 파쿠르 완주 시 최다 잔여 시간을 표시합니다. |
+| 순환 채집지, 층별 광산 | Veinminer | 곡괭이로 연결된 광맥을 채굴합니다. 한 번의 상한은 광물 설정값의 두 배이며 최대 100개입니다. |
+| 수호자 원정, 협동 방어전 | Fabric, AdventureZ와 필수 모드 | 마지막 웨이브에 골렘 또는 블레이즈 수호자가 등장합니다. 소환 실패 시 재시도합니다. 클리어 판정은 경기장 중심 42블록 안에 대상이 남았는지 확인하므로 이탈과 소멸도 시험하세요. |
+| 계절 목장 | Fabric과 Animal Feeding Trough | 시작 여물통과 주기별 사료를 확인합니다. 지원 파일이 있는 버전에서는 Fabric Seasons도 설치합니다. 기후 주기는 별도로 동작합니다. |
+| 단계형 자원섬, 성장형 채석장 | Fabric과 Tech Reborn | 고무나무 묘목과 표지·채광 목표별 주석 주괴를 지급합니다. 내장 RebornCore를 검사합니다. |
+| 건축·채집 허브, 모험 도시권, 계절별 원정망 | Velocity와 독립 Paper 서버 | `home`과 `resource2`, `expedition2` 또는 `camp2` 등으로 이동합니다. 서버 중단 시 대체 경로를 확인합니다. |
+
+### 첫 실행과 복구
+
+- 신규 폴더 안의 `map.json`, `design.review.json`, `runtime.json`과 실행 파일을 확인합니다. 관리형 바닐라 서버와 분리되며 설치 시 실행·약관 동의·접속 허용은 이루어지지 않습니다. 설치 중 끊기면 미완료 폴더를 확인하고 기존 서버에 덮어쓰지 마세요.
+- 운영자가 [마인크래프트 EULA](https://www.minecraft.net/en-us/eula)에 동의한 경우에만 각 게임 서버의 `eula.txt`에 `eula=true`를 설정합니다. 단일 구성은 `server/`, 프록시 구성은 개별 게임 서버 폴더에서 먼저 시작한 뒤 `proxy/`를 시작합니다. 폴더별로 Windows는 `.\start.cmd`, Unix는 `./start.sh`를 실행하세요. 전용 Java를 사용하므로 상위 폴더 구조를 유지합니다.
+- Fabric은 클라이언트용 `client.mrpack`에 동일한 배포본 주소와 해시를 담습니다. 별도 보관한 원본 팩은 `python -B -m mcagent modpack-verify ../raid-server/pack --dry-run`으로 [기동 시험을 검토](#모드팩-자동-설치와-호환성-검사)할 수 있습니다. 실행용 맵의 믹스인 충돌, 레지스트리와 보스 동작은 실제 테스트 서버에서 따로 확인합니다.
+- Velocity 구성에서 `worlds`는 `home`을 포함한 게임 서버 수입니다. 프록시는 지정 포트에서 인증하고 백엔드는 그다음 번호부터 연속 사용합니다. 비공개 루프백 주소, 허용 목록과 최신 전달 방식으로 시작하며 RCON과 쿼리는 끕니다. 격리된 백엔드만 `online-mode=false`이므로 절대 외부에 노출하지 마세요. 설치할 때마다 생성하는 `proxy/forwarding.secret`과 각 `config/paper-global.yml`을 보호하세요. 직접 접속 차단을 확인한 뒤 프록시를 통해 `/server`로 이동합니다. 금색 관문은 서버 이동 명령을 안내하고 `/trigger mc_go`는 현재 월드 안에서 이동합니다.
+- 서버별 월드·소지품·진행도는 독립적입니다. 파티 전용 인스턴스 생성, 서버 간 소지품 동기화, NPC 상점 운영, 기존 월드 삭제·이전은 포함하지 않습니다. 관리형 바닐라의 자동 감시와 예약 백업은 이 폴더에 적용되지 않습니다. `backup_hours`는 요청값으로 보관합니다. 운영자가 모든 서버를 정지한 뒤 경제·권한·저장 데이터와 인증 설정을 같은 시점에 백업하고 복구를 시험하세요.
+- 외부 구성품과 추가 라이브러리의 출처·통신·로그 보관을 확인하고 운영자 전용 계정에서 최소 권한으로 시험합니다. 접속자 기록과 비밀값을 저장소나 채팅에 올리지 마세요. `python -B tools/check_extensions.py --online`은 배포처 메타데이터만 다시 대조합니다. [구성별 원문 안내](extensions.md)도 참고하세요.
 
 ## 버전 선택
 

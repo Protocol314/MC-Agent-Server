@@ -99,6 +99,41 @@ class PackRuntimeTests(unittest.TestCase):
         self.loader.assert_not_called()
         return self.cli(*args, "--approve", preview["pack_sha256"], status=status)
 
+    def test_loader_sharing_retry_rechecks_source_and_destination(self):
+        error = PermissionError("brief Windows file lock")
+        error.winerror = 5
+        for variant in ("released", "changed", "occupied", "persistent"):
+            src = self.root / variant
+            dest = self.root / (variant+"-out")
+            src.mkdir()
+            (src / "library").write_bytes(b"approved")
+            with self.subTest(variant=variant):
+                def unlock(delay):
+                    if variant == "occupied":
+                        dest.mkdir()
+                    if variant == "changed":
+                        (src / "library").write_bytes(b"changed")
+
+                calls = []
+                original = Path.rename
+
+                def rename(path, target):
+                    calls.append(path)
+                    if variant == "persistent" or len(calls) == 1:
+                        raise error
+                    return original(path, target)
+
+                with patch.object(Path, "rename", rename), patch.object(packruntime.time, "sleep", unlock):
+                    if variant == "released":
+                        packruntime.move_staged(src, dest)
+                        self.assertEqual((dest / "library").read_bytes(), b"approved")
+                        self.assertEqual(len(calls), 2)
+                    else:
+                        with self.assertRaises(PermissionError if variant=="persistent" else ValueError):
+                            packruntime.move_staged(src, dest)
+                        self.assertEqual(len(calls), 4 if variant=="persistent" else 1)
+                        self.assertTrue(src.is_dir())
+
     def test_minimums_and_unsupported_targets(self):
         for game, major in (("1.19.4", 17), ("1.20.4", 17), ("1.20.5", 21), ("1.21.11", 21),
                             ("26.1", 25), ("26.4.1", 25)):

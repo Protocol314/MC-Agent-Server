@@ -539,6 +539,22 @@ html[lang=ko] .hero p{max-width:460px}
 #ops-command{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#090e0b;border-left:3px solid #70b549;color:#b2e695;margin:15px 0;padding:12px;font:14px/1.5 Consolas,monospace}
 #ops-output summary{cursor:pointer;color:var(--green);font-size:14px;overflow-wrap:anywhere}
 #ops-output pre{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Consolas,monospace}
+.extension-panel{min-width:0;margin-top:20px;background:#101813;border:1px solid #415446;padding:16px;overflow-wrap:anywhere}
+.extension-panel:not([hidden]){display:grid;gap:12px}
+.extension-panel .ext-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.extension-panel h4{margin:0;font-size:16px;color:var(--white);line-height:1.5}
+.extension-panel .ext-status{font-size:12px;font-weight:700;padding:4px 8px;color:var(--green);background:#243726}
+.extension-panel[data-state=preview] .ext-status{background:#382d1d;color:#ffd783}
+.extension-panel[data-state=blocked] .ext-status{background:#402b24;color:#ffc1a3}
+.extension-panel p,.extension-panel label{margin:0;font-size:14px;line-height:1.6;text-wrap:pretty}
+.extension-panel select{width:auto;max-width:100%;padding:7px 10px;background:#090e0b;border:1px solid #586b5e;font:600 14px/1.5 Consolas,monospace;color:var(--white)}
+.extension-panel .ext-stack{font-size:13px;color:#bee1ad}
+.extension-panel .ext-note{color:var(--muted);font-size:13px}
+.extension-panel code{white-space:pre-wrap;word-break:normal;color:#c6eeae;background:#090e0b;border-left:3px solid #70b549;padding:10px 12px;font:13px/1.6 Consolas,monospace;user-select:all}
+.extension-panel a,.extension-panel button{color:var(--green);font-size:13px;font-weight:600}
+.extension-panel a:hover,.extension-panel button:hover{color:var(--white);text-decoration:underline}
+.extension-panel .ext-action{border-top:1px solid #354239;padding-top:10px}
+#scenario-note a{display:block;width:fit-content;color:var(--green);margin-top:5px;font-weight:600}
 @media(max-width:880px){.ops-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:540px){
   #ops-fields{grid-template-columns:minmax(0,1fr)}
@@ -853,7 +869,7 @@ python -B -m mcagent daemon status</code></pre>
           <a class="ops-jump" href="#scenarios" data-ko="필지·경기 등 운영 설계 24개 보기 ↓">Explore 24 operational designs ↓</a>
         </div>
         <p id="preset-description" hidden></p>
-        <p id="scenario-note" hidden><b></b><span></span></p>
+        <p id="scenario-note" hidden><b></b><span></span><a href="#map-extensions" data-ko="외부 기능 자동 설치 보기 ↓">View external setup ↓</a></p>
         <div aria-live="polite">
           <div class="profile-info" data-type="city" data-file="city.json">
             <h3 data-ko="도시 설계">City layout</h3>
@@ -1072,6 +1088,7 @@ python -B -m mcagent daemon status</code></pre>
             <code class="deploy-command">python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula</code>
           </details>
         </div>
+        <div class="extension-panel" id="map-extensions" hidden></div>
         <a class="link jump-config" href="#example" data-ko="설정으로 돌아가기 ↑" hidden>Back to settings ↑</a>
         <!-- Keep full examples available offline. tests/test_bundle.py checks them against examples/. -->
         <template data-example="village">{
@@ -1108,7 +1125,7 @@ python -B -m mcagent daemon status</code></pre>
         <h2 data-ko="서버 운영 설계">Plan server operations</h2>
         <a class="link" href="https://github.com/Protocol314/MC-Agent-Server/blob/main/docs/operations.md"><span data-ko="운영 절차 보기">Operations guide</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
-      <p class="ops-intro" data-ko="24개 시나리오에서 설정을 고른 뒤 ‘바닐라 맵으로 열기’를 누르면 같은 조건의 배포용 JSON을 만들 수 있습니다. 외부 연동은 운영 설계 파일로 따로 검토하세요.">Choose one of 24 scenarios and open its settings as a Vanilla map to prepare a deployment JSON. Save the operations design separately to rehearse external integrations.</p>
+      <p class="ops-intro" data-ko="24개 설계에서 원하는 조건을 고르세요. 바닐라 맵으로 열거나, 설계 JSON을 저장해 플러그인·모드·프록시가 포함된 별도 서버 설치를 준비할 수 있습니다.">Choose one of 24 designs. Open it as a Vanilla map, or save its JSON to prepare a separate installation with plugins, mods or a proxy.</p>
       <div class="ops-grid">
         <div class="ops-options">
           <div class="preset-caption">
@@ -1137,11 +1154,12 @@ python -B -m mcagent daemon status</code></pre>
             <button id="ops-reset" type="button" data-ko="초기화">Reset</button>
           </div>
           <p id="ops-error" role="alert" hidden></p>
+          <div class="extension-panel" id="ops-extensions" hidden></div>
         </div>
         <div class="ops-review" aria-live="polite">
           <div class="preset-caption">
             <h3 id="ops-name"></h3>
-            <strong data-ko="외부 연동 검토">Integration review</strong>
+            <strong data-ko="운영 점검">Operations checks</strong>
           </div>
           <p id="ops-scope"></p>
           <p id="ops-check"></p>

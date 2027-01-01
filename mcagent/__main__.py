@@ -48,6 +48,20 @@ def arguments(argv):
                          help="write one new UTF-8 map file without overwriting an existing file")
     designs = command("designs", "List review-only scenarios or export a design")
     designs.add_argument("scenario", nargs="?")
+    extensions = command("extensions", "List pinned external builds by scenario and Minecraft version")
+    extensions.add_argument("scenario", nargs="?")
+    external = command("extension-install", "Preview or provision a separate private Paper, Fabric or Velocity setup")
+    external.add_argument("path", type=Path, help="scenario map or reviewed design to convert")
+    external.add_argument("destination", type=Path, help="new directory outside the checkout and managed home")
+    external.add_argument("--version", choices=RELEASES, help="explicit Minecraft version override")
+    external.add_argument("--port", type=int, default=25565, help="first local port, backends use consecutive ports")
+    external.add_argument("--allow-preview", action="store_true", help="permit pinned alpha/beta builds for testing")
+    external_mode = external.add_mutually_exclusive_group(required=True)
+    external_mode.add_argument("--dry-run", action="store_true")
+    external_mode.add_argument("--approve", metavar="EXTENSION_SHA256")
+    check = command("extension-check", "Verify the untouched installation offline before first launch")
+    check.add_argument("folder", type=Path)
+    check.add_argument("--expect", required=True, metavar="INSTALLATION_SHA256")
     design = command("design-check", "Check a non-deployable operations design offline")
     design.add_argument("path", type=Path)
     rehearse_ops = command("ops-rehearse", "Exercise a design with synthetic events in memory")
@@ -303,7 +317,25 @@ def _operations_command(args):
     print(encode(result))
 
 
+def _extension_command(args):
+    from .extensions import install, recipes, storage
+    if args.action == "extensions":
+        result = recipes.listing()
+        if args.scenario is not None:
+            require(args.scenario in recipes.RECIPES, "unknown extension scenario")
+            result["scenarios"] = {args.scenario: result["scenarios"][args.scenario]}
+    elif args.action == "extension-check":
+        result = storage.verify(args.folder, args.expect)
+    else:
+        result = install.install(args.path, args.destination, version=args.version, port=args.port,
+                                 allow_preview=args.allow_preview, approve=args.approve)
+    print(encode(result))
+    return 2 if result.get("blockers") else 0
+
+
 def run(args):
+    if args.action in ("extensions", "extension-install", "extension-check"):
+        return _extension_command(args)
     if args.action in ("designs", "design-check", "ops-rehearse", "ops", "ops-status", "ops-pack"):
         return _operations_command(args)
     if args.action == "catalog":
@@ -436,7 +468,7 @@ def main(argv=None):
     except KeyboardInterrupt:
         if args.action.startswith("ops"):
             print("Interrupted. Inspect ops-status before submitting another event.", file=sys.stderr)
-        elif args.action.startswith("modpack"):
+        elif args.action.startswith(("modpack", "extension")):
             print("Interrupted. Inspect the destination before retrying.", file=sys.stderr)
         else:
             print("Interrupted. Check status and revoke any active server ticket.", file=sys.stderr)

@@ -414,39 +414,52 @@ def recovery(g):
                          "scoreboard players set @s mc_rescue 5"])
 
 
-def waves(g):
+def waves(g, final_enemy=None):
     """Independent arenas, only live occupants start or advance a wave."""
     p = g.p
+    require(final_enemy in (None, "adventurez:stone_golem", "adventurez:blackstone_golem",
+                            "adventurez:blaze_guardian"), "unexpected final enemy")
     for i, (x,y,z) in enumerate(g.map["destinations"]):
         unit = f"mc_raid{i}"
         wave, rest, elapsed = [f"#{key}{i} mc_clock" for key in ("wave","rest","age")]
         players = occupants((x,y,z), g.mode, 25)
         foes = f"@e[type=minecraft:husk,tag={unit},distance=..42]"
+        absent = f"unless entity {foes}"
+        if final_enemy:
+            boss = f"@e[type={final_enemy},tag={unit},distance=..42]"
+            absent += f" unless entity {boss}"
         g.setup.extend([f"scoreboard players set {key} 0" for key in (wave,rest,elapsed)])
         g.seconds.append(f"execute positioned {xyz((x,y,z))} if entity {players} run function mcagent:arena/{i}")
         arena = g.f[f"arena/{i}"]
         arena.extend([f"scoreboard players add {elapsed} 1",
                       f"execute if score {rest} matches 1.. run scoreboard players remove {rest} 1"])
-        clear = f"execute if score {rest} matches 0 unless entity {foes}"
+        clear = f"execute if score {rest} matches 0 {absent}"
         arena.append(f"{clear} if score {wave} matches {p['waves']} run function mcagent:win/{i}")
         if "minutes" in p:
             arena.append(f"execute if score {elapsed} matches {p['minutes']*60}.. run function mcagent:timeout/{i}")
             g.f[f"timeout/{i}"].extend([message("Time up / 시간 종료", players),
                                         f"kill {foes}",
                                         f"function mcagent:finish/{i}"])
+            if final_enemy:
+                g.f[f"timeout/{i}"].insert(2, f"kill {boss}")
         arena.append(f"{clear} if score {wave} matches ..{p['waves']-1} run function mcagent:spawn/{i}")
         spawn = g.f[f"spawn/{i}"]
         spawn.extend([f"scoreboard players add {wave} 1",f"scoreboard players set {rest} 6"])
         for j in range(p["waves"]):
             spawn.append(f"execute if score {wave} matches {j+1} run " +
                          message(f"Wave / 공격 {j+1}/{p['waves']}", players))
+        prefix = "execute "
+        if final_enemy:
+            spawn.append(f"execute if score {wave} matches {p['waves']} positioned {xyz((x-18,y,z-18))} "
+                         f"summon {final_enemy} run tag @s add {unit}")
+            prefix += f"unless score {wave} matches {p['waves']} "
         for j in range(min(p["party"],8)):
             a, b = (18 if j%2 else -18), (18 if j%4<2 else -18)
             if j >= 4:
                 a //= 2
-            spawn.append(f"execute positioned {xyz((x+a,y,z+b))} summon minecraft:husk run tag @s add {unit}")
+            spawn.append(f"{prefix}positioned {xyz((x+a,y,z+b))} summon minecraft:husk run tag @s add {unit}")
         # Do not award a wave if the world rejected every summon.
-        spawn.append(f"execute unless entity {foes} run scoreboard players remove {wave} 1")
+        spawn.append(f"execute {absent} run scoreboard players remove {wave} 1")
         g.f[f"win/{i}"].extend([message("Cleared / 방어 성공", players), f"function mcagent:finish/{i}"])
         g.f[f"finish/{i}"].extend([f"scoreboard players set {wave} 0", f"scoreboard players set {rest} 10",
                                    f"scoreboard players set {elapsed} 0", teleport(HOME, players)])
@@ -529,9 +542,9 @@ def battles(g):
                 "run function mcagent:depart"])
 
 
-@lru_cache(maxsize=16)
-def _render(raw):
-    spec = catalog.validate(json.loads(raw))
+def assemble(spec, final_enemy=None):
+    """Start a fresh function graph. Never mutate the cached Vanilla pack."""
+    catalog.validate(spec)
     name = spec["preset"]
     require(name in catalog.SCENARIOS, "unknown gameplay preset")
     major, pack = questpack.metadata(resolve(spec["minecraft_version"]), catalog.PRESETS[name]["name"])
@@ -554,9 +567,15 @@ def _render(raw):
         if "days" in g.p:
             cycles(g)
         if name in scenarios.WAVES:
-            waves(g)
+            waves(g, final_enemy)
         if name in scenarios.BATTLES:
             battles(g)
+    return g, major, pack
+
+
+@lru_cache(maxsize=16)
+def _render(raw):
+    g, major, pack = assemble(json.loads(raw))
     return tuple(g.finish(major, pack).items())
 
 

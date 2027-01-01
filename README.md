@@ -16,7 +16,7 @@
 
 Run `python -B -m mcagent catalog` to list the local presets and `python -B -m mcagent catalog farmstead` to print one template. The [format 2 guide](docs/map-presets.md) explains the site and capacity checks. Earlier maps keep their original approval digests.
 
-The [map editor](https://protocol314.github.io/MC-Agent-Server/?lang=en#example) offers **36 managed Vanilla maps**. All follow the same review and deployment steps. The [24 gameplay presets](docs/vanilla-scenarios.md) include sky islands, farms, mines, team games and travel within one world. Choose **Open as Vanilla map** in the [operations planner](https://protocol314.github.io/MC-Agent-Server/?lang=en#scenarios) to copy a scenario's settings into a fresh deployment file. Paper plugins, custom mod mechanics, proxy transfers and external economies require separate integrations.
+The [map editor](https://protocol314.github.io/MC-Agent-Server/?lang=en#example) offers **36 managed Vanilla maps**. All follow the same review and deployment steps. The [24 gameplay presets](docs/vanilla-scenarios.md) include sky islands, farms, mines, team games and travel within one world. Choose **Open as Vanilla map** in the [operations planner](https://protocol314.github.io/MC-Agent-Server/?lang=en#scenarios) to copy a scenario's settings into a fresh deployment file. For optional economy plugins, modded bosses and proxy routing, [preview an external installation](#external-server-setup).
 
 | Server | Example | What you can check offline |
 | --- | --- | --- |
@@ -147,6 +147,19 @@ Use `my-city.json` in **both** the preview and deploy commands. Check for skippe
 | `protected_chunks` | Boxes `[x0, z0, x1, z1]` in chunks. Include the start and exclude the end. Keep the [quest route](docs/server-types.md#play-the-quest) clear. |
 
 Omit `size`, `features` and `protected_chunks` for survival. Use `deploy` directly for both survival and quest so the installer sets up the correct world and game mode.
+
+## External server setup
+
+All 24 operations designs have an optional [external installation](docs/extensions.md). For example, prepare a Paper chest market, a Fabric boss fight or a Velocity hub. **1.20.1 and 26.3** have a pinned set for every design. Other releases depend on the chosen components. The website shows available versions, including test builds, next to the JSON.
+
+```sh
+python -B -m mcagent extensions market_district
+python -B -m mcagent extension-install examples/market_district.json ../market-server --version 26.3 --dry-run
+python -B -m mcagent extension-install examples/guardian_raid.json ../raid-server --version 1.20.1 --dry-run
+python -B -m mcagent extension-install examples/designs/build_hub.review.json ../hub-network --version 26.3 --dry-run
+```
+
+Review the files, addresses, memory and disk budget. Only the operator can substitute `--approve EXTENSION_SHA256` for `--dry-run` in a private terminal. This fetches the pinned runtime and components, prepares the map and writes local settings and start scripts in a new directory. Verify the pristine files with `extension-check` before editing them. EULA acceptance, first start, allowlisting, testing and backups are separate operator steps.
 
 ## Rehearse server operations
 
