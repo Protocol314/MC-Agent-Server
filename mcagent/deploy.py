@@ -1,6 +1,6 @@
 """Join the reviewed Vanilla profile, first installation and private service handoff."""
-from . import daemon, profiles, runtime, server
-from .job import digest, require
+from . import catalog, daemon, profiles, runtime, server
+from .job import require
 from .versions import city_release
 from .world import generator
 
@@ -10,9 +10,12 @@ def deploy(home, spec, args):
     if args.dry_run:
         design = generator.design(spec)
         checks = runtime.preflight(home, spec["seed"], args.port, args.rcon_port, spec)
-        return {"dry_run": True, **checks, **design}
+        return {"dry_run": True, **checks, **design,
+                "blockers": checks["blockers"] + design.get("blockers", [])}
 
-    require(args.approve == digest(spec), "review --dry-run then supply --approve CITY_SHA256")
+    issues = catalog.blockers(spec)
+    require(not issues, ", ".join(issues))
+    require(args.approve == catalog.approval(spec), "review --dry-run then supply --approve CITY_SHA256")
     require(args.accept_eula, "review https://www.minecraft.net/en-us/eula and explicitly pass --accept-eula")
     profile = city_release(spec)
     natural = spec.get("server_type") == "survival"

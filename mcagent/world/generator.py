@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 from contextlib import nullcontext
 
 from tools.check_plan import load_plan
-from .. import backup, profiles, runtime, server
+from .. import backup, catalog, profiles, runtime, server
 from ..job import coordinates, digest, require
 from ..versions import city_release
 from . import writer
@@ -17,9 +17,14 @@ FEATURES = {"mountains", "river", "roads", "houses", "market", "castle"}
 
 def specification(path):
     require(path.is_file() and path.stat().st_size < 65536, "expected a small deployment JSON file")
-    spec = load_plan(path)
+    try:
+        spec = load_plan(path)
+    except RecursionError:
+        raise ValueError("deployment JSON nesting is too deep") from None
     require(isinstance(spec, dict) and "mode" not in spec and "schema_version" not in spec,
             "expected a deployment configuration, keep work plans out of deploy")
+    if "deployment_format" in spec:
+        return catalog.validate(spec)
     kind = spec.get("server_type", "flat")
     require("server_type" not in spec or kind in ("survival", "quest"), "invalid server_type")
     required = {"seed"}
@@ -71,6 +76,8 @@ def regions(spec):
 
 def design(spec):
     from .terrain import districts
+    if "deployment_format" in spec:
+        return catalog.review(spec)
     profile = city_release(spec)
     result = {"version": profile.version, "city_sha256": digest(spec), "backup_hours": spec["backup_hours"],
               **profiles.description(spec, profile)}
@@ -156,7 +163,8 @@ def _candidate(home, source, revision):
 def generate(home, spec, approval, workers):
     from .survey import survey
 
-    require(approval == digest(spec), "approve the reviewed city digest")
+    require(not catalog.blockers(spec), "unsupported map for generation")
+    require(approval == catalog.approval(spec), "approve the reviewed city digest")
     require(spec.get("server_type") != "survival", "natural terrain is managed by Vanilla, use deploy")
     require(1 <= workers <= 8, "choose 1..8 workers")
     source = runtime.selected(home)

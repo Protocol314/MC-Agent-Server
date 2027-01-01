@@ -1,0 +1,14 @@
+{
+  "deployment_format": 2,
+  "preset": "farmstead",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "build_areas": [
+    {"id": "east_field", "origin": [39, -25], "width": 51, "depth": 51}
+  ],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "options": {"beds_per_side": 2},
+  "backup_hours": 12
+}

@@ -39,6 +39,8 @@ def arguments(argv):
         return commands.add_parser(name, help=help_text, description=help_text, allow_abbrev=False)
 
     command("demo", "Rehearse the two-post example offline")
+    catalog = command("catalog", "List local map presets or print the exact JSON for a preset")
+    catalog.add_argument("preset", nargs="?", help="preset ID from the catalog")
     pack = command("modpack", "Read Minecraft and loader versions from a local modpack manifest offline")
     pack.add_argument("path", type=Path, help="CurseForge ZIP, Modrinth .mrpack or extracted manifest JSON")
     setup = command("modpack-install", "Preview or install server mods and overrides into a new directory")
@@ -79,13 +81,13 @@ def arguments(argv):
     install.add_argument("--rcon-port", type=int, default=25575)
     install.add_argument("--dry-run", action="store_true", help="inspect requirements without writing or connecting")
     generate = command("generate", "Stage a flat-world map on a stopped, unused matching installation")
-    deploy = command("deploy", "Deploy a private Vanilla city, village, survival or quest server")
+    deploy = command("deploy", "Review a map or deploy an eligible private Vanilla server")
     deploy.add_argument("--accept-eula", action="store_true", help="accept https://www.minecraft.net/en-us/eula")
     deploy.add_argument("--port", type=int, default=25565)
     deploy.add_argument("--rcon-port", type=int, default=25575)
     for city in (generate, deploy):
         city.add_argument("city", type=Path, metavar="MAP.json",
-                          help="deployment config in examples/ (city, village, survival or quest JSON)")
+                          help="deployment config from the local map catalog or editor")
         city.add_argument("--version", choices=RELEASES,
                           help="override the map version for this command and its approval digest")
         city.add_argument("--workers", type=int, default=2)
@@ -252,6 +254,10 @@ def _pack_command(args):
 
 
 def run(args):
+    if args.action == "catalog":
+        from .catalog import listing, template
+        print(encode(listing() if args.preset is None else template(args.preset)))
+        return
     if args.action in ("modpack", "modpack-install", "modpack-check", "modpack-verify", "modpack-log"):
         return _pack_command(args)
     if args.action == "daemon":
@@ -282,6 +288,8 @@ def run(args):
         spec = specification(args.city)
         if args.version is not None:
             spec["minecraft_version"] = args.version
+        if "deployment_format" in spec:
+            require(args.action == "deploy", "use deploy for a format 2 map")
         if args.action == "deploy":
             from .deploy import deploy
             print(encode(deploy(runtime.managed_home(), spec, args)))

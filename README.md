@@ -14,6 +14,8 @@
 
 ## Server types
 
+Run `python -B -m mcagent catalog` to list the local presets and `python -B -m mcagent catalog farmstead` to print one template. The [format 2 guide](docs/map-presets.md) explains which designs can be staged. Earlier maps keep their original approval digests.
+
 | Server | Example | What you can check offline |
 | --- | --- | --- |
 | City | [River city](examples/city.json) | Preview a 1,024 × 1,024 map with roads, housing, a market and a castle. |
