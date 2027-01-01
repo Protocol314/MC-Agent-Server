@@ -161,7 +161,7 @@
       check(2*Math.max(Math.abs(x), Math.abs(z))+2 <= n,'play_border','spawn');
       for (const [a,b,c,d] of boxes)
         check(2*Math.max(x-a,z-b,c-x,d-z)<=n,'play_border','build_areas');
-      planOnly = true;
+      planOnly = n!==10000 || x!==0 || z!==0 || !registry.dimension_borders.includes(spec.minecraft_version);
     }
     const big = totals.chunks > registry.limits.chunks || (spec.build_areas || [])
       .some(d=>Math.max(d.width,d.depth) > registry.limits.side);

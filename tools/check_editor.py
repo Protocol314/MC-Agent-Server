@@ -113,6 +113,12 @@ def check_views(page):
     require(len(displayed()["build_areas"]) == 2, "new plot")
     page.locator("[data-section=border] summary").click()
     page.locator("[data-section=border] button").click()
+    ready()
+    require(displayed()["play_border"]["side_blocks"]==10000 and
+            "--private-trial" in page.locator(".deploy-command").text_content(), "border trial")
+    page.check("input[value='1.20.1']")
+    require(displayed()["review_only"] and page.locator(".map-commands").is_hidden(), "version hold")
+    page.check("input[value='26.4.1']")
     page.fill("[data-field=side_blocks]","400000")
     ready()
     require(displayed().get("review_only") and page.locator(".map-commands").is_hidden(), "border hold")

@@ -110,6 +110,8 @@ By default the server listens on `127.0.0.1:25565` with an empty allowlist. Keep
 
 ## Customize the map
 
+For format 2, the [capacity and recovery guide](docs/generation-trials.md) covers a 10,000-block private border, per-region checkpoints, delayed backups and a separate 8,192-square memory experiment. The production side limit stays at 4,096.
+
 Open [Design your map](https://protocol314.github.io/MC-Agent-Server/?lang=en#example). Browse 12 presets by goal. Each keeps a separate in-memory draft, including its Minecraft version, until the page closes. Reset restores only the selected preset. Choose **Import JSON** to reopen a local file under 64 KiB. No upload is needed.
 
 The original four profiles keep their deployment format. Set the seed and backup interval, change survival difficulty, or customize the size and features of flat maps. The original flat templates protect four chunks at the center by default. Review protection before editing. For [eight private trials](docs/map-presets.md#private-trials), choose rectangular sites, adjust plot or district parameters, connect roads, or design a course. The editor displays the server mode and trial status independently of the selected version.

@@ -60,17 +60,34 @@ globalThis.MCMapSpace = (() => {
     };
   }
 
+  function budget(spec, totals=summary(spec)) {
+    const {reserve, sectors}=globalThis.MCMapCatalog.limits;
+    const {chunks, regions}=totals;
+    const growth=4096*sectors*chunks + 8192*regions;
+    const temporary=chunks ? 8192+4096*sectors*Math.min(chunks,1024) : 0;
+    let border_chunks=0;
+    if (spec.play_border) {
+      const {center:[x,z],side_blocks:n}=spec.play_border;
+      border_chunks=area([project([2*x-n,2*z-n,2*x+n,2*z+n],32)]);
+    }
+    return {free_required_mb:Math.ceil((reserve + 3*growth + temporary)/1048576),border_chunks};
+  }
+
   function show(node, spec) {
     node.hidden = !spec;
     if (!spec) return;
     const totals = summary(spec);
+    if (spec.deployment_format) Object.assign(totals,budget(spec,totals));
     for (const slot of node.querySelectorAll('[data-metric]')) {
       const key = slot.dataset.metric;
       const value = totals[key];
+      const hide = value===undefined || key==='border_chunks' && !spec.play_border;
+      slot.hidden=slot.previousElementSibling.hidden=hide;
+      if (hide) continue;
       slot.textContent = key === 'minimum_bytes'
         ? (value / 1048576).toLocaleString('en-US', {maximumFractionDigits:3}) + ' MiB'
         : value.toLocaleString('en-US');
     }
   }
-  return {summary, show};
+  return {summary, budget, show};
 })();

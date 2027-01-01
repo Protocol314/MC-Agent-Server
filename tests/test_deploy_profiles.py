@@ -48,7 +48,11 @@ class DeploymentProfiles(unittest.TestCase):
         self.mock(runtime, "world_files", side_effect=self.files)
         self.mock(backup, "copy_release", side_effect=self.candidate)
         self.mock(generator, "build", side_effect=lambda task: (task[1:], None))
-        self.region = self.mock(writer, "replace_region", return_value={"region": "fixture"})
+        def mock_write(*args, **kwargs):
+            if "prepare" in kwargs:
+                kwargs["prepare"]({"region": "f"*64}, 12288)
+            return {"region": "f"*64}
+        self.region = self.mock(writer, "replace_region", side_effect=mock_write, return_value={"region":"f"*64})
 
     def mock(self, module, name, **options):
         return self.enterContext(patch.object(module, name, **options))
@@ -64,7 +68,7 @@ class DeploymentProfiles(unittest.TestCase):
         if not root.exists():
             return {}
         overworld = root / city_release(self.quest).overworld
-        result = {(overworld / "region" / f"r.{x}.{z}.mca").relative_to(root).as_posix(): "fixture"
+        result = {(overworld / "region" / f"r.{x}.{z}.mca").relative_to(root).as_posix(): "f"*64
                   for x, z in generator.regions(self.quest)}
         for path in root.rglob("*"):
             if path.is_file():
@@ -86,6 +90,34 @@ class DeploymentProfiles(unittest.TestCase):
         self.assertEqual(settings["quest_pack_sha256"], preview["quest_pack"]["sha256"])
         self.assertEqual(len(result["quest_pack"]["files"]), 12)
         self.command.assert_any_call("datapack list enabled")
+
+    def test_three_dimension_border_is_pinned_and_restored_together(self):
+        from mcagent.border import PILOT
+        spec = dict(catalog.template("wild_no_structures"), play_border=PILOT)
+        self.command.side_effect = [
+            "Nothing changed. The world border is already centered there",
+            "The world border is currently 59999968 block(s) wide",
+            "Set the world border to 10000 blocks wide",
+            "The world border is currently 10000 block(s) wide"]*3 + [
+            "The world border is currently 10000 block(s) wide"]*3
+        result = self.simulate(spec)
+        state = runtime.read(self.active)
+        self.assertEqual(state["play_border"],PILOT)
+        self.assertEqual(state["border_observation"]["observed_side_blocks"],10000)
+        settings = backup.manifest(self.home,result["backup"])["settings"]
+        self.assertEqual(settings["play_border"],PILOT)
+        with (patch.object(backup,"manifest",return_value={"settings":dict(settings,play_border=None)}),
+              self.assertRaisesRegex(ValueError,"border differs")):
+            runtime.lifecycle(self.home, "restore", result["backup"])
+
+    def test_unconfirmed_private_border_fails_closed(self):
+        from mcagent.border import PILOT
+        spec = dict(catalog.template("wild_no_structures"), play_border=PILOT)
+        self.command.return_value = ""
+        with self.assertRaisesRegex(ValueError, "border center"):
+            self.simulate(spec)
+        self.assertEqual(runtime.read(self.active)["state"],"held")
+        self.stop.assert_called_once()
 
     def test_farm_trial_retains_preset_and_protection_on_backup(self):
         self.quest = catalog.template("farmstead")

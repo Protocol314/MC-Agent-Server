@@ -50,8 +50,15 @@ def preflight(home, seed, port, rcon_port, city=None, *, version=DEFAULT):
     blockers = []
     if not -(2**63) <= seed < 2**63:
         blockers.append("invalid world seed")
-    if info["disk_free_mb"] < 4096:
-        blockers.append("installation requires 4 GiB free")
+    minimum = 4096
+    if city and "deployment_format" in city:
+        from .capacity import estimate
+        minimum = estimate(city)["free_required_mb"]
+        if (home / "generation.held.json").exists():
+            blockers.append("generation quarantined, reconcile the private candidate")
+    if info["disk_free_mb"] < minimum:
+        blockers.append("installation requires 4 GiB free" if minimum == 4096 else
+                        f"installation and recovery require at least {minimum} MiB free")
     if info["available_mb"] < 2048:
         blockers.append("installation requires 2 GiB available memory")
     try:
@@ -73,9 +80,17 @@ def preflight(home, seed, port, rcon_port, city=None, *, version=DEFAULT):
         elif city and stage == "new" and state["seed"] == seed:
             from .world.generator import revision_for
             progress = home / "generation.json"
-            if progress.exists() and (catalog.kind(city) == "survival"
-                                      or read(progress)["revision"] != revision_for(state, city)):
-                blockers.append("different generation in progress, resume with the original city")
+            if progress.exists():
+                try:
+                    checkpoint = read(progress)
+                    require(isinstance(checkpoint,dict) and "revision" in checkpoint, "invalid checkpoint")
+                    if "deployment_format" in city:
+                        require(checkpoint.pop("seal",None) == digest(checkpoint), "bad generation seal")
+                    if (catalog.kind(city) == "survival" or
+                            checkpoint["revision"] != revision_for(state,city)):
+                        blockers.append("different generation in progress, resume with the original city")
+                except (OSError,ValueError,RecursionError):
+                    blockers.append("generation checkpoint damaged, reconcile the private candidate")
         elif not ((stage == "initializing" and state["seed"] == seed)
                   or (city and stage == "generated" and state["city_sha256"] == catalog.approval(city))):
             blockers.append("managed installation exists, inspect mcagent status")
@@ -90,7 +105,7 @@ def preflight(home, seed, port, rcon_port, city=None, *, version=DEFAULT):
     return {"version": profile.version, "data_version": profile.data_version, "protocol": profile.protocol,
             "java": profile.java, "java_source": java, "server_sha256": profile.sha256,
             "health_probe": "tick_query" if profile.has_tick_query else "gametime",
-            "min_free_mb": 4096, "min_available_mb": 2048, "capacity": info,
+            "min_free_mb": minimum, "min_available_mb": 2048, "capacity": info,
             "blockers": blockers}
 
 
@@ -215,11 +230,22 @@ def install(home, *, seed, port, rcon_port, accept_eula, version=DEFAULT, spec=N
         store(home / "active.json", {"release": release.name, "version": version,
                                      "state": "initializing", "seed": seed, **settings})
     server.start(home, release)
-    server.stop(home, release)
+    try:
+        if "play_border" in settings:
+            from .border import observe
+            observe(release,profile,settings["play_border"],initialize=True)
+    except (ValueError, OSError, RuntimeError, KeyboardInterrupt):
+        store(home / "active.json", {**read(home / "active.json"), "state":"held","desired":"stopped"})
+        raise
+    finally:
+        server.stop(home, release)
     if settings.get("server_type") == "survival":
         from .world.survey import survey
         options = {k: settings[k] for k in ("generate_structures",) if k in settings}
-        survey(release / "world", seed, profile, natural=True, **options)
+        result = survey(release / "world", seed, profile, natural=True, **options)
+        if "play_border" in settings:
+            x,_,z = result["spawn"]
+            require(max(abs(x),abs(z)) < 4998, "spawn too close to the private border")
     pristine = world_digest(release)
     state = {"release": release.name, "version": version, "state": "new", "seed": seed, **settings}
     baseline = backup.backup(home, release, state=state)
@@ -312,12 +338,15 @@ def launch(home, release):
         profiles.verify_quest(release / "world", state.get("quest_pack_sha256"))
     try:
         server.start(home, release)
+        if "play_border" in state:
+            from .border import observe
+            state["border_observation"] = observe(release,profile,state["play_border"])
         if first_start:
             _observe_spawn(release, state["spawn_block"], profile)
         if quest:
             profiles.observe_quest(release)
     except (ValueError, OSError, RuntimeError, KeyboardInterrupt):
-        if first_start or quest or (state["state"] == "new" and state.get("server_type") == "survival"):
+        if first_start or quest or "play_border" in state or (state["state"] == "new" and state.get("server_type") == "survival"):
             state.update(state="held", desired="stopped")
             store(home / "active.json", state)
             server.stop(home, release)
@@ -344,6 +373,7 @@ def snapshot(home, release):
         server.stop(home, release)
     try:
         backup_id = backup.backup(home, release, state=state)
+        backup.verify_backup(home, backup_id)
         state.update(last_backup=backup_id, backed_up_at=int(time.time()))
         store(home / "active.json", state)
         return backup_id
@@ -370,6 +400,7 @@ def lifecycle(home, action, backup_id=None):
         return {"backup": snapshot(home, release)}
     elif action == "restore":
         from .world.survey import level_data
+        started = time.monotonic()
 
         require(server.process(home, release) is None, "stop before restoring")
         require(not (home / "watch.json").exists(), "reconcile and unwatch before restoring")
@@ -380,6 +411,7 @@ def lifecycle(home, action, backup_id=None):
         require(settings.get("server_type") == current.get("server_type"),
                 "backup deployment profile differs from installation")
         if "deployment_format" in current or "deployment_format" in settings:
+            require(settings.get("play_border")==current.get("play_border"), "backup border differs")
             keys = ("deployment_format", "preset", "preset_revision", "generator_revision",
                     "city_sha256", "generate_structures", "difficulty")
             require(all(k in current and settings.get(k) == current[k] for k in keys),
@@ -394,11 +426,22 @@ def lifecycle(home, action, backup_id=None):
         if settings.get("server_type") == "quest":
             profiles.verify_quest(restored / "world", settings["quest_pack_sha256"])
         store(home / "active.json", {**settings, "release": restored.name, "previous": release.name,
+                                     "restore_seconds": round(time.monotonic()-started,3),
                                      "baseline": backup_id, "state": "restored", "desired": "stopped"})
         return {"restored": restored.name, "previous": release.name, "state": "stopped"}
     else:
         raise ValueError("unknown lifecycle action")
     return {"release": release.name, "state": "stopped" if action == "stop" else "running"}
+
+
+def backup_status(state, now, queue_due=None):
+    last = state.get("backed_up_at")
+    interval = 3600 * state.get("backup_hours",24)
+    due = last + interval if last is not None else queue_due
+    delay = max(0,now-due) if due is not None else None
+    return {"last_success":last,"due":due,"interval_seconds":interval,"delay_seconds":delay,
+            "needs_attention":due is None or now >= due,
+            "action":"schedule an empty maintenance window" if due is None or now >= due else "scheduled"}
 
 
 def status(home):
@@ -409,6 +452,9 @@ def status(home):
     state = read(home / "active.json")
     return {"release": release.name, "version": state.get("version", LEGACY), "stage": state["state"],
             **{key: state[key] for key in ("server_type", "difficulty", "preset", "preset_revision",
-                                           "generate_structures") if key in state},
+                                           "generate_structures","play_border","border_observation",
+                                           "restore_seconds") if key in state},
             "backup": state.get("last_backup", state.get("baseline")),
+            "backup_schedule":backup_status(state,int(time.time())),
+            "generation_held": (home / "generation.held.json").exists(),
             "pid": proc.pid if proc else None, "running": proc is not None, **capacity(home)}

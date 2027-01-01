@@ -29,6 +29,7 @@ def listing():
               "survival_difficulties": len(SCHEMA["properties"]["difficulty"]["enum"]),
               "static_combinations": stages, "bundled_runtime_observations": 0}
     return {"presets": PRESETS, "versions": {v: p.java for v, p in RELEASES.items()},
+            "dimension_borders": [v for v, p in RELEASES.items() if p.has_dimension_borders],
             "checks": checks, "counts": counts}
 
 
@@ -90,13 +91,16 @@ def blockers(spec):
         except ValueError as exc:
             issues.append(str(exc))
     if "play_border" in spec:
-        issues.append("requested border is a planning estimate only")
+        from .border import supported
+        if not supported(spec):
+            issues.append("planning only: a centered 10000 border needs Java Edition 1.21.9 or newer")
     if PRESETS[spec["preset"]]["stage"] == "design":
         issues.append("design only: this preset cannot install or start a server")
     return issues
 
 
 def review(spec):
+    from . import capacity
     from .profiles import description
     from .world import space
     from .world.layout import compile_layout
@@ -110,6 +114,7 @@ def review(spec):
     return {"version": spec["minecraft_version"], "backup_hours": spec["backup_hours"],
             **space.scope(spec).summary(), "districts": layout.landmarks if layout else [],
             "walk_samples": layout.walk_steps if layout else 0, "play_border": spec.get("play_border"),
+            "border_geometry": capacity.geometry(spec), "disk_budget": capacity.estimate(spec),
             **description(spec, city_release(spec)),
             "deployment_format": 2, "preset": spec["preset"], "preset_revision": spec["preset_revision"],
             "stage": PRESETS[spec["preset"]]["stage"], "generator_revision": GENERATOR_REVISION,

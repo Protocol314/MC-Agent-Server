@@ -27,6 +27,10 @@ class VanillaRelease:
         return self.data_version >= 4080  # 1.21.2
 
     @property
+    def has_dimension_borders(self):
+        return self.data_version >= 4554  # 1.21.9
+
+    @property
     def has_spawn_compound(self):
         return self.data_version >= 4554  # 1.21.9
 

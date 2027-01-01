@@ -14,6 +14,7 @@ def identity(spec):
     if spec and "deployment_format" in spec:
         kind = catalog.kind(spec)
         return {"deployment_format": 2, "preset": spec["preset"], "preset_revision": spec["preset_revision"],
+                **({"play_border": spec["play_border"]} if "play_border" in spec else {}),
                 "generator_revision": catalog.GENERATOR_REVISION, "server_type": kind,
                 "difficulty": spec.get("difficulty", "peaceful" if kind == "quest" else "normal"),
                 "generate_structures": spec.get("generate_structures", False),
@@ -30,7 +31,8 @@ def identity(spec):
 
 def matches(state, spec):
     fields = identity(spec)
-    return state.get("deployment_format") == fields.get("deployment_format") and (
+    return state.get("play_border") == fields.get("play_border") and (
+        state.get("deployment_format") == fields.get("deployment_format")) and (
         state.get("server_type") == fields.get("server_type")) and all(
         state.get(key) == value for key, value in fields.items())
 

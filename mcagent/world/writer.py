@@ -69,7 +69,9 @@ def hashes(world, rx, rz):
     return result
 
 
-def replace_region(source, target, rx, rz, updates, *, scope=None, profile=None):
+def replace_region(source, target, rx, rz, updates, *, scope=None, profile=None,
+                   prepare=None, temp_dir=None):
+    prepared = []
     for original, output in zip(region_paths(source, rx, rz), region_paths(target, rx, rz)):
         blocks = output.parent.name == "region"
         if not blocks and not original.exists():
@@ -90,13 +92,22 @@ def replace_region(source, target, rx, rz, updates, *, scope=None, profile=None)
                 records[index] = (0, b"\x02" + payload)
             else:
                 records.pop(index, None)
+        encoded = serialize(records)
+        require(parse(encoded) == records, "region serialization mismatch")
+        prepared.append((output, encoded, records))
+    planned = {p.parent.name: hashlib.sha256(data).hexdigest() for p, data, _ in prepared}
+    if prepare:
+        prepare(planned, sum(len(data) for _, data, _ in prepared))
+    for output, encoded, records in prepared:
+        blocks = output.parent.name == "region"
         output.parent.mkdir(exist_ok=True)
-        stream = tempfile.NamedTemporaryFile(dir=target.parent, delete=False)
+        stream = tempfile.NamedTemporaryFile(dir=temp_dir or target.parent, prefix="mcagent-region-", delete=False)
         try:
             with stream:
-                stream.write(serialize(records))
+                stream.write(encoded)
                 stream.flush()
                 os.fsync(stream.fileno())
+            require(Path(stream.name).read_bytes() == encoded, "temporary region read-back mismatch")
             os.replace(stream.name, output)
         finally:
             Path(stream.name).unlink(missing_ok=True)
@@ -105,4 +116,6 @@ def replace_region(source, target, rx, rz, updates, *, scope=None, profile=None)
         if blocks:
             for index in updates:
                 require(zlib.decompress(observed[index][1][1:]), "empty chunk")
-    return hashes(target, rx, rz)
+    actual = hashes(target, rx, rz)
+    require(planned == actual, "published region hashes differ")
+    return actual

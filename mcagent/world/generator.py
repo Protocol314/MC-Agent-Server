@@ -2,6 +2,8 @@
 import re
 import shutil
 import zlib
+from functools import lru_cache
+from struct import pack
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import nullcontext
@@ -94,14 +96,37 @@ def design(spec):
             "districts": districts(spec)}
 
 
+@lru_cache(maxsize=8)
+def _flat_parts(profile):
+    """Share the validated body only when every column is the pristine flat constant."""
+    from .anvil import INT, _tag, chunk
+    from .terrain import BLOCKS, FLAT
+    from .validator import validate_chunk
+    data = [FLAT] * 256
+    raw = chunk(0, 0, data, BLOCKS, profile)
+    validate_chunk(raw, 0, 0, data, BLOCKS, profile)
+    # Positions are the only varying fields. Reject any future ambiguous encoding.
+    tags = [_tag(INT, name, b"") for name in ("xPos", "zPos")]
+    require(all(raw.count(tag) == 1 for tag in tags), "non-unique coordinate tag")
+    x, z = (raw.index(tag)+len(tag) for tag in tags)
+    require(x+4 < z and raw[x:x+4] == raw[z:z+4] == bytes(4), "invalid coordinate offsets")
+    return raw[:x], raw[x+4:z], raw[z+4:]
+
+
 def build(task):
     from .anvil import chunk
-    from .terrain import BLOCKS, columns
+    from .terrain import BLOCKS, FLAT, columns
     from .validator import validate_chunk
 
     spec, cx, cz = task
     profile = city_release(spec)
     data = columns(spec, cx, cz)
+    if "deployment_format" in spec and len(data) == 256 and all(c is FLAT for c in data):
+        require(all(type(n) is int and -1_875_000 <= n < 1_875_000 for n in (cx, cz)),
+                "chunk outside Overworld")
+        start, middle, tail = _flat_parts(profile)
+        raw = start + pack(">i", cx) + middle + pack(">i", cz) + tail
+        return writer.slot(cx, cz), zlib.compress(raw, 4)
     raw = chunk(cx, cz, data, BLOCKS, profile)
     validate_chunk(raw, cx, cz, data, BLOCKS, profile)
     water = BLOCKS.index("water")
@@ -190,18 +215,42 @@ def generate(home, spec, approval, workers):
     spawn_block = crossing_block(spec)
     areas = regions(spec)
     revision = revision_for(state, spec)
-    candidate, progress = _candidate(home, source, revision)
+    journal = None
+    if "deployment_format" in spec:
+        from .. import capacity
+        from .journal import Journal
+        baseline_bytes = sum((initial / path).stat().st_size for path in expected)
+
+        def check_room(temporary):
+            capacity.require_available(spec, (shutil.disk_usage(home).free-temporary)//capacity.MIB,
+                                       baseline_bytes=baseline_bytes)
+
+        check_room(0)
+        journal = Journal(home, source, revision, areas)
+        candidate, progress = journal.candidate, journal.data
+    else:
+        candidate, progress = _candidate(home, source, revision)
     target = candidate / "world"
     require(target.resolve() == target, "invalid candidate world")
     original = initial / profile.overworld
     destination = target / profile.overworld
     require(destination.resolve() == destination and destination.is_dir(), "invalid candidate Overworld")
     require(server.process(home, candidate) is None, "candidate in use")
-    done = progress["completed"]
+    done = {} if journal else progress["completed"]
     with (ProcessPoolExecutor(workers) if workers > 1 else nullcontext()) as pool:
         for (rx, rz), coords in areas.items():
             key = f"{rx},{rz}"
-            if key in done:
+            if journal:
+                before = {p.parent.name: expected[p.relative_to(initial).as_posix()]
+                          for p in writer.region_paths(original,rx,rz)
+                          if p.relative_to(initial).as_posix() in expected}
+                if writer.hashes(original,rx,rz) != before:
+                    journal.quarantine()
+                if journal.check(key, before, writer.hashes(destination,rx,rz)):
+                    done[key] = progress["completed"][key]["after"]
+                    continue
+                check_room(0)
+            elif key in done:
                 require(writer.hashes(destination, rx, rz) == done[key], "checkpoint changed")
                 continue
             require(shutil.disk_usage(home).free > 256 << 20, "low disk, generation paused")
@@ -209,20 +258,34 @@ def generate(home, spec, approval, workers):
             pairs = pool.map(build, tasks, chunksize=8) if pool else map(build, tasks)
             updates = dict(pairs)
             require(len(updates) == len(coords), "incomplete proposal batch")
-            guard = {"scope": areas, "profile": profile} if "deployment_format" in spec else {}
-            done[key] = writer.replace_region(original, destination, rx, rz, updates, **guard)
-            runtime.store(home / "generation.json", progress)
+            if journal:
+                done[key] = journal.write(original, destination, rx, rz, updates, scope=areas,
+                                          profile=profile, before=before, check_room=check_room)
+            else:
+                done[key] = writer.replace_region(original, destination, rx, rz, updates)
+                runtime.store(home / "generation.json", progress)
     for rx, rz in areas:
         for store, checksum in done[f"{rx},{rz}"].items():
             path = destination / store / f"r.{rx}.{rz}.mca"
             expected[path.relative_to(target).as_posix()] = checksum
-    require(runtime.world_digest(source) == state["pristine"], "source changed during generation")
+    source_unchanged = runtime.world_digest(source) == state["pristine"]
+    if journal and not source_unchanged:
+        journal.quarantine()
+    require(source_unchanged, "source changed during generation")
     settings = profiles.identity(spec)
     if catalog.kind(spec) == "quest":
         settings["quest_pack_sha256"] = profiles.stage_quest(target, profile, expected, spec)
     world_sha256 = digest(expected)
-    require(runtime.world_digest(candidate) == world_sha256, "candidate changed outside verified regions")
-    require(survey(target, spec["seed"], profile) == observed, "candidate metadata changed")
+    candidate_unchanged = runtime.world_digest(candidate) == world_sha256
+    if journal and not candidate_unchanged:
+        journal.quarantine()
+    require(candidate_unchanged, "candidate changed outside verified regions")
+    try:
+        require(survey(target, spec["seed"], profile) == observed, "candidate metadata changed")
+    except ValueError:
+        if journal:
+            journal.quarantine()
+        raise
     result = {"release": candidate.name, "previous": source.name, "state": "generated", "version": profile.version,
               "city_sha256": approval, "backup_hours": spec["backup_hours"],
               "protected_chunks": spec["protected_chunks"],

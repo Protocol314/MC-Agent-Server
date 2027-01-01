@@ -60,6 +60,8 @@ With Playwright and Chrome installed, run `python -B tools/check_editor.py --sam
 
 ## Footprints
 
+See [capacity and recovery](generation-trials.md) for the centered 10,000-block private border, its supported versions and the larger in-memory experiments.
+
 Use the browser controls or import a local JSON file. Area centers use `origin + floor(length / 2)` on each axis. For odd lengths the center block is the middle column. Protective boxes use chunk coordinates with exclusive upper ends. Changing a district name also updates road references. Original city and village inputs share the same untagged format. When importing an unlabelled flat map the editor uses the file name, then the dimensions and features to select a tab. This leaves the input geometry intact.
 
 The shipped [read-only catalog](../assets/map-catalog.js) contains validated examples, bounded schema fields and building surfaces exported by [the catalog builder](../tools/build_catalog.py). Run `python -B tools/build_catalog.py` after changes and `python -B tools/build_catalog.py --check` to detect drift. The CLI always validates the file again. The website has no authority to approve it.

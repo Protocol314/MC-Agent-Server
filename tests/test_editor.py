@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mcagent import catalog
+from mcagent import catalog, capacity
 from mcagent.world import generator, space
 from mcagent.world.layout import compile_layout
 from mcagent.world.structures import BLOCKS
@@ -41,6 +41,7 @@ const results=requests.map(({raw,id,coords,versions})=>{
       return model.stringify(model.read(model.stringify(spec),id).settings);
     }):[];
     return {id:after.id,raw:model.stringify(after.settings),planOnly,totals,points,back,
+            budget:MCMapSpace.budget(settings),
             pins:map?.points,doors:map?.doors};
   } catch(e) {return {error:String(e)}}
 });
@@ -117,6 +118,7 @@ class Editor(unittest.TestCase):
             spec = json.loads(request["raw"])
             layout = compile_layout(spec)
             self.assertEqual(out["totals"],space.scope(spec).summary())
+            self.assertEqual(out["budget"]["free_required_mb"],capacity.estimate(spec)["free_required_mb"])
             self.assertEqual(out["doors"],[p for g in layout.landmarks for p in g.get("entrances", [])])
             if layout.course:
                 self.assertEqual(out["pins"],layout.course.targets)
@@ -130,6 +132,11 @@ class Editor(unittest.TestCase):
                 self.assertEqual(point["kind"]=="protected", -16 <= x < 16 and -16 <= z < 16)
 
     def test_planning_exports_and_import_failures(self):
+        trial = dict(catalog.template("wild_no_structures"),play_border={"center":[0,0],"side_blocks":10000})
+        requests = [{"raw":json.dumps(dict(trial,minecraft_version=v))} for v in catalog.RELEASES]
+        for profile, result in zip(catalog.RELEASES.values(),self.query(requests),strict=True):
+            self.assertEqual(result["planOnly"], not profile.has_dimension_borders)
+            self.assertEqual(result["totals"]["chunks"],0)
         farm = catalog.template("farmstead")
         large = dict(farm, play_border=dict(center=[0,0], side_blocks=400000))
         raw = json.dumps(farm)
@@ -145,5 +152,6 @@ class Editor(unittest.TestCase):
         first, *failures = self.query([dict(raw=json.dumps(large),coords=[[0,0]])]+
                                       [dict(raw=value) for value in invalid])
         self.assertTrue(first["planOnly"])
+        self.assertEqual(first["budget"]["border_chunks"],25000**2)
         self.assertEqual(json.loads(first["raw"]),large)
         self.assertTrue(all("error" in r for r in failures),failures)

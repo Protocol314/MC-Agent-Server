@@ -101,7 +101,7 @@ def backup(home: Path, release: Path, *, state=None) -> str:
         settings = {k: state[k] for k in ("version", "city_sha256", "backup_hours", "protected_chunks",
                                           "server_type", "difficulty", "quest_pack_sha256",
                                           "deployment_format", "preset", "preset_revision",
-                                          "generator_revision", "generate_structures")
+                                          "generator_revision", "generate_structures", "play_border")
                     if k in state}
         if ("deployment_format" in state or state["state"] in {"generated", "restored"}) and "spawn_block" in state:
             settings["spawn_block"] = state["spawn_block"]

@@ -231,7 +231,8 @@ globalThis.MCMapEditor = function (example) {
     if (v2) {
       const border=spec.play_border;
       const d=section('border',text('Play border','이동 경계')+(border?' · '+border.side_blocks:''));
-      d.append(node('small',text('Independent of generation. Large borders stay in review.','생성 구역과 별개입니다. 큰 경계는 검토용으로 보관합니다.')));
+      d.append(node('small',text('Private pilot · 10,000 centered at 0, 0 across three dimensions, 1.21.9+. Other requests stay in review.',
+        '비공개 시험은 1.21.9 이상에서 세 차원 모두 원점 중심 10,000블록을 적용합니다. 다른 설정은 검토용으로 저장합니다.')));
       if (border) {
         field(d,text('Side in blocks','한 변 (블록)'),border.side_blocks,n=>border.side_blocks=n,{min:32,key:'side_blocks'});
         pair(d,border.center,text('Center','중심'),(i,n)=>border.center[i]=n);

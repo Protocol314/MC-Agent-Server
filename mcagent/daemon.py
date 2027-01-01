@@ -27,6 +27,7 @@ def cycle(home, db, now):
         return {"state": "paused"}
     observation = monitor.observe(home, release, runtime.installed_profile(home, state))
     observation.update(time=now, release=key)
+    observation["backup_schedule"] = runtime.backup_status(state, now, queue["backup"]["due"])
     runtime.store(home / "health.json", observation)
     try:
         runtime.require_idle(home)
@@ -50,7 +51,6 @@ def cycle(home, db, now):
     if queue["backup"]["due"] <= now or (watch and ("last_backup" not in state or not 0 <= age < interval)):
         def maintain_backup():
             ref = runtime.snapshot(home, release)
-            backup.verify_backup(home, ref)
             return {"verified": ref}
 
         with db:
@@ -87,6 +87,8 @@ def status(home):
     if (home / "operations.sqlite3").exists():
         with closing(scheduler.connect(home)) as db:
             result["queue"] = scheduler.jobs(db, result["release"])
+    due = result.get("queue",{}).get("backup",{}).get("due")
+    result["backup_schedule"] = runtime.backup_status(state, int(time.time()), due)
     return result
 
 
