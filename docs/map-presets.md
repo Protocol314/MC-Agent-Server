@@ -47,7 +47,22 @@ Use `python -B -m mcagent deploy examples/courtyard_maze.json --dry-run`. In `di
 
 After a private boot the operator can check advancement loading, then walk the yellow markers in order. Pause on the lantern at each for a few seconds. Visit blue markers in any order. Return to (0, 0). Test one player reconnecting mid-route while a second starts at zero, and retry the last stop after recovery. Static route checks and simulated individual progress cannot establish in-game movement or persistence.
 
+## Browser verification
+
+The [catalog checks](../examples/catalog-checks.json) pair each example with a failing change, a reference XZ position where available and a test suite. There are ten bounded template layouts, two Vanilla-generated survival variants, six objective labels and four survival difficulties. Across 27 pinned releases, the four original presets yield 108 static combinations. The eight trials yield another 216. This count excludes gameplay or load qualifications. Use the seed lock to prevent accidental edits and the site list to zoom directly to a marker.
+
+With Playwright and Chrome installed, run `python -B tools/check_editor.py --samples 30`. It opens the checkout offline, checks English and Korean at 320, 768 and 1,440 pixels and uses temporary JSON downloads. On 2027-01-01 with headless Chrome 159.0.8154.113, Windows 11 AMD64, 16 logical CPUs and a 1,440 × 900 viewport, the 30 sample run changed seeds from 43 to 72. It measured input to canvas readiness and then a jump to detail, excluding page load and server time.
+
+| Example | Overview p50 / p95 | Detail p50 / p95 |
+| --- | --- | --- |
+| River city | 86 / 92 ms | 2 / 3 ms |
+| Three districts | 270 / 285 ms | 4 / 6 ms |
+
 ## Footprints
+
+Use the browser controls or import a local JSON file. Area centers use `origin + floor(length / 2)` on each axis. For odd lengths the center block is the middle column. Protective boxes use chunk coordinates with exclusive upper ends. Changing a district name also updates road references. Original city and village inputs share the same untagged format. When importing an unlabelled flat map the editor uses the file name, then the dimensions and features to select a tab. This leaves the input geometry intact.
+
+The shipped [read-only catalog](../assets/map-catalog.js) contains validated examples, bounded schema fields and building surfaces exported by [the catalog builder](../tools/build_catalog.py). Run `python -B tools/build_catalog.py` after changes and `python -B tools/build_catalog.py --check` to detect drift. The CLI always validates the file again. The website has no authority to approve it.
 
 The [farmstead](../examples/farmstead.json) uses a 51 by 51 block field east of the protected center. Its four beds, solid rim and irrigation channels fit within 2,601 columns. Sixteen chunks touch this field. The other 1,495 columns must stay intact. A protected chunk is excluded in full. Move a required site instead of clipping it against protected land.
 

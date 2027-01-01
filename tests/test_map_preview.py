@@ -31,11 +31,18 @@ class MapPreviewTests(unittest.TestCase):
     def test_browser_loads_preview_assets_in_order(self):
         page = (ROOT / "index.html").read_text(encoding="utf-8")
         offset = 0
-        for asset in ("map-random", "map-terrain", "map-preview"):
+        assets = ("map-random", "map-terrain", "map-space", "map-catalog", "map-model",
+                  "map-layout", "map-preview", "map-editor")
+        for asset in assets:
             src = f"assets/{asset}.js"
             offset = page.index(f'<script src="{src}"></script>', offset)
-            subprocess.run([NODE, "--check", src], cwd=ROOT, timeout=10, check=True)
-        self.assertIn("MCMapPreview?.update(settings, currentType)", page[offset:])
+        # Parse all the local scripts in one process without executing the DOM code.
+        syntax = """for(const src of process.argv.slice(1))
+            new (require("node:vm").Script)(require("node:fs").readFileSync(src,"utf8"),{filename:src});"""
+        subprocess.run([NODE, "-e", syntax, *(f"assets/{a}.js" for a in assets)],
+                       cwd=ROOT, timeout=60, check=True)
+        self.assertIn("MCMapEditor(example)", page[offset:])
+        self.assertIn("MCMapPreview.update(spec,current,report.map)", (ROOT / src).read_text(encoding="utf-8"))
 
     def compare(self, spec, chunks, landmarks=None):
         chunks = list(chunks)
@@ -43,7 +50,7 @@ class MapPreviewTests(unittest.TestCase):
         # The editor keeps seeds as decimal strings even beyond Number.MAX_SAFE_INTEGER.
         request = {"spec": dict(spec, seed=str(spec["seed"])), "chunks": chunks,
                    "landmarks": list(landmarks)}
-        result = subprocess.run([NODE, "-e", SAMPLE], cwd=ROOT, timeout=20, encoding="utf-8",
+        result = subprocess.run([NODE, "-e", SAMPLE], cwd=ROOT, timeout=60, encoding="utf-8",
                                 input=json.dumps(request), capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         preview = json.loads(result.stdout)

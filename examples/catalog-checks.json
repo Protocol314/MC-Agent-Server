@@ -1,0 +1,14 @@
+{
+  "city": {"goal":"build","probe_xz":[-24,-24],"reject":{"size":127},"evidence":"tests/test_original_deployments.py"},
+  "village": {"goal":"build","probe_xz":[-24,-24],"reject":{"size":111},"evidence":"tests/test_original_deployments.py"},
+  "survival": {"goal":"survive","probe_xz":null,"reject":{"difficulty":"invalid"},"evidence":"tests/test_original_deployments.py"},
+  "quest": {"goal":"explore","probe_xz":[104,0],"reject":{"size":224},"evidence":"tests/test_original_deployments.py"},
+  "farmstead": {"goal":"cultivate","probe_xz":[64,0],"reject":{"options":{"beds_per_side":7}},"evidence":"tests/test_settlements.py"},
+  "harbor": {"goal":"build","probe_xz":[0,42],"reject":{"options":{"piers":0}},"evidence":"tests/test_settlements.py"},
+  "three_centers": {"goal":"build","probe_xz":[-640,0],"reject":{"links":[]},"evidence":"tests/test_settlements.py"},
+  "hillside": {"goal":"build","probe_xz":[0,-32],"reject":{"options":{"levels":6}},"evidence":"tests/test_settlements.py"},
+  "wild_no_structures": {"goal":"survive","probe_xz":null,"reject":{"generate_structures":true},"evidence":"tests/test_settlements.py"},
+  "forked_trail": {"goal":"explore","probe_xz":[0,-122],"reject":{"options":{"required_stops":4}},"evidence":"tests/test_adventures.py"},
+  "courtyard_maze": {"goal":"solve","probe_xz":[0,-29],"reject":{"options":{"room_radius":1}},"evidence":"tests/test_adventures.py"},
+  "roof_walk": {"goal":"traverse","probe_xz":[0,-38],"reject":{"options":{"height":4}},"evidence":"tests/test_adventures.py"}
+}

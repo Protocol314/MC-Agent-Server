@@ -433,6 +433,72 @@ html[lang=ko] .hero p{max-width:460px}
 .scope-readout dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;margin:12px 0}
 .scope-readout dd{margin:0;text-align:right;color:var(--white);font-variant-numeric:tabular-nums}
 .scope-readout small{display:block;line-height:1.5}
+/* Preset catalog, local review and map controls. */
+.example-copy,.box-item,.extra-section,.preset-browser{min-width:0}
+.preset-browser{padding:15px;border:1px solid #425145;background:#171f1a;margin:0 0 15px;box-shadow:0 3px #080908}
+.preset-caption,.item-head,.preset-status,.map-view-status{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.preset-caption{font-weight:650;font-size:16px}
+.import-button,.extra-section button{color:var(--green);font-size:13px;font-weight:600;min-height:30px}
+.import-button:hover,.extra-section button:hover{color:var(--white)}
+.preset-filter{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+.preset-filter button{padding:7px 10px;font-size:13px;color:#bbcabe;background:#252f29;border:1px solid #3b4940}
+.preset-filter button[aria-pressed=true]{color:var(--green);background:#20351b;border-color:#87cf56}
+#map-preset{width:100%;color:var(--white);font-size:16px;font-weight:600;background:#0d130e;padding:0 10px;height:44px;border:1px solid #586b5e}
+.preset-status{margin-top:12px;color:var(--muted);font:13px/1.35 Consolas,monospace}
+#map-stage{font:650 12px/1.5 system-ui,sans-serif;padding:3px 8px;background:#263722;color:var(--green)}
+#map-stage[data-stage=trial]{color:#ffd87a;background:#382d1d}
+#example #trial-note,#example #import-error{font-size:13px;margin-bottom:0}
+#example #trial-note{color:#f0dcb2}
+#example #layout-error,#example #import-error{color:#ffb59d;overflow-wrap:anywhere}
+#map-summary:not(:empty){display:block;color:#d0eac8;font-size:14px;margin-top:12px}
+.extra-section{border-top:1px solid #364239;margin:16px 0 0;font-size:14px}
+.extra-section>summary,.changes>summary{color:var(--green);padding:12px 0 0;font-weight:650;cursor:pointer}
+.box-item{padding:12px;background:#19211b;margin:10px 0;border-left:2px solid #415e41}
+.box-item .map-field{margin-top:9px}
+.item-head strong{font-size:14px}
+.item-head button{min-height:22px;color:#e4b7a8}
+.changes,.review-hint{margin-top:14px;font-size:14px;color:#e7c48e}
+.changes dl{padding:8px 14px;max-height:275px;overflow:auto;background:#0e1410}
+.changes dt{color:#c4ddb4;font-weight:700}
+.changes dd{margin:4px 0 12px;color:var(--muted);font:13px/1.55 Consolas,monospace;overflow-wrap:anywhere}
+#example-json{max-height:540px;overflow:auto;tab-size:2}
+.map-view-status{padding:9px 14px;background:#18221b;border-top:1px solid #364339;color:#bae6a6;font-size:13px}
+.view-zoom{color:var(--muted);font:13px Consolas,monospace}
+.map-layers .footprint,.map-layers .border-line{position:absolute;box-sizing:border-box;outline:1px solid #10221988;border:2px solid #e5ffb3}
+.map-layers .border-line{border:2px dashed #ffda68}
+.trail-pins .required{background:#ffda68!important;color:#252010!important}
+.trail-pins .optional{background:#224da8!important;color:white!important}
+.trail-pins .site-pin{background:#16271a!important;color:#c4ff8b!important}
+.terrain-panel[data-state=rendering] .map-notice{background:#101913}
+.terrain-panel[data-state=invalid] .map-key,.terrain-panel[data-state=invalid] .map-view-status{display:none}
+.terrain-panel[data-plan=true] .map-key{display:none}
+.box-layer{position:absolute;inset:0}
+.preview-stack{display:grid;gap:24px;min-width:0;align-content:start;grid-template-columns:minmax(0,1fr)}
+.seed-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seed-title .pin-seed{font-size:13px;color:var(--muted);font-weight:500}
+.pin-seed input{appearance:auto;width:14px;height:14px;accent-color:var(--green);vertical-align:middle}
+.random-seed:disabled{opacity:.48;cursor:not-allowed}
+.marker-list{padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.marker-list summary{color:var(--green);cursor:pointer}
+.marker-list div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:6px;margin:10px 0 4px;max-height:200px;overflow-y:auto}
+.marker-list button{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 9px;background:#212b24;overflow-wrap:anywhere;min-width:0;font-size:13px;text-align:left}
+.marker-list button:hover,.marker-list button:focus{background:#294628;color:var(--green)}
+.marker-list code{color:var(--muted);font-size:12px;white-space:nowrap}
+.box-layer .spawn-mark{position:absolute;width:14px;height:14px;transform:translate(-50%,-50%);background:#dfff9d;border:3px solid #426929;box-shadow:0 0 0 2px #daffbd}
+.preview-stack .terrain-panel{width:100%}
+.versions{margin-top:24px}
+.plan-help{color:var(--muted);padding:13px;font-size:14px}
+@media(min-width:881px){
+  .example{grid-template-columns:minmax(0,43fr) minmax(0,57fr);gap:30px 4%}
+}
+@media(max-width:540px){
+  .preset-browser,.box-item{padding:10px}
+  .preset-filter button{padding:7px 8px}
+  .extra-section .field-pair{gap:8px}
+  .preset-caption,.extra-section{font-size:14px}
+  .map-view-status{font-size:12px;padding:8px}
+  #example-json{max-height:390px}
+}
 </style>
 </head>
 <body id="overview">
@@ -713,6 +779,29 @@ python -B -m mcagent daemon status</code></pre>
             <svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 1h4v2h5v2h2v2h2v1h-2v2h-2v1h-5v2h6v6h-6v4h-4v-4H5v-1H3v-2H1v-1h2v-2h7v-2H4V3h6Z"/></svg>
             <b data-ko="퀘스트">Quests</b></span></label>
         </div>
+        <div class="preset-browser" hidden>
+          <div class="preset-caption">
+            <label for="map-preset" data-ko="맵 예제">Map preset</label>
+            <button class="import-button" type="button" data-ko="JSON 불러오기">Import JSON</button>
+            <input type="file" id="map-import" accept=".json,application/json" hidden>
+          </div>
+          <div class="preset-filter" role="group" aria-label="Map filters">
+            <button type="button" data-filter="all" data-ko="전체">All</button>
+            <button type="button" data-filter="life" data-ko="생활">Living</button>
+            <button type="button" data-filter="build" data-ko="건축">Building</button>
+            <button type="button" data-filter="explore" data-ko="탐험">Exploration</button>
+          </div>
+          <select id="map-preset"></select>
+          <div class="preset-status"><span id="map-stage"></span><span id="map-platform"></span></div>
+          <p id="trial-note" hidden data-ko="기동과 플레이가 확인되지 않은 예제입니다. 격리된 운영자 시험에만 사용하세요.">Boot and play remain unverified. Use only for an isolated operator trial.</p>
+          <details class="scope-readout">
+            <summary data-ko="예제와 검증 범위">Catalog coverage</summary>
+            <p id="catalog-totals"></p>
+            <small data-ko="기동 관측은 포함되지 않습니다. 조합 수는 예제별 버전 설정을 센 값입니다.">Counts cover preset and version pairs. Boot observations are separate.</small>
+          </details>
+          <p id="import-error" role="alert" hidden></p>
+        </div>
+        <p id="preset-description" hidden></p>
         <div aria-live="polite">
           <div class="profile-info" data-type="city" data-file="city.json">
             <h3 data-ko="도시 설계">City layout</h3>
@@ -725,7 +814,7 @@ python -B -m mcagent daemon status</code></pre>
           <div class="profile-info" data-type="survival" data-file="survival.json" hidden>
             <h3 data-ko="자연 지형 서바이벌">Wilderness survival</h3>
             <p data-ko="시드에 따라 바닐라가 지형과 구조물을 생성합니다. 맵 크기는 고정하지 않고 탐험에 따라 월드가 확장됩니다.">Vanilla uses the seed to generate terrain and structures. The world grows as you explore, without a preset map size.</p>
-            <p class="natural-note" data-ko="서바이벌은 서버 기동 시 마인크래프트가 직접 지형을 생성하므로 웹 지도 미리보기를 지원하지 않습니다.">Survival terrain is generated by Minecraft at server startup. A web map preview is unavailable for this profile.</p>
+            <p class="natural-note" data-ko="계획도에는 위치와 범위만 표시합니다. 실제 지형은 서버 기동 시 결정됩니다.">The plan shows coordinates only. Minecraft generates the terrain at startup.</p>
           </div>
           <div class="profile-info" data-type="quest" data-file="quest.json" hidden>
             <h3 data-ko="유적 탐사 퀘스트">Ruins expedition</h3>
@@ -745,7 +834,10 @@ python -B -m mcagent daemon status</code></pre>
             </button>
           </div>
           <div class="map-field">
-            <label for="map-seed" data-ko="월드 시드">World seed</label>
+            <div class="seed-title">
+              <label for="map-seed" data-ko="월드 시드">World seed</label>
+              <label class="pin-seed"><input type="checkbox" id="lock-seed"> <span data-ko="시드 잠금">Lock seed</span></label>
+            </div>
             <div class="seed-row">
               <input id="map-seed" name="seed" type="text" autocomplete="off" spellcheck="false" required aria-describedby="seed-error">
               <button type="button" class="random-seed">
@@ -788,6 +880,9 @@ python -B -m mcagent daemon status</code></pre>
             </div>
             <small class="flat-hint" hidden data-ko="모두 해제하면 평지만 생성합니다.">With nothing selected, the map stays flat.</small>
           </fieldset>
+          <div id="custom-fields"></div>
+          <p id="layout-error" role="alert" hidden></p>
+          <output id="map-summary"></output>
           <div class="map-coverage" aria-live="polite">
             <strong></strong><span data-ko="블록">blocks</span>
             <span class="chunk-count"><b></b> <span data-ko="청크 생성">chunks to generate</span></span>
@@ -804,54 +899,6 @@ python -B -m mcagent daemon status</code></pre>
             <small data-ko="청크당 한 섹터를 가정한 하한입니다. 실제 월드와 백업에는 더 많은 공간이 필요합니다.">Lower bound of one sector per chunk. Allow extra room for actual data and backups.</small>
           </details>
         </div>
-        <div class="example-links">
-          <a class="link jump-config" href="#map-preview" data-ko="JSON 보기 ↓" hidden>View JSON ↓</a>
-          <a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/city.json" class="link example-file"><span data-ko="원본 예제 열기">Open original example</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a class="link" href="#modpacks" data-ko="모드팩 설치와 호환성 검사">Install and check modpacks</a>
-        </div>
-      </div>
-      <div class="terrain-panel" id="terrain-preview" role="region" aria-labelledby="terrain-title" hidden>
-        <div class="terrain-head">
-          <h3 id="terrain-title" data-ko="맵 미리보기">Map preview</h3>
-          <div class="map-actions">
-            <button type="button" data-action="fit" data-ko="전체">Fit</button>
-            <button type="button" data-action="focus"><span data-ko="중심부">Center</span><span data-ko="탐사 경로" hidden>Route</span></button>
-            <button type="button" data-action="out"><span aria-hidden="true">−</span><span class="sr-text" data-ko="축소">Zoom out</span></button>
-            <button type="button" data-action="in"><span aria-hidden="true">+</span><span class="sr-text" data-ko="확대">Zoom in</span></button>
-          </div>
-        </div>
-        <div class="atlas">
-          <canvas id="surface" width="512" height="512" tabindex="0" role="img" aria-labelledby="terrain-title" aria-describedby="terrain-help"></canvas>
-          <div class="map-layers" aria-hidden="true">
-            <div class="chunk-grid" hidden></div>
-            <div class="protected-area"></div>
-            <div class="trail-pins" hidden>
-              <i data-x="24">1</i><i data-x="56">2</i><i data-x="88">3</i><i data-x="104">★</i>
-            </div>
-            <div class="north">N<svg viewBox="0 0 14 16" fill="currentColor"><path d="M7 0 14 16 7 12 0 16Z"/></svg></div>
-            <div class="map-scale"><b></b> <span data-ko="블록">blocks</span></div>
-          </div>
-          <div class="map-notice" role="status">
-            <span data-state="rendering" data-ko="지형 계산 중…">Drawing terrain…</span>
-            <span data-state="invalid" hidden data-ko="입력값을 확인하면 지도가 갱신됩니다.">Correct the highlighted settings to update the map.</span>
-            <span data-state="error" hidden data-ko="지도를 불러올 수 없습니다. 최신 브라우저에서 HTTPS 페이지를 열어 주세요.">Map unavailable. Open this page over HTTPS in a current browser.</span>
-          </div>
-        </div>
-        <div class="terrain-bar">
-          <div class="probe"><span class="probe-kind" data-ko="보호 구역">Protected</span><span class="probe-pos"></span></div>
-          <label><input type="checkbox" id="show-chunks"><span data-ko="청크 경계">Chunk grid</span></label>
-        </div>
-        <div class="map-key">
-          <span><i style="--swatch:#8fc85a"></i><span data-ko="초지">Grass</span></span>
-          <span data-if="mountains"><i style="--swatch:#a1acac"></i><span data-ko="고지대">Highlands</span></span>
-          <span data-if="river"><i style="--swatch:#479cdb"></i><span data-ko="강">River</span></span>
-          <span data-if="roads"><i style="--swatch:#ded7bc"></i><span data-ko="도로">Roads</span></span>
-          <span data-if="houses market castle"><i class="buildings"></i><span data-ko="건축물">Buildings</span></span>
-          <span data-if="quest_route"><i class="trail"></i><span data-ko="표식 · 유적">Trail &amp; ruins</span></span>
-          <span><i class="reserved"></i><span data-ko="보호 구역">Protected</span></span>
-        </div>
-        <p id="terrain-help" data-ko="생성 규칙으로 계산한 지표면입니다. 지도를 눌러 확대하고 드래그나 방향키로 이동하세요. 큰 맵은 확대하면 더 자세히 표시됩니다.">Top surface calculated from the generator rules. Click to zoom, then drag or use arrow keys to move. Zoom in for finer detail on large maps.</p>
-      </div>
       <div class="versions" role="group" aria-labelledby="version-title">
         <div class="version-head">
           <h3 id="version-title" data-ko="지원 버전 · 바닐라 Java 에디션">Supported versions · Vanilla Java Edition</h3>
@@ -877,6 +924,63 @@ python -B -m mcagent daemon status</code></pre>
           </ul>
         </div>
       </div>
+        <div class="example-links">
+          <a class="link jump-config" href="#map-preview" data-ko="JSON 보기 ↓" hidden>View JSON ↓</a>
+          <a href="https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/city.json" class="link example-file"><span data-ko="원본 예제 열기">Open original example</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="link" href="#modpacks" data-ko="모드팩 설치와 호환성 검사">Install and check modpacks</a>
+        </div>
+      </div>
+      <div class="preview-stack">
+      <div class="terrain-panel" id="terrain-preview" role="region" aria-labelledby="terrain-title" hidden>
+        <div class="terrain-head">
+          <h3 id="terrain-title" data-ko="맵 미리보기">Map preview</h3>
+          <div class="map-actions">
+            <button type="button" data-action="fit" data-ko="전체">Fit</button>
+            <button type="button" data-action="focus"><span data-ko="중심부">Center</span><span data-ko="탐사 경로" hidden>Route</span></button>
+            <button type="button" data-action="out"><span aria-hidden="true">−</span><span class="sr-text" data-ko="축소">Zoom out</span></button>
+            <button type="button" data-action="in"><span aria-hidden="true">+</span><span class="sr-text" data-ko="확대">Zoom in</span></button>
+          </div>
+        </div>
+        <div class="map-view-status">
+          <span class="view-mode"></span><span class="view-zoom"></span>
+        </div>
+        <div class="atlas">
+          <canvas id="surface" width="512" height="512" tabindex="0" role="img" aria-labelledby="terrain-title" aria-describedby="terrain-help"></canvas>
+          <div class="map-layers" aria-hidden="true">
+            <div class="chunk-grid" hidden></div>
+            <div class="box-layer"></div>
+            <div class="trail-pins" hidden>
+              <i data-x="24">1</i><i data-x="56">2</i><i data-x="88">3</i><i data-x="104">★</i>
+            </div>
+            <div class="north">N<svg viewBox="0 0 14 16" fill="currentColor"><path d="M7 0 14 16 7 12 0 16Z"/></svg></div>
+            <div class="map-scale"><b></b> <span data-ko="블록">blocks</span></div>
+          </div>
+          <div class="map-notice" role="status">
+            <span data-state="rendering" data-ko="지형 계산 중…">Drawing terrain…</span>
+            <span data-state="invalid" hidden data-ko="입력값을 확인하면 지도가 갱신됩니다.">Correct the highlighted settings to update the map.</span>
+            <span data-state="error" hidden data-ko="지도를 불러올 수 없습니다. 최신 브라우저에서 HTTPS 페이지를 열어 주세요.">Map unavailable. Open this page over HTTPS in a current browser.</span>
+          </div>
+        </div>
+        <div class="terrain-bar">
+          <div class="probe"><span class="probe-kind" data-ko="보호 구역">Protected</span><span class="probe-pos"></span></div>
+          <label><input type="checkbox" id="show-chunks"><span data-ko="청크 경계">Chunk grid</span></label>
+        </div>
+        <div class="map-key">
+          <span><i style="--swatch:#8fc85a"></i><span data-ko="초지">Grass</span></span>
+          <span data-if="mountains"><i style="--swatch:#a1acac"></i><span data-ko="고지대">Highlands</span></span>
+          <span data-if="river"><i style="--swatch:#479cdb"></i><span data-ko="물">Water</span></span>
+          <span data-if="roads"><i style="--swatch:#ded7bc"></i><span data-ko="도로">Roads</span></span>
+          <span data-if="houses market castle"><i class="buildings"></i><span data-ko="건축물">Buildings</span></span>
+          <span data-if="quest_route"><i class="trail"></i><span data-ko="표식 · 유적">Trail &amp; ruins</span></span>
+          <span><i class="reserved"></i><span data-ko="보호 구역">Protected</span></span>
+        </div>
+        <p id="terrain-help" data-ko="생성 규칙으로 계산한 지표면입니다. 지도를 눌러 확대하고 드래그나 방향키로 이동하세요. 큰 맵은 확대하면 더 자세히 표시됩니다.">Top surface calculated from the generator rules. Click to zoom, then drag or use arrow keys to move. Zoom in for finer detail on large maps.</p>
+        <p class="plan-help" hidden data-ko="구역과 경계만 표시합니다. 실제 지형이나 서버 기동을 확인한 결과가 아닙니다.">Plan view shows areas and boundaries only. Terrain and boot have not been observed.</p>
+        <details class="marker-list" hidden>
+          <summary data-ko="지점별 확대 · 발 좌표 (X, Y, Z)">Inspect sites · feet (X, Y, Z)</summary>
+          <div></div>
+        </details>
+      </div>
       <div class="example-settings">
         <div class="console config" id="map-preview">
           <div class="console-head">
@@ -896,6 +1000,11 @@ python -B -m mcagent daemon status</code></pre>
   "backup_hours": <em>24</em>
 }</code></pre>
         </div>
+          <details class="changes" hidden>
+            <summary data-ko="원본과 비교">Compare with preset</summary>
+            <dl></dl>
+          </details>
+          <p class="review-hint" hidden data-ko="설계 검토용 파일입니다. 생성 또는 경계 적용을 승인할 수 없습니다.">Planning file only. Generation or border application is on hold.</p>
         <div class="map-commands">
           <p class="original-hint" data-ko="프로젝트 폴더에서 아래 명령으로 배포 설정을 검토하세요.">Preview this configuration from the project folder.</p>
           <p class="custom-hint" hidden data-ko="위 파일명으로 JSON을 프로젝트 폴더에 저장한 뒤 아래 명령으로 다시 검토하세요.">Save the JSON in the project folder with the filename above, then run a new preview.</p>
@@ -933,6 +1042,7 @@ python -B -m mcagent daemon status</code></pre>
   "backup_hours": <em>12</em>
 }</template>
       </div>
+      </div>
     </div>
   </section>
   <section id="agents">
@@ -962,7 +1072,11 @@ python -B -m mcagent daemon status</code></pre>
 <script src="assets/map-random.js"></script>
 <script src="assets/map-terrain.js"></script>
 <script src="assets/map-space.js"></script>
+<script src="assets/map-catalog.js"></script>
+<script src="assets/map-model.js"></script>
+<script src="assets/map-layout.js"></script>
 <script src="assets/map-preview.js"></script>
+<script src="assets/map-editor.js"></script>
 <script>
 const language = document.querySelector('.language');
 const docs = document.querySelector('.docs');
@@ -987,168 +1101,12 @@ function setLanguage(lang) {
 }
 const initialLanguage = new URLSearchParams(location.search).get('lang');
 if (initialLanguage === 'ko' || (!initialLanguage && navigator.language.startsWith('ko'))) setLanguage('ko');
-language.onclick = () => setLanguage(document.documentElement.lang === 'ko' ? 'en' : 'ko');
+language.onclick = () => {
+  setLanguage(document.documentElement.lang === 'ko' ? 'en' : 'ko');
+  mapEditor.translate();
+};
 const example = document.getElementById('example');
-const picker = example.querySelector('.type-picker');
-const versions = example.querySelector('.versions');
-const codeSample = example.querySelector('#example-json code');
-const exampleFile = example.querySelector('.example-file');
 const editor = example.querySelector('.map-editor');
-const seed = editor.querySelector('[name="seed"]');
-const size = editor.querySelector('[name="size"]');
-const hours = editor.querySelector('[name="backup_hours"]');
-const difficulty = editor.querySelector('[name="difficulty"]');
-const features = editor.querySelector('.map-features');
-const choices = [...features.querySelectorAll('input')];
-const coverage = editor.querySelector('.map-coverage');
-const pathLabel = example.querySelector('#example-path');
-const download = example.querySelector('.download-map');
-const samples = new Map([['city', JSON.parse(codeSample.textContent)]]);
-for (const template of example.querySelectorAll('template[data-example]')) {
-  samples.set(template.dataset.example, JSON.parse(template.content.textContent));
-}
-const initialVersion = samples.get('city').minecraft_version;
-const drafts = new Map();
-let currentType;
-
-// A signed 64-bit seed can exceed Number's exact range. Only emit its validated
-// decimal digits as a JSON number, including in clipboard and downloaded text.
-function renderMap(settings) {
-  const lines = document.createDocumentFragment();
-  lines.append('{\n');
-  const entries = Object.entries(settings);
-  entries.forEach(([key, value], index) => {
-    lines.append('  "' + key + '": ');
-    if (Array.isArray(value)) {
-      lines.append(JSON.stringify(value).replaceAll(',', ', '));
-    } else {
-      const token = document.createElement('em');
-      if (key === 'minecraft_version') token.id = 'map-version';
-      token.textContent = key === 'seed' ? value : JSON.stringify(value);
-      lines.append(token);
-    }
-    lines.append(index === entries.length - 1 ? '\n}' : ',\n');
-  });
-  codeSample.replaceChildren(lines);
-}
-
-function updateMap() {
-  const sample = samples.get(currentType);
-  const draft = {seed: seed.value, backup_hours: hours.value};
-  if (!size.disabled) draft.size = size.value;
-  if (!difficulty.disabled) draft.difficulty = difficulty.value;
-  if (!features.disabled) {
-    draft.features = choices.filter(box => box.checked).map(box => box.value);
-    editor.querySelector('.flat-hint').hidden = draft.features.length !== 0;
-  }
-  drafts.set(currentType, draft);
-
-  const raw = seed.value.trim();
-  const number = /^[+-]?\d{1,19}$/.test(raw) ? BigInt(raw) : null;
-  const seedOK = number !== null && BigInt.asIntN(64, number) === number;
-  const sizeOK = size.disabled || (/^\d+$/.test(size.value) && size.validity.valid);
-  const hoursOK = /^\d+$/.test(hours.value) && hours.validity.valid;
-  const valid = seedOK && sizeOK && hoursOK;
-  seed.setAttribute('aria-invalid', String(!seedOK));
-  size.setAttribute('aria-invalid', String(!sizeOK));
-  hours.setAttribute('aria-invalid', String(!hoursOK));
-  editor.querySelector('#seed-error').hidden = seedOK;
-  coverage.hidden = size.disabled || !sizeOK;
-  if (!coverage.hidden) {
-    const side = Number(size.value);
-    const formatted = side.toLocaleString('en-US');
-    coverage.querySelector('strong').textContent = formatted + ' × ' + formatted;
-    // All three bounded examples reserve the central four chunks.
-    coverage.querySelector('b').textContent = ((side / 16) ** 2 - 4).toLocaleString('en-US');
-  }
-
-  const panel = example.querySelector('.map-commands');
-  panel.hidden = !valid;
-  panel.querySelector('.deploy-guide').open = false;
-  example.querySelector('.invalid-map').hidden = valid;
-  example.querySelector('.config pre').hidden = !valid;
-  download.disabled = example.querySelector('.config .copy').disabled = !valid;
-  const metrics = editor.querySelector('.scope-readout');
-  if (!valid) {
-    metrics.hidden = true;
-    codeSample.replaceChildren();
-    pathLabel.textContent = 'my-' + currentType + '.json';
-    globalThis.MCMapPreview?.update(null, currentType);
-    return;
-  }
-
-  const settings = {...sample, ...draft, seed: number.toString(), backup_hours: Number(hours.value)};
-  if (!size.disabled) settings.size = Number(size.value);
-  const edited = JSON.stringify(settings) !== JSON.stringify({...sample, seed: String(sample.seed)});
-  const selected = versions.querySelector('input:checked').value;
-  settings.minecraft_version = selected;
-  MCMapSpace.show(metrics, settings);
-  renderMap(settings);
-  const file = edited ? 'my-' + currentType + '.json' : 'examples/' + currentType + '.json';
-  pathLabel.textContent = file;
-  panel.querySelector('.custom-hint').hidden = !edited;
-  panel.querySelector('.original-hint').hidden = edited;
-  const override = selected === initialVersion ? '' : ' --version ' + selected;
-  const command = 'python -B -m mcagent deploy ' + file + override;
-  panel.querySelector('.example-command').textContent = command + ' --dry-run';
-  panel.querySelector('.deploy-command').textContent = command + ' --approve CITY_SHA256 --accept-eula';
-  globalThis.MCMapPreview?.update(settings, currentType);
-}
-
-for (const item of versions.querySelectorAll('li')) {
-  const label = document.createElement('label');
-  const radio = document.createElement('input');
-  const number = document.createElement('span');
-  radio.type = 'radio';
-  radio.name = 'minecraft_version';
-  radio.value = number.textContent = item.textContent;
-  radio.checked = radio.value === initialVersion;
-  radio.setAttribute('aria-describedby', item.parentElement.getAttribute('aria-labelledby'));
-  radio.onchange = updateMap;
-  label.append(radio, number);
-  item.replaceChildren(label);
-}
-function showExample() {
-  currentType = picker.querySelector('input:checked').value;
-  for (const profile of example.querySelectorAll('.profile-info')) {
-    profile.hidden = profile.dataset.type !== currentType;
-  }
-  const file = example.querySelector('.profile-info:not([hidden])').dataset.file;
-  exampleFile.href = new URL(file, exampleFile.href).href;
-  codeSample.dataset.example = currentType;
-  const values = drafts.get(currentType) || samples.get(currentType);
-  seed.value = values.seed;
-  hours.value = values.backup_hours;
-  size.disabled = size.parentElement.hidden = currentType === 'survival';
-  size.min = editor.querySelector('#min-size').textContent = currentType === 'quest' ? '256' : '128';
-  size.value = values.size ?? '';
-  difficulty.disabled = difficulty.parentElement.hidden = currentType !== 'survival';
-  difficulty.value = values.difficulty || 'normal';
-  features.disabled = features.hidden = currentType !== 'city' && currentType !== 'village';
-  for (const box of choices) box.checked = values.features?.includes(box.value) ?? false;
-  updateMap();
-}
-picker.onchange = showExample;
-editor.oninput = updateMap;
-editor.querySelector('.reset-map').onclick = () => {
-  drafts.delete(currentType);
-  showExample();
-};
-editor.querySelector('.random-seed').onclick = () => {
-  seed.value = crypto.getRandomValues(new BigInt64Array(1))[0].toString();
-  updateMap();
-};
-download.onclick = () => {
-  const link = document.createElement('a');
-  link.download = pathLabel.textContent.split('/').pop();
-  link.href = URL.createObjectURL(new Blob([codeSample.textContent + '\n'], {type: 'application/json'}));
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-};
-// The quick start links specifically to the city walkthrough.
-document.querySelector('#quick-start a[href="#example"]').onclick = () => {
-  picker.querySelector('[value="city"]').click();
-};
 for (const panel of document.querySelectorAll('.console')) {
   const button = document.createElement('button');
   button.className = 'copy';
@@ -1188,9 +1146,7 @@ for (const panel of document.querySelectorAll('.console')) {
   panel.querySelector('.console-head').append(button);
   labels.push(label);
 }
-showExample();
-picker.hidden = editor.hidden = download.hidden = false;
-for (const link of example.querySelectorAll('.jump-config')) link.hidden = false;
+const mapEditor = MCMapEditor(example);
 function replay() {
   lever.setAttribute('aria-pressed', 'true');
   flow.classList.remove('running','off');

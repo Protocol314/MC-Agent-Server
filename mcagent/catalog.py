@@ -20,7 +20,16 @@ def template(name):
 
 
 def listing():
-    return {"presets": PRESETS, "versions": {v: profile.java for v, profile in RELEASES.items()}}
+    checks = load_plan(ROOT / "examples" / "catalog-checks.json")
+    require(checks.keys() == PRESETS.keys(), "missing preset checks")
+    bounded = {digest(template(k)) for k, v in checks.items() if v["probe_xz"] is not None}
+    stages = {stage: sum(m["stage"] == stage for m in PRESETS.values()) * len(RELEASES)
+              for stage in ("managed", "trial")}
+    counts = {"surface_templates": len(bounded), "goals": len({c["goal"] for c in checks.values()}),
+              "survival_difficulties": len(SCHEMA["properties"]["difficulty"]["enum"]),
+              "static_combinations": stages, "bundled_runtime_observations": 0}
+    return {"presets": PRESETS, "versions": {v: p.java for v, p in RELEASES.items()},
+            "checks": checks, "counts": counts}
 
 
 def validate(spec):

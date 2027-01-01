@@ -1,6 +1,6 @@
 # Server profiles
 
-Choose one of the first four examples to deploy a new Vanilla server. For work on an existing server, identify player-owned areas and use a separate [plan](plan-format.md) for each dimension. Mining and hybrid servers need their own designs.
+Choose one of the first four examples for a new managed Vanilla server. The [format 2 catalog](map-presets.md#private-trials) adds eight private trials for farms, settlements, wilderness and courses. For work on an existing server, identify player-owned areas and use a separate [plan](plan-format.md) for each dimension. Mining and hybrid servers need their own designs.
 
 | Profile | Example project | What to verify in the world |
 | --- | --- | --- |

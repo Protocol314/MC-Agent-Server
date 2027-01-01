@@ -42,6 +42,19 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             catalog.template("../examples/live/plan")
 
+    def test_negative_examples_are_rejected_or_blocked(self):
+        data = catalog.listing()
+        self.assertEqual(data["counts"]["static_combinations"], {"managed": 108, "trial": 216})
+        for key, check_data in data["checks"].items():
+            self.assertTrue((ROOT / check_data["evidence"]).is_file())
+            spec = {**catalog.template(key), **check_data["reject"]}
+            with self.subTest(key=key):
+                try:
+                    proposal = self.read(spec)
+                except ValueError:
+                    continue
+                self.assertTrue(generator.design(proposal)["blockers"])
+
     def test_no_plan_or_legacy_field_smuggling(self):
         with self.assertRaises(ValueError):
             check(self.spec)

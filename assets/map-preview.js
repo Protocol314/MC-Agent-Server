@@ -11,6 +11,7 @@ globalThis.MCMapPreview = (() => {
   const buttons = [...root.querySelectorAll('[data-action]')];
   const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
   const colors = {
+    dirt:0x935e32,oak_planks:0xc39c63,dark_oak_planks:0x70492b,unknown:0x21352f,
     grass_block: 0x8bc460, water: 0x378dda, andesite: 0x94a4a4, calcite: 0xc6d1cc,
     snow_block: 0xf1f7fa, stone_bricks: 0xa59f91, smooth_stone: 0xe6dcc4,
     cobblestone: 0x7c8585, polished_andesite: 0xb6b3a8, chiseled_stone_bricks: 0xd5d4c7,
@@ -19,6 +20,11 @@ globalThis.MCMapPreview = (() => {
     red_wool: 0xda4031, blue_wool: 0x3567db, yellow_terracotta: 0xf9b73e
   };
   const kinds = {
+    outside:['Outside build area','생성 구역 밖'],plan:['Plan only','계획도'],
+    canal:['Canal','수로'],bed:['Soil','밭'],path:['Path','통로'],lamp:['Light','조명'],
+    stair:['Stair','계단'],slope:['Terrace','언덕'],room:['Room','방'],wall:['Wall','벽'],
+    water:['Basin','항만'],quay:['Quay','안벽'],pier:['Pier','부두'],marker:['Marker','표지'],
+    roof:['Roof','옥상'],
     protected: ['Protected', '보호 구역'], ground: ['Grass', '초지'], high: ['Highlands', '고지대'],
     river: ['River', '강'], road: ['Road', '도로'], bridge: ['Bridge', '교량'],
     houses: ['House', '주택'], market: ['Market', '시장'], castle: ['Castle', '성'],
@@ -26,6 +32,18 @@ globalThis.MCMapPreview = (() => {
   };
   let terrain, view, profile, lastKey, timer, drag;
   let revision = 0;
+  const ko = () => document.documentElement.lang === 'ko';
+  const legacyPins = [...pins.children].map(p=>({id:p.textContent,feet:[Number(p.dataset.x),65,0]}));
+  function translate() {
+    if (!view || !terrain || root.hidden) return;
+    const detailed=view.span<terrain.size;
+    const factor=Number((terrain.size/view.span).toFixed(2));
+    find('.view-mode').textContent = terrain.plan ? (ko()?'계획도 · 지형 미관측':'Plan · terrain unknown')
+      : detailed ? (ko()?'생성 규칙 · 상세':'Generator · detail') : (ko()?'생성 규칙 · 개요':'Generator · overview');
+    find('.view-zoom').textContent = factor+'× · '+canvas.width+' × '+canvas.height+' px';
+    const tag=find('.probe-kind');
+    if (tag.dataset.en) tag.textContent=ko()?tag.dataset.ko:tag.dataset.en;
+  }
 
   function state(name) {
     root.dataset.state = name;
@@ -38,6 +56,7 @@ globalThis.MCMapPreview = (() => {
         || (action === 'in' && view.span === 32);
     }
     layers.hidden = name !== 'ready';
+    find('.marker-list').hidden=name!=='ready' || !terrain.points?.length;
     if (name !== 'ready') {
       find('.probe-kind').hidden = true;
       find('.probe-pos').textContent = '';
@@ -52,34 +71,36 @@ globalThis.MCMapPreview = (() => {
     label.hidden = false;
     [label.dataset.en, label.dataset.ko] = kinds[kind];
     label.textContent = label.dataset[document.documentElement.lang];
-    find('.probe-pos').textContent = 'X ' + x + '   Y ' + point.y + '   Z ' + z;
-    find('.probe').title = 'minecraft:' + point.block;
+    const surveyed = !['outside','plan'].includes(point.kind);
+    find('.probe-pos').textContent = 'X ' + x + (surveyed?'   Y '+point.y:'') + '   Z ' + z;
+    find('.probe').title = surveyed?'minecraft:' + point.block:'';
   }
 
-  // For a close-up draw every column. At larger scales sample up to 1024²
+  // For a close-up draw every column. At larger scales sample up to 512²
   // evenly spaced columns, then re-sample the selected area on each zoom.
   async function draw(map, frame, ticket) {
     const {left, top, span} = frame;
-    const width = Math.min(span, 1024);
+    const width = Math.min(span, 512);
+    const lookup = map.raster?.(frame,width);
     const stride = span / width;
     const image = new ImageData(width, width);
     const pixels = image.data;
     const heights = new Uint8Array(width * width);
-    const coords = Int16Array.from({length: width}, (_, i) => Math.floor(i * stride));
+    const coords = Int32Array.from({length: width}, (_, i) => Math.floor(i*span/width));
     let start = performance.now();
     for (let row = 0; row < width; row++) {
       const z = top + coords[row];
       for (let col = 0; col < width; col++) {
         const x = left + coords[col];
         const index = row * width + col;
-        const {y, block} = map.at(x, z);
+        const {y, block, kind} = lookup ? lookup(index) : map.at(x, z);
         heights[index] = y;
-        const tint = colors[block];
+        const tint = kind==='outside' ? 0x23332a : colors[block] ?? 0x948c7b;
         // Hill shading from the north-west and a small, fixed per-block dither.
         const dy = row ? y - heights[index - width] : 0;
         const dx = col ? y - heights[index - 1] : 0;
         const grain = ((Math.imul(x, 0x3ad8025f) ^ Math.imul(z, 0x1e35a7bd)) >>> 28) - 7;
-        const light = 1 + clamp((dy * 0.16 + dx * 0.11) / stride, -0.35, 0.24) + grain / 240;
+        const light = (kind==='plan' && (row%32===0 || col%32===0) ? 1.25 : 1) + clamp((dy * 0.16 + dx * 0.11) / stride, -0.35, 0.24) + grain / 240;
         const rise = block === 'grass_block' ? y - 64 : 0;
         const i = index * 4;
         pixels[i] = ((tint >> 16) - 4.4 * rise) * light;
@@ -99,16 +120,36 @@ globalThis.MCMapPreview = (() => {
     canvas.classList.toggle('zoomed', span < map.size);
     overlays(frame);
     state('ready');
-    inspect(left + span / 2, top + span / 2);
+    inspect(left + Math.floor(span/2), top + Math.floor(span/2));
+    translate();
   }
 
   function overlays({left, top, span}) {
     canvas.style.imageRendering = canvas.width <= canvas.clientWidth ? 'pixelated' : 'auto';
     const percent = units => (100 * units / span) + '%';
-    const reserve = find('.protected-area');
-    reserve.style.left = percent(-16 - left);
-    reserve.style.top = percent(-16 - top);
-    reserve.style.width = reserve.style.height = percent(32);
+    const boxLayer=find('.box-layer');
+    boxLayer.replaceChildren();
+    function rect([x,z,u,v], cls) {
+      if (u<=left || x>=left+span || v<=top || z>=top+span) return;
+      const elem=document.createElement('div');
+      elem.className=cls;
+      Object.assign(elem.style,{left:percent(x-left),top:percent(z-top),width:percent(u-x),height:percent(v-z)});
+      boxLayer.append(elem);
+    }
+    for (const b of terrain.protect) rect(b,'protected-area');
+    for (const b of terrain.boxes || []) rect(b,'footprint');
+    if (terrain.border) {
+      const {center:[x,z],side_blocks:n}=terrain.border;
+      rect([x-n/2,z-n/2,x+n/2,z+n/2],'border-line');
+    }
+    if (terrain.plan && left<=0 && top<=0 && left+span>0 && top+span>0) {
+      const mark=document.createElement('i');
+      mark.className='spawn-mark';
+      mark.style.left=percent(-left);
+      mark.style.top=percent(-top);
+      boxLayer.append(mark);
+    }
+    grid.hidden=!find('#show-chunks').checked || span>4096;
     grid.style.backgroundSize = percent(16) + ' ' + percent(16);
     grid.style.backgroundPosition = (-left * canvas.clientWidth / span) + 'px '
       + (-top * canvas.clientHeight / span) + 'px';
@@ -117,29 +158,44 @@ globalThis.MCMapPreview = (() => {
     const ruler = find('.map-scale');
     ruler.style.width = percent(scale);
     ruler.querySelector('b').textContent = scale;
-    pins.hidden = profile !== 'quest' || span > 512;
-    for (const pin of pins.children) {
-      const x = Number(pin.dataset.x);
-      pin.style.left = percent(x + 0.5 - left);
-      pin.style.top = 'calc(' + percent(0.5 - top) + ' - 10px)';
-      pin.hidden = x < left || x >= left + span || top > 0 || top + span <= 0;
+    pins.replaceChildren();
+    pins.hidden=false;
+    const marks=profile==='quest' && span<=512 ? legacyPins : terrain.points || [];
+    const placed=[];
+    for (const [i,p] of marks.entries()) {
+      const [x,,z]=p.feet;
+      if (x<left || x>=left+span || z<top || z>=top+span) continue;
+      const small=span*24/canvas.clientWidth;
+      if (placed.some(([a,b])=>Math.abs(a-x)<small && Math.abs(b-z)<small)) continue;
+      placed.push([x,z]);
+      const pin=document.createElement('i');
+      pin.textContent=profile==='quest' ? p.id : p.optional ? '+' : String(i+1);
+      if (profile!=='quest') pin.className=p.optional===undefined?'site-pin':p.optional?'optional':'required';
+      pin.style.left=percent(x+.5-left);
+      pin.style.top='calc('+percent(z+.5-top)+' - 10px)';
+      pins.append(pin);
     }
     find('[data-action=fit]').setAttribute('aria-pressed', String(span === terrain.size));
   }
 
   function frame(size, x, z, span) {
-    span = clamp(Math.round(span / 2) * 2, 32, size);
-    const origin = center => clamp(Math.round(center - span / 2), -size / 2, size / 2 - span);
-    return {left: origin(x), top: origin(z), span};
+    span=clamp(Math.round(span),32,size);
+    const [a,b]=terrain.center || [0,0];
+    const origin=(point,center)=>{
+      const edge=center-Math.floor(size/2);
+      return clamp(Math.round(point-span/2),edge,edge+size-span);
+    };
+    return {left:origin(x,a),top:origin(z,b),span};
   }
 
   // A new setting cancels both pending builds and unfinished canvas frames.
   // Game version and backup interval do not change the generator's layout.
-  function update(settings, type) {
-    const key = settings && JSON.stringify([type, settings.size, settings.seed, settings.features]);
-    root.hidden = type === 'survival';
-    if (key === lastKey && type === profile) return;
-    const reset = type !== profile || terrain?.size !== settings?.size;
+  function update(settings, type, projection) {
+    const key=settings && MCMapModel.stringify({...settings,minecraft_version:'',backup_hours:0,type});
+    root.hidden=false;
+    if (key===lastKey && type===profile && root.dataset.state!=='error') return;
+    const reset=type!==profile || !terrain || terrain.size!==(projection?.size ?? settings?.size)
+      || String(terrain.center)!==String(projection?.center);
     lastKey = key;
     profile = type;
     const ticket = ++revision;
@@ -153,23 +209,34 @@ globalThis.MCMapPreview = (() => {
     }
     state('rendering');
     const quest = type === 'quest';
+    const natural=type==='survival' || settings.terrain==='natural';
+    if (natural && !projection) projection=MCMapLayout.build(settings,[],[],false);
+    root.dataset.plan=String(!!projection?.plan);
+    find('#terrain-help').hidden=!!projection?.plan;
+    find('.plan-help').hidden=!projection?.plan;
+    const switches=new Set(settings.features || []);
+    if (projection?.doors.length) switches.add('houses');
+    if (projection?.points[0]?.optional!==undefined) switches.add('quest_route');
+    if (type==='harbor' || type==='farmstead') switches.add('river');
     const focus = find('[data-action=focus]');
     focus.firstElementChild.hidden = quest;
     focus.lastElementChild.hidden = !quest;
     for (const item of root.querySelectorAll('[data-if]')) {
-      item.hidden = !item.dataset.if.split(' ').some(key => settings.features.includes(key));
+      item.hidden = !item.dataset.if.split(' ').some(key => switches.has(key));
     }
     timer = setTimeout(async () => {
       try {
-        const map = await globalThis.MCMapTerrain.build(settings);
+        const map = projection || await globalThis.MCMapTerrain.build({...settings,seed:String(settings.seed)});
+        map.protect ??= (settings.protected_chunks||[]).map(r=>r.map(n=>16*n));
+        map.border=settings.play_border;
         if (ticket !== revision) return;
-        terrain = map;
-        if (reset) view = frame(map.size, 0, 0, map.size);
+        terrain=map;
+        if (reset || !view || natural) view = frame(map.size, ...(map.center||[0,0]), map.size);
         await draw(map, view, ticket);
       } catch {
         if (ticket === revision) state('error');
       }
-    }, 65);
+    }, 40);
   }
 
   function move(x, z, span) {
@@ -190,8 +257,15 @@ globalThis.MCMapPreview = (() => {
     const x = left + span / 2, z = top + span / 2;
     const step = Math.max(1, Math.round(span / 8));
     switch (action) {
-      case 'fit': return move(0, 0, terrain.size);
-      case 'focus': return profile === 'quest' ? move(52, 0, 144) : move(0, 0, Math.min(128, terrain.size / 2));
+      case 'fit': return move(...(terrain.center||[0,0]), terrain.size);
+      case 'focus':
+        if (terrain.focus) {
+          const [a,b,n]=terrain.focus;
+          if (n<terrain.size) return move(a,b,n);
+          const [x,,z]=terrain.points[0]?.feet || [a,65,b];
+          return move(x,z,Math.min(128,terrain.size/2));
+        }
+        return profile === 'quest' ? move(52, 0, 144) : move(0, 0, Math.min(128, terrain.size / 2));
       case 'in': return move(x, z, span / 2);
       case 'out': return move(x, z, span * 2);
       case 'ArrowLeft': return move(x - step, z, span);
@@ -201,7 +275,7 @@ globalThis.MCMapPreview = (() => {
     }
   }
   for (const button of buttons) button.onclick = () => navigate(button.dataset.action);
-  find('#show-chunks').onchange = event => { grid.hidden = !event.target.checked; };
+  find('#show-chunks').onchange = event => { grid.hidden = !event.target.checked || !view || view.span>4096; };
   canvas.onkeydown = event => {
     const action = ({'+': 'in', '=': 'in', '-': 'out', Home: 'fit'})[event.key];
     if (!action && !event.key.startsWith('Arrow')) return;
@@ -251,5 +325,10 @@ globalThis.MCMapPreview = (() => {
   new ResizeObserver(() => {
     if (!root.hidden && root.dataset.state === 'ready') overlays(view);
   }).observe(canvas);
-  return {update};
+  function focus(x,z) {
+    if (!terrain) return;
+    move(x,z,64);
+    canvas.focus();
+  }
+  return {update,translate,focus};
 })();
