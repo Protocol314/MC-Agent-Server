@@ -1886,6 +1886,22 @@
             "sha512": "cc6b872837c1c9080a506293cc14dfc9144fa6bc1d0c28ad4cd8ecc88449e71353f30276f7b76078cf06f29cb4b63027c0062955f2ecefc80302f694aad421fc"
           },
           "requires": []
+        },
+        {
+          "version": "26.4.173+fabric",
+          "id": "FFM7lJli",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "cloth-config-fabric-26.4.173.jar",
+          "url": "https://cdn.modrinth.com/data/9s6osm5g/versions/FFM7lJli/cloth-config-fabric-26.4.173.jar",
+          "size": 1134145,
+          "hashes": {
+            "sha1": "44656f1ca921a2847c18b8e4ae09cd5f6372b4c3",
+            "sha512": "8531e02454f7385ed74e94045ec4e67752d229d28e6486c0b4a51b37a2acb61394427fef2613772212f0fbdb8b10d5822fc96d8c7d7ca72cffee3f9f46a6c4a1"
+          },
+          "requires": []
         }
       ]
     },
@@ -2380,6 +2396,248 @@
           "requires": [
             "P7dR8mSH"
           ]
+        }
+      ]
+    },
+    "fabricproxy-lite": {
+      "id": "8dI2tmqs",
+      "platform": "fabric",
+      "mod_id": "fabricproxy-lite",
+      "artifacts": [
+        {
+          "version": "v2.13.0",
+          "id": "ghr5GlmJ",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "FabricProxy-Lite-2.13.0.jar",
+          "url": "https://cdn.modrinth.com/data/8dI2tmqs/versions/ghr5GlmJ/FabricProxy-Lite-2.13.0.jar",
+          "size": 73423,
+          "hashes": {
+            "sha1": "e9f80db70684504d2f431a85461bb728eccf8b3b",
+            "sha512": "51877b4c19e6fad1054ed16e6e81d849714da7d829b0a294c8cf8409842b92642635ddd448000d2c9b3d2c843b7b552b27be223fa61ad41b0f3a99c76932fb0e"
+          },
+          "requires": []
+        }
+      ]
+    },
+    "griefprevention-3d": {
+      "id": "pqVXF7b5",
+      "platform": "fabric",
+      "mod_id": "griefprevention3d",
+      "artifacts": [
+        {
+          "version": "20.0.5+fabric",
+          "id": "xIZbbpgi",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "GriefPrevention3D.jar",
+          "url": "https://cdn.modrinth.com/data/pqVXF7b5/versions/xIZbbpgi/GriefPrevention3D.jar",
+          "size": 3212968,
+          "hashes": {
+            "sha1": "5da5fb08820d28ae0ac39712e6974924fd869d3b",
+            "sha512": "49e53203c0107554c075f74eb8bdcbe11bed69ae6380ef141f16a6f0b1b0b8a26df41ff9942cbc85dece479a9fef595071701d38e41cce354da6456246f17798"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        }
+      ]
+    },
+    "ecobal": {
+      "id": "88mV8JJY",
+      "platform": "fabric",
+      "mod_id": "ecobal",
+      "artifacts": [
+        {
+          "version": "1.0.2",
+          "id": "O4BtGWSf",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "EcoBal-1.0.2.jar",
+          "url": "https://cdn.modrinth.com/data/88mV8JJY/versions/O4BtGWSf/EcoBal-1.0.2.jar",
+          "size": 359657,
+          "hashes": {
+            "sha1": "77b37f8d6edb648e72d571d8e088ea464f762f94",
+            "sha512": "523fd892cc51e2f13a7a7a75000f22cbef4497e7b4e31e3bc5c4fd47ff2df4b32bbe10644c1410644877c3f38eaa4e6c2c39452eb598346ec4a25ef4ff150cea"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        }
+      ]
+    },
+    "shopshelves": {
+      "id": "SmwrUlZx",
+      "platform": "fabric",
+      "mod_id": "shopshelves",
+      "artifacts": [
+        {
+          "version": "Fabric_1.1.2",
+          "id": "ZFgX3bk9",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "shopshelves-1.1.2.jar",
+          "url": "https://cdn.modrinth.com/data/SmwrUlZx/versions/ZFgX3bk9/shopshelves-1.1.2.jar",
+          "size": 673377,
+          "hashes": {
+            "sha1": "09aed2e310f78bb45ba1dd3cf1907d9376ed14b6",
+            "sha512": "574d86615ff54fdeda923ab9da97d1db7da27b12b4e6834941b0c7c49cac1ec92993e25aba3841b1d51a52ee4c8078a4daf4ee8c50d905eddf193efd0ec9146b"
+          },
+          "requires": [
+            "88mV8JJY",
+            "P7dR8mSH"
+          ]
+        }
+      ]
+    },
+    "claimmod": {
+      "id": "XoTGYdpA",
+      "platform": "fabric",
+      "mod_id": "claimmod",
+      "artifacts": [
+        {
+          "version": "1.1.0",
+          "id": "nkJKsXsf",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "ClaimMod-1.1.0.jar",
+          "url": "https://cdn.modrinth.com/data/XoTGYdpA/versions/nkJKsXsf/ClaimMod-1.1.0.jar",
+          "size": 551544,
+          "hashes": {
+            "sha1": "6ac2545732bfbfad951f084459049f31b2c297f4",
+            "sha512": "d05810875294a4737a6c6bfe3c2c20d4dffc1a0e9c06faac8442135e49d5dfd92be90021231a78c30c243a6c4b79d98e067d983ff7376ed29324a367593a2071"
+          },
+          "requires": []
+        }
+      ]
+    },
+    "grimac-fabric": {
+      "id": "LJNGWSvH",
+      "platform": "fabric",
+      "mod_id": "grimac",
+      "artifacts": [
+        {
+          "version": "2.3.75",
+          "id": "EL2HfjI0",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "grimac-fabric-2.3.75.jar",
+          "url": "https://cdn.modrinth.com/data/LJNGWSvH/versions/EL2HfjI0/grimac-fabric-2.3.75.jar",
+          "size": 15399415,
+          "hashes": {
+            "sha1": "696c186fe40b68323f1230c697d55af35dc0461c",
+            "sha512": "7cc1e98d11de6e785b48f92871391e7f296578e046e3184066a42281cd2345bae92dd81f152e53d5ba417e8ce7a50b2a9fa8c1b3d5930bfdd11796226af4138d"
+          },
+          "requires": [
+            "P7dR8mSH"
+          ]
+        }
+      ]
+    },
+    "veinminer-fabric": {
+      "id": "OhduvhIc",
+      "platform": "fabric",
+      "mod_id": "veinminer",
+      "artifacts": [
+        {
+          "version": "2.14.1",
+          "id": "8NK9x1R9",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "veinminer-fabric-2.14.1.jar",
+          "url": "https://cdn.modrinth.com/data/OhduvhIc/versions/8NK9x1R9/veinminer-fabric-2.14.1.jar",
+          "size": 994258,
+          "hashes": {
+            "sha1": "c23a7d3854fd33d1a28cf2a032bb61e22d31e856",
+            "sha512": "f2afeba56c9f5cd15fd92da61470930f32f35a23f5ecb956986487c11224325aaf8c91363c02639ce3f52a3e7d1bc2160dfe47aba4327184ce5f8fdd62552ad3"
+          },
+          "requires": [
+            "Ha28R6CL",
+            "P7dR8mSH"
+          ]
+        }
+      ]
+    },
+    "fabric-language-kotlin": {
+      "id": "Ha28R6CL",
+      "platform": "fabric",
+      "mod_id": "fabric-language-kotlin",
+      "artifacts": [
+        {
+          "version": "1.14.4+kotlin.2.5.0",
+          "id": "5gm6MHc3",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+          "url": "https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+          "size": 8344584,
+          "hashes": {
+            "sha1": "0f6486d270a42d8004139b593fee2367756a3b2b",
+            "sha512": "abba59557a24f1a8d01d5d34106bea4ab3af5e20a3329ca09ec838247105eacdcadf8c6bbf8c94a7849623df6b28efab17dd6fbe3729a57c83af982db6e9aac7"
+          },
+          "requires": []
+        }
+      ]
+    },
+    "icy-foes": {
+      "id": "rQmZ5TVh",
+      "platform": "fabric",
+      "mod_id": "iceologermod",
+      "artifacts": [
+        {
+          "version": "1.1.0+26.4",
+          "id": "ePjQd6zI",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "iceologermod-1.1.0+26.4.jar",
+          "url": "https://cdn.modrinth.com/data/rQmZ5TVh/versions/ePjQd6zI/iceologermod-1.1.0%2B26.4.jar",
+          "size": 255741,
+          "hashes": {
+            "sha1": "b0c56963c17bd17003b089afa22e1f86a9a477f6",
+            "sha512": "cabe6b3bec67297ae591f4f7296fee635a7a19bac054f7a47104f8edbc69d2963052a8993d8cc292f1f4daf600e28df8445340e9acf248d87148b4246e24c26f"
+          },
+          "requires": []
+        }
+      ]
+    },
+    "feeding-trough": {
+      "id": "66tRTmnX",
+      "platform": "fabric",
+      "mod_id": "feeding_trough_mod",
+      "artifacts": [
+        {
+          "version": "1.0.1+mod",
+          "id": "ulfOcHTX",
+          "games": [
+            "26.4",
+            "26.4.1"
+          ],
+          "filename": "feeding-trough-1.0.1.jar",
+          "url": "https://cdn.modrinth.com/data/66tRTmnX/versions/ulfOcHTX/feeding-trough-1.0.1.jar",
+          "size": 110480,
+          "hashes": {
+            "sha1": "8ef2287a6b489311403bb2037ab07f56bc3bec98",
+            "sha512": "c9305e33ce1926df0e333c5dcebdf693a2a48e6deabc179e7f826eef9e34a80f443d75289b94f6b3c9c6a0d72d7afba78a9b1fcdf7ba00ed2ac8d57bee54c156"
+          },
+          "requires": []
         }
       ]
     }

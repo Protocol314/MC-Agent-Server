@@ -1,12 +1,13 @@
 """Offline checks for the provider matrix, generated settings and playable integration hooks."""
+import io
 import json
 from pathlib import Path
 import tempfile
 import tomllib
 import unittest
 
-from mcagent import catalog, gamepack, opsdesign, profiles, scenarios, versions
-from mcagent.extensions import config, gameplay, plugins, recipes, storage
+from mcagent import catalog, gamepack, opsdesign, opsmatrix, profiles, scenarios, versions
+from mcagent.extensions import config, fabricmods, gameplay, plugins, recipes, storage
 from mcagent.world import writer
 from tools.check_plan import ROOT
 
@@ -24,9 +25,9 @@ def settings(name, game="26.3", **controls):
     return config.render(spec, versions, config.topology(spec, 25565))
 
 
-def functions(spec):
+def functions(spec, setup="original"):
     return {k.split("mcagent/")[1].split("/", 1)[1][:-11]: v.decode()
-            for k, v in gameplay.files(spec).items() if k.endswith(".mcfunction")}
+            for k, v in gameplay.files(spec, setup=setup).items() if k.endswith(".mcfunction")}
 
 
 class RecipeTests(unittest.TestCase):
@@ -191,3 +192,139 @@ class RecipeTests(unittest.TestCase):
             self.assertTrue(path.startswith(prefix))
             self.assertTrue(writer.parse(raw))
             self.assertTrue(all(value[1].startswith(b"\x02") for value in writer.parse(raw).values()))
+
+
+class FabricReleaseTests(unittest.TestCase):
+    def test_all_target_versions_and_explicit_provider_families(self):
+        index = recipes.listing()["scenarios"]
+        self.assertEqual(len(recipes.BY_ID), len(recipes.PROJECTS))
+        self.assertEqual(recipes.FABRIC_GAMES, ("26.4", "26.4.1"))
+        for version, trials in (("26.4", 13), ("26.4.1", 12)):
+            blocked, preview, clients = [], [], set()
+            for name, row in index.items():
+                if version in row["preview"]:
+                    preview.append(name)
+                elif version not in row["stable"]:
+                    blocked.append(name)
+                choice = recipes.components(name, version, "fabric")
+                self.assertEqual(choice["backend"], "fabric")
+                self.assertEqual(choice["server_java"], 25)
+                self.assertFalse(choice["blockers"] or choice["preview"])
+                self.assertEqual([s["name"] for s in choice["servers"]],
+                                 ["velocity"] if row["platform"] == "velocity" else [])
+                self.assertTrue(all(s["channel"] == "STABLE" for s in choice["servers"]))
+                public = row["fabric"][version]
+                self.assertEqual(public["components"], [p["project"] for p in choice["projects"]])
+                self.assertEqual(public["included"], choice["included"])
+                self.assertEqual(public["client_pack"], choice["client_pack"])
+                self.assertIn("fabric-api", public["components"])
+                if choice["client_pack"]:
+                    clients.add(name)
+                for artifact in choice["projects"]:
+                    self.assertIn(version, artifact["games"])
+                    self.assertEqual(recipes.PROJECTS[artifact["project"]]["platform"], "fabric")
+                    self.assertNotIn("plugin", artifact)
+            self.assertEqual((len(blocked), len(preview)), (9, trials))
+            self.assertEqual(clients, {"tiered_isle", "growth_quarry", "guardian_raid", "coop_defense"}
+                             | ({"seasonal_ranch"} if version == "26.4.1" else set()))
+
+    def test_sales_have_constant_beneficiary_amounts_inventory_and_hold(self):
+        for name, prices in plugins.PRICES.items():
+            scripts = functions(example(name, "26.4"), "fabric")
+            for index, price in enumerate(prices.values(), 1):
+                sale = scripts[f"sell/{index}"]
+                self.assertIn(f"mc_sell matches {index} if score @s mc_due matches 0", scripts["sell"])
+                self.assertIn(f"if score @s mc_wait matches 0 run function mcagent:sell/{index}", scripts["sell"])
+                self.assertIn(f"mc_due {index}", sale)
+                self.assertIn("[!minecraft:custom_name,!minecraft:custom_data] 1", sale)
+                self.assertIn("if score @s mc_sold matches 1 store result score @s mc_paid "
+                              f"run eco give @s[type=minecraft:player] {price}", sale)
+                self.assertLess(sale.index("mc_sold 0"), sale.index("clear @s"))
+                self.assertLess(sale.index("clear @s"), sale.index("eco give"))
+                self.assertIn("mc_paid matches 1.. run scoreboard players set @s mc_due 0", sale)
+                self.assertIn("Sale on hold", sale)
+                self.assertEqual(sale.count("eco give"), 1)
+        self.assertNotIn("sell", functions(example("fishing_isles")))
+
+    def test_config_follows_edited_bounds_and_settings(self):
+        def render(spec):
+            row = recipes.components(spec["preset"], spec["minecraft_version"], "fabric")
+            return config.render(spec, row, config.topology(spec, 25565))
+
+        canal = example("canal_puzzle", "26.4")
+        site = canal["build_areas"][0]
+        site["origin"] = [-256, 96]
+        files, _ = render(canal)
+        region = files["server/" + fabricmods.GP + "ClaimData/1.yml"].decode()
+        self.assertIn("world;-256;-64;96", region)
+        self.assertIn(f"world;{site['width']-257};319;{site['depth']+95}", region)
+        self.assertIn("Owner: ''", region)
+        self.assertIn("Explosives Allowed: false", region)
+        self.assertNotIn("golden_shovel", functions(canal, "fabric")["welcome"])
+        _, farm = render(example("growing_farm", "26.4.1", width=63))
+        self.assertEqual(farm["config/claimmod/config.yml"]["values"]["starting_claim_blocks"], 3969)
+        self.assertEqual(farm["config/claimmod/config.yml"]["values"]["buy_blocks.price_per_block"], 1)
+        _, market = render(example("market_district", "26.4", shops=7))
+        self.assertEqual(market["config/shopshelves/config.yml"]["values"]["default_player_shelf_limit"], 7)
+        self.assertEqual(market["config/ecobal/message_formatting.yml"]["values"]["starting_balance"], 100)
+        mine = render(example("layer_mine", "26.4", ore=11))[0]
+        self.assertEqual(json.loads(mine["server/config/Veinminer/settings.json"])["maxChain"], 22)
+        _, grim = render(example("parkour_chain", "26.4"))
+        rule = grim["config/GrimAC/config.yml"]
+        self.assertIn("check-for-updates", rule["values"])
+        with self.assertRaisesRegex(ValueError, "unexpected Fabric"):
+            fabricmods.configure(io.BytesIO(), {**rule, "nested":["unapproved.jar"]})
+        with self.assertRaisesRegex(ValueError, "invalid Fabric"):
+            fabricmods.configure(io.BytesIO(b"unreadable"), rule)
+
+    def test_final_boss_and_ranch_items_are_target_specific(self):
+        for version in recipes.FABRIC_GAMES:
+            for name in scenarios.WAVES:
+                spec = example(name, version, waves=4)
+                scripts = functions(spec, "fabric")
+                self.assertNotIn("adventurez:", "".join(scripts.values()))
+                for i in range(spec["options"].get("instances", 1)):
+                    self.assertEqual(scripts[f"spawn/{i}"].count("summon iceologermod:frost_emperor"), 1)
+                    self.assertIn(f"iceologermod:frost_emperor,tag=mc_raid{i},distance=..42", scripts[f"arena/{i}"])
+                if name == "coop_defense":
+                    self.assertIn("iceologermod:frost_emperor,tag=mc_raid0,distance=..42", scripts["timeout/0"])
+            item = "loot give @s loot sft:trough" if version == "26.4" else "animal_feeding_trough:feeding_trough"
+            self.assertIn(item, functions(example("seasonal_ranch", version), "fabric")["welcome"])
+
+    def test_operator_evidence_for_fabric_and_velocity_remains_separate(self):
+        plain = {"distribution":"fabric", "build":recipes.LOCK["fabric_loader"], "content_sha256":"a"*64}
+        runtime = {**plain, "profile":"fabric", "integration_sha256":"b"*64, "java_version":"25.0.1"}
+        design = opsdesign.design("market_district", "26.4")
+        old = opsdesign.design("market_district", "26.3")
+        for d, r in ((old, runtime), (design, {**runtime, "build":"0.1.0"}),
+                     (design, {k:v for k,v in runtime.items() if k != "profile"})):
+            with self.assertRaises(ValueError):
+                opsmatrix.matrix(d, r)
+        def state(matrix):
+            return {"matrix":matrix, "matrix_sha256":"c"*64, "evidence":{}}
+
+        board = state(opsmatrix.matrix(design, runtime))
+        self.assertIn("mods", board["matrix"]["features"])
+        self.assertNotIn("mods", opsdesign.review(design)["features"])
+        event = {"matrix_sha256":"c"*64, "phase":"boot", "proofs":{"boot":"d"*64}}
+        with self.assertRaises(ValueError):
+            opsmatrix.observe(board, event, None)
+        witness = {**plain, "minecraft_version":"26.4", "java_version":"25.0.1", "boot_sha256":"d"*64}
+        opsmatrix.observe(board, event, witness)
+        proxy = recipes.LOCK["velocity"]
+        network = {**runtime, "distribution":"velocity", "build":f"{proxy['version']}+{proxy['build']}",
+                   "content_sha256":proxy["sha256"], "backend":plain}
+        design = opsdesign.design("adventure_region", "26.4.1")
+        for bad in ({"content_sha256":"0"*64}, {"backend":{**plain, "distribution":"paper"}},
+                    {"backend":{**plain, "build":"0.1.0"}}):
+            with self.assertRaises(ValueError):
+                opsmatrix.matrix(design, {**network, **bad})
+        board = state(opsmatrix.matrix(design, network))
+        with self.assertRaises(ValueError):
+            opsmatrix.observe(board, event, None)
+        event["proofs"]["backend_boot"] = "e"*64
+        with self.assertRaises(ValueError):
+            opsmatrix.observe(board, event, witness)
+        opsmatrix.observe(board, event, None)
+        self.assertTrue({"reconnect", "direct_login_rejected", "fallback", "travel"} <=
+                        set(opsmatrix.next_checks(board)["required"]))

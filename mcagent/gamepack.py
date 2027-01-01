@@ -418,7 +418,7 @@ def waves(g, final_enemy=None):
     """Independent arenas, only live occupants start or advance a wave."""
     p = g.p
     require(final_enemy in (None, "adventurez:stone_golem", "adventurez:blackstone_golem",
-                            "adventurez:blaze_guardian"), "unexpected final enemy")
+                            "adventurez:blaze_guardian", "iceologermod:frost_emperor"), "unexpected final enemy")
     for i, (x,y,z) in enumerate(g.map["destinations"]):
         unit = f"mc_raid{i}"
         wave, rest, elapsed = [f"#{key}{i} mc_clock" for key in ("wave","rest","age")]

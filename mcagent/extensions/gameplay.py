@@ -3,10 +3,12 @@ from .. import border, gamepack, scenarios
 from ..gamepack import give, message, xyz
 from ..job import require
 from ..versions import city_release
-from .recipes import RECIPES
+from . import plugins, recipes
 
 
-def final_enemy(name, game):
+def final_enemy(name, game, profile="original"):
+    if name in scenarios.WAVES and "icy-foes" in recipes.recipe(name, game, profile)["projects"]:
+        return "iceologermod:frost_emperor"
     if name == "guardian_raid":
         return "adventurez:stone_golem" if game == "1.20" else "adventurez:blackstone_golem"
     if name == "coop_defense":
@@ -82,11 +84,45 @@ def _machines(g):
         g.f[f"tier/{i}"].extend([f"scoreboard players set @s mc_tier {i}", prize])
 
 
-def files(spec, node=None):
+def _sales(g):
+    """One ordinary item per request. Preserve an unresolved debit until the operator reconciles it."""
+    g.trigger("mc_sell", "sell")
+    for key in ("mc_due", "mc_sold", "mc_paid", "mc_wait"):
+        g.objective(key)
+        g.init.append(f"scoreboard players add @s {key} 0")
+    g.slow.append("execute if score @s mc_wait matches 1.. run scoreboard players remove @s mc_wait 1")
+    hold = message("Sale on hold. Contact the operator. / 정산 보류 중입니다. 운영자에게 문의하세요.")
+    g.f["sell"].append("execute if score @s mc_due matches 1.. run " + hold)
+    g.help.append(message("/balance  ·  /pay  ·  Sell one item / 한 번에 한 개 판매"))
+    ids = {"tropicalfish": "tropical_fish", "oakplanks": "oak_planks"}
+    for index, (sku, price) in enumerate(plugins.PRICES[g.name].items(), 1):
+        item = ids.get(sku, sku)
+        g.help.append(message(f"/trigger mc_sell set {index}  ·  {item}  +{price}"))
+        g.f["sell"].append(f"execute if score @s mc_sell matches {index} if score @s mc_due matches 0 "
+                           f"if score @s mc_wait matches 0 run function mcagent:sell/{index}")
+        # The trigger chooses only a fixed SKU. It cannot supply an amount, beneficiary or command.
+        g.f[f"sell/{index}"].extend([
+            "scoreboard players set @s mc_wait 2",
+            "scoreboard players set @s mc_paid 0",
+            "scoreboard players set @s mc_sold 0",
+            f"scoreboard players set @s mc_due {index}",
+            "execute store result score @s mc_sold run clear @s "
+            f"minecraft:{item}[!minecraft:custom_name,!minecraft:custom_data] 1",
+            "execute unless score @s mc_sold matches 1 run scoreboard players set @s mc_due 0",
+            "execute unless score @s mc_sold matches 1 run " + message("Item missing / 판매할 아이템이 없습니다."),
+            "execute if score @s mc_sold matches 1 store result score @s mc_paid "
+            f"run eco give @s[type=minecraft:player] {price}",
+            "execute if score @s mc_paid matches 1.. run scoreboard players set @s mc_due 0",
+            "execute if score @s mc_due matches 1.. run " + hold,
+        ])
+
+
+def files(spec, node=None, setup="original"):
     name, profile = spec["preset"], city_release(spec)
-    recipe = RECIPES[name]
+    recipe = recipes.recipe(name, profile.version, setup)
     projects = recipe["projects"]
-    g, major, pack = gamepack.assemble(spec, final_enemy(name, profile.version))
+    enemy = final_enemy(name, profile.version, setup)
+    g, major, pack = gamepack.assemble(spec, enemy)
     if "play_border" in spec:
         require(border.supported(spec), "unsupported border")
         for dimension in border.DIMENSIONS if profile.has_dimension_borders else ("overworld",):
@@ -98,24 +134,35 @@ def files(spec, node=None):
         _proxy(g, nodes, node or nodes[0])
     for line in recipe["included"]:
         g.help.append(message(line))
-    if "griefprevention" in projects:
+    if "griefprevention" in projects or ("griefprevention-3d" in projects and name != "canal_puzzle"):
         g.init.append(give("golden_shovel"))
         g.help.append(message("Claim two corners with a golden shovel / 금 삽으로 두 모서리를 선택하세요. /trust"))
     if "essentialsx" in projects:
         _prizes(g)
         g.help.append(message("/balance  ·  /pay  ·  /worth  ·  /sell hand"))
-    if name == "growing_farm":
+    if "ecobal" in projects:
+        _prizes(g)
+        _sales(g)
+    if "claimmod" in projects:
+        g.init.append(give("golden_shovel"))
+        g.help.append(message("Golden shovel / 금 삽  ·  /claim trust  ·  /claim balance  ·  /claim buy"))
+    elif name == "growing_farm":
         g.help.append(message("/buyclaimblocks"))
-    if name == "market_district":
+    if "shopshelves" in projects:
+        g.init.extend([give("chest"), give("oak_shelf")])
+        g.help.append(message(f"Sneak and place a shelf on a chest / 웅크리고 상자에 선반 설치  ·  {g.p['shops']}"))
+    elif name == "market_district":
         g.help.append(message(f"/qs create  ·  Limit / 상점 한도 {g.p['shops']}"))
     if name in ("parkour_chain", "drop_course"):
         _records(g)
     if "techreborn" in projects:
         _machines(g)
-    if name == "seasonal_ranch":
+    if "feeding-trough" in projects:
+        g.init.append("loot give @s loot sft:trough")
+    elif "animal_feeding_trough" in projects:
         g.init.append("give @s animal_feeding_trough:feeding_trough 1")
     if name in scenarios.WAVES:
         if name == "coop_defense":
             g.init.extend([give("bow"), give("arrow", 32)])
-        g.help.append(message("Final wave / 마지막 웨이브  ·  " + final_enemy(name, profile.version)))
+        g.help.append(message("Final wave / 마지막 웨이브  ·  " + enemy))
     return g.finish(major, pack)

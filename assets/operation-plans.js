@@ -41,10 +41,14 @@
   }
 
   // Both editors use the generated CLI matrix. An unsupported choice never changes silently.
-  function extension(box, id, version, file, select, blocked=false) {
+  function extension(box, id, version, file, select, blocked=false, refresh) {
     const matrix=root.MCMapCatalog.extensions;
     const row=matrix.scenarios[id];
-    const refocus=box.contains(document.activeElement) && document.activeElement.tagName==='SELECT';
+    const refocus=box.contains(document.activeElement) && document.activeElement.id;
+    if (id && box.dataset.scenario!==id) {
+      box.dataset.scenario=id;
+      box.dataset.profile='original';
+    }
     box.replaceChildren();
     box.hidden=!row || !file;
     delete box.dataset.state;
@@ -56,31 +60,68 @@
       if (css) node.className=css;
       return node;
     };
-    const preview=row.preview.includes(version), ready=preview || row.stable.includes(version);
-    const fabric=row.platform==='modpack', network=row.platform==='velocity';
+    const alternate=!!row.fabric[version] && !row.stable.includes(version);
+    const active=alternate && box.dataset.profile==='fabric';
+    box.dataset.profile=active?'fabric':'original';
+    const profile=active?row.fabric[version]:row;
+    const preview=!active && row.preview.includes(version);
+    const ready=active || preview || row.stable.includes(version);
+    const fabric=active || row.platform==='modpack', network=row.platform==='velocity';
     const build=matrix.paper[version];
     const state=box.dataset.state=(!ready || blocked)?'blocked':preview?'preview':'stable';
     const top=make('div','','ext-row'), title=make('h4',text('Automatic setup','외부 기능 자동 설치'));
-    const status=blocked?text('Check size','규모 확인'):!ready?text('Unavailable','조합 미지원'):
-      preview?build.channel+text(' · Trial',' · 시험용'):text('Stable builds','안정 빌드');
-    const badge=make('span',status,'ext-status');
+    const offer=!blocked && !ready && alternate;
+    const status=blocked?text('Check size','규모 확인'):offer?text('Release available','정식 구성 있음'):
+      !ready?text('Unavailable','조합 미지원'):preview?build.channel+text(' · Trial',' · 시험용'):
+      text('Release builds','정식 빌드');
+    const badge=make('span',status,offer?'ext-status ext-available':'ext-status');
     badge.setAttribute('role','status');
     top.append(title,badge);
-    box.append(top,make('p',text(...row.included)));
-    const choice=make('div','','ext-row'), label=make('label',text('Supported game versions','설치 지원 버전'));
+    box.append(top);
+    if (alternate) {
+      const line=make('div','','ext-row ext-profile');
+      const caption=make('label',text('Installation profile','설치 구성'));
+      const selector=make('select');
+      selector.id=caption.htmlFor=box.id+'-profile';
+      const family=network?'Velocity + Paper':row.platform==='paper'?'Paper':matrix.names[row.original_projects.at(-1)];
+      const original=family+' · '+(row.preview.includes(version)?build.channel:text('Unavailable','조합 미지원'));
+      selector.add(new Option((row.platform==='modpack'?'':text('Original','기본')+' · ')+original,'original'));
+      selector.add(new Option((network?'Velocity + ':'')+'Fabric · '+text('Release','정식 빌드'),'fabric'));
+      selector.value=box.dataset.profile;
+      selector.onchange=()=>{
+        box.dataset.profile=selector.value;
+        if (refresh) refresh();
+        else extension(box,id,version,file,select,blocked);
+      };
+      line.append(caption,selector);
+      box.append(line);
+      if (!active) {
+        const mods=row.fabric[version].components.filter(key=>key!=='fabric-api').map(key=>matrix.names[key]);
+        box.append(make('p',text('Fabric release option · ','정식 Fabric 구성 · ')+mods.join(' · '),'ext-choice'));
+      }
+    }
+    box.append(make('p',text(...(offer?row.fabric[version]:profile).included)));
+    const choice=make('div','','ext-row'), label=make('label',text('Game version','설치 버전'));
     const picker=make('select');
     picker.id=label.htmlFor=box.id+'-version';
-    if (!ready) {
+    const releases=Object.keys(row.fabric).filter(v=>!row.stable.includes(v) && (active || !row.preview.includes(v)));
+    if (!ready && !releases.includes(version)) {
       const unavailable=new Option(version+' · '+text('Unavailable','미지원'),version);
       unavailable.disabled=true;
       picker.add(unavailable);
     }
-    for (const [items,caption] of [[row.stable,text('Stable','안정 빌드')],[row.preview,text('Trials','시험 빌드')]]) {
+    const base=active?text('Original · ','기본 구성 · '):'';
+    const groups=[
+      [releases,active?text('Fabric release','정식 Fabric'):text('Fabric option available','정식 Fabric 선택 가능')],
+      [row.stable,base+text('Stable','안정 빌드')],
+      [row.preview.filter(v=>!releases.includes(v)),base+text('Trials','시험 빌드')]
+    ];
+    for (const [items,caption] of groups) {
       if (!items.length) continue;
       const group=make('optgroup');
       group.label=caption;
       for (const v of [...items].reverse()) {
-        const suffix=row.preview.includes(v)?' · '+matrix.paper[v].channel:'';
+        const suffix=!releases.includes(v) && row.preview.includes(v)?' · '+matrix.paper[v].channel:'';
         group.append(new Option(v+suffix,v));
       }
       picker.add(group);
@@ -93,8 +134,17 @@
       const stack=fabric?['Fabric '+matrix.fabric_loader,'Java '+versions[version]]:
         ['Paper #'+build.build,'Java '+build.java];
       if (network) stack.unshift('Velocity '+matrix.velocity+' #'+matrix.velocity_build+' (Java 25)');
-      stack.push(...row.components[version].map(project=>matrix.names[project]));
+      const components=active?profile.components:row.components[version];
+      stack.push(...components.map(project=>matrix.names[project]));
       box.append(make('p',stack.join(' · '),'ext-stack'));
+      if (fabric) {
+        box.append(make('p',(!active || profile.client_pack)?
+          text('Players need the matching client.mrpack.','참가자도 같은 client.mrpack을 설치해야 합니다.'):
+          text('Server-side mods only.','서버에만 모드를 설치합니다.'),'ext-note'));
+        if (components.includes('grimac-fabric')) box.append(make('p',
+          text('GrimAC bundles pre-release libraries. Check loader warnings and movement in a private trial.',
+            'GrimAC에 시험 단계 라이브러리가 포함돼 있습니다. 비공개 환경에서 로더 경고와 이동 판정을 확인하세요.'),'ext-caution'));
+      }
     }
     const action=make('div','','ext-row ext-action');
     const link=make('a',text('Installation guide ↗','설치 안내 ↗'));
@@ -102,7 +152,17 @@
       (ko?'quickstart-ko.md#외부-기능-자동-설치':'extensions.md');
     action.append(link);
     if (state==='blocked') {
-      box.append(make('p',blocked?text('Reduce the footprint to prepare an install.','맵 범위를 줄여 설치를 준비하세요.'):
+      if (offer) {
+        const use=make('button',text('Use Fabric release','정식 구성 선택'));
+        use.type='button';
+        use.onclick=()=>{
+          const selector=document.getElementById(box.id+'-profile');
+          selector.focus({preventScroll:true});
+          selector.value='fabric';
+          selector.dispatchEvent(new Event('change'));
+        };
+        action.append(use);
+      } else box.append(make('p',blocked?text('Reduce the footprint to prepare an install.','맵 범위를 줄여 설치를 준비하세요.'):
         text('No complete set for '+version+'. Choose a supported release above.',
              version+'용 배포 파일이 모두 준비되지 않았습니다. 위 목록에서 지원 버전을 선택하세요.'),'ext-note'));
     } else {
@@ -110,7 +170,7 @@
       box.append(make('p',note+text('Review locally before installing. The server stays stopped.',
         'JSON을 저장하고 설치 계획을 확인하세요. 설치 후에는 직접 서버를 시작해야 합니다.'),'ext-note'));
       const line='python -B -m mcagent extension-install '+file+' ../'+id+'-server'+
-        (preview?' --allow-preview':'')+' --dry-run';
+        (active?' --profile fabric':preview?' --allow-preview':'')+' --dry-run';
       const code=make('code',line,'ext-command');
       const copy=make('button',text('Copy preview command','검토 명령 복사'));
       copy.type='button';
@@ -132,7 +192,7 @@
       box.append(code);
     }
     box.append(action);
-    if (refocus) picker.focus({preventScroll:true});
+    if (refocus) (document.getElementById(refocus)||picker).focus({preventScroll:true});
   }
 
   function mount(panel, openMap) {
@@ -194,8 +254,6 @@
       if (!invalidFile) drafts.set(current,draft);
       const ok = !invalidFile && !badField && valid(spec);
       $('#ops-java').textContent = 'Vanilla · Java '+versions[version.value]+'+';
-      $('#ops-scope').textContent = [text(...platforms[card.platform]),ok ? describe(spec.parameters) : '']
-        .filter(Boolean).join(' · ');
       error.hidden = ok;
       error.textContent = ok ? '' : invalidFile
         ? text('Choose a valid review JSON under 64 KiB or reset.','64 KiB 미만의 운영 설계 JSON을 선택하거나 초기화하세요.')
@@ -213,10 +271,23 @@
         try { blocked=root.MCMapModel.analyze(vanilla(spec),current).planOnly; }
         catch { blocked=true; }
       }
-      extension($('#ops-extensions'),current,version.value,ok?name:'',next=>{
+      const box=$('#ops-extensions');
+      extension(box,current,version.value,ok?name:'',next=>{
         version.value=next;
         version.dispatchEvent(new Event('input',{bubbles:true}));
-      },blocked);
+      },blocked,update);
+      const release=ok && box.dataset.profile==='fabric';
+      const network=card.platform==='velocity';
+      let platform=text(...platforms[card.platform]);
+      if (release) platform=network?'Velocity + Fabric':'Fabric';
+      else if (ok && box.dataset.state==='blocked' && root.MCMapCatalog.extensions.scenarios[current].fabric[version.value])
+        platform=text('Fabric available','Fabric 선택 가능');
+      $('#ops-scope').textContent=[platform,ok ? describe(spec.parameters) : ''].filter(Boolean).join(' · ');
+      const checks=card.features.map(f=>text(...names[f]));
+      if (release && network) checks.push(text('Backend startup, direct login denial and fallback',
+        '개별 서버 기동·직접 접속 차단·대체 경로'));
+      else if (release && !card.features.includes('mods')) checks.push(text(...names.mods));
+      $('#ops-features').replaceChildren(...checks.map(name=>make('li',name)));
     }
 
     function show(id) {
@@ -231,7 +302,6 @@
       version.value = draft.version;
       $('#ops-name').textContent = displayName(id);
       $('#ops-check').textContent = text(...card.checks);
-      $('#ops-features').replaceChildren(...card.features.map(f=>make('li',text(...names[f]))));
       fields().forEach(input=>input.parentElement.remove());
       for (const [key,[min,,max]] of Object.entries(card.controls)) {
         const field = make('div'), label = make('label',text(...catalog.labels[key]));
@@ -254,7 +324,12 @@
     };
     choose.onchange = () => { invalidFile=false; show(choose.value); };
     $('#ops-fields').oninput = () => { seq++; invalidFile=false; update(); };
-    $('#ops-reset').onclick = () => { invalidFile=false; drafts.delete(current); show(current); };
+    $('#ops-reset').onclick = () => {
+      invalidFile=false;
+      delete $('#ops-extensions').dataset.profile;
+      drafts.delete(current);
+      show(current);
+    };
     $('#ops-load').onclick = () => file.click();
     file.onchange = async () => {
       const selected = file.files[0];
@@ -268,6 +343,7 @@
         const spec = root.MCMapModel.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
         if (!valid(spec)) throw Error('invalid');
         invalidFile=false;
+        delete $('#ops-extensions').dataset.profile;
         drafts.set(spec.scenario,{version:spec.minecraft_version,values:spec.parameters});
         show(spec.scenario);
       } catch {
@@ -277,7 +353,7 @@
     $('#ops-open').onclick = () => {
       if ($('#ops-open').disabled) return;
       const design=root.MCMapModel.parse($('#ops-json').textContent);
-      openMap(vanilla(design));
+      openMap(vanilla(design),$('#ops-extensions').dataset.profile);
     };
     save.onclick = () => {
       if (save.disabled) return;

@@ -261,6 +261,91 @@ def check_operations(page):
     print("24 external installations, version switches and blocked commands OK", flush=True)
 
 
+
+def check_release_profiles(page):
+    """The installation choice travels in a CLI flag only. Maps and designs stay inert."""
+    scenarios = page.evaluate("MCMapCatalog.extensions.scenarios")
+    changed = 0
+    for key, row in scenarios.items():
+        page.select_option("#ops-choice", key)
+        page.click("#ops-reset")
+        for version in ("26.4", "26.4.1"):
+            page.select_option("#ops-version", version)
+            original = version in row["stable"]
+            if not original:
+                if page.locator("#ops-extensions .ext-available").count():
+                    require("Paper" not in page.locator("#ops-scope").text_content(), "unavailable Paper")
+                    page.click("#ops-extensions .ext-action button")
+                else:
+                    page.select_option("#ops-extensions-profile", "fabric")
+                require("Fabric" in page.locator("#ops-scope").text_content(), (key, version))
+                features = page.locator("#ops-features").text_content()
+                if row["platform"] == "velocity":
+                    require("fallback" in features or "대체 경로" in features, key)
+                else:
+                    require("Pack verification" in features or "모드팩 검증" in features, key)
+                changed += 1
+            page.click("#ops-open")
+            page.wait_for_selector("#terrain-preview[data-state=ready]")
+            for editor, output in (("ops", "#ops-json"), ("map", "#example-json code")):
+                box = page.locator(f"#{editor}-extensions")
+                doc = json.loads(page.locator(output).text_content())
+                require("profile" not in doc and doc["minecraft_version"] == version, (key, version, editor))
+                line = box.locator("code").text_content()
+                require(box.get_attribute("data-state") == "stable" and "Fabric " in
+                        box.locator(".ext-stack").text_content(), (key, version, editor))
+                require(("--profile fabric" in line) != original and "--allow-preview" not in line
+                        and line.endswith(" --dry-run"), line)
+                profile = row["fabric"][version]
+                require(("client.mrpack" in box.text_content()) == profile["client_pack"], key)
+                require(("grimac-fabric" in profile["components"]) == bool(box.locator(".ext-caution").count()), key)
+    require(changed == 43, changed)
+    page.select_option("#ops-choice", "guardian_raid")
+    page.select_option("#ops-version", "26.4.1")
+    page.select_option("#ops-extensions-profile", "fabric")
+    page.fill("#ops-param-waves", "8")
+    page.click("#ops-open")
+    page.wait_for_selector("#terrain-preview[data-state=ready]")
+    for width in (320, 768, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        for lang in ("ko", "en"):
+            if page.locator("html").get_attribute("lang") != lang:
+                page.locator(".language").click()
+            for editor in ("ops", "map"):
+                box = page.locator(f"#{editor}-extensions")
+                expect(box.locator("select[id$='-profile']")).to_have_value("fabric")
+                require("Icy Foes" in box.text_content() and "--profile fabric" in box.locator("code").text_content(),
+                        (width, lang, editor))
+                require(box.evaluate("b=>b.scrollWidth<=b.clientWidth+1"), (width, lang, editor, "overflow"))
+            require(page.evaluate("document.documentElement.scrollWidth") <= width, (width, lang, "page overflow"))
+    page.select_option("#map-extensions-profile", "original")
+    require(not page.locator("#map-extensions code").count(), "unsupported original inherited a command")
+    page.select_option("#ops-extensions-version", "26.3")
+    require(not page.locator("#ops-extensions-profile").count() and
+            "AdventureZ" in page.locator("#ops-extensions .ext-stack").text_content() and
+            "--profile" not in page.locator("#ops-extensions code").text_content(), "stale profile")
+    page.select_option("#ops-extensions-version", "26.4")
+    page.select_option("#ops-extensions-profile", "fabric")
+    page.click("#ops-reset")
+    require(page.locator("#ops-extensions-profile").input_value() == "original", "reset leaked a profile")
+    page.set_viewport_size({"width": 320, "height": 900})
+    for key in ("seasonal_ranch", "build_hub"):
+        page.select_option("#ops-choice", key)
+        page.select_option("#ops-version", "26.4")
+        for lang in ("en", "ko"):
+            if page.locator("html").get_attribute("lang") != lang:
+                page.locator(".language").click()
+            for profile in ("original", "fabric"):
+                page.select_option("#ops-extensions-profile", profile)
+                page.click("#ops-open")
+                page.wait_for_selector("#terrain-preview[data-state=ready]")
+                for editor in ("ops", "map"):
+                    box = page.locator(f"#{editor}-extensions")
+                    require(box.evaluate("b=>b.scrollWidth<=b.clientWidth+1"), (key, lang, profile, editor))
+        page.click("#ops-reset")
+    print("48 release setups in both editors, 43 explicit switches, KO/EN and profile reset OK", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--samples",type=int,default=0)
@@ -279,6 +364,7 @@ def main():
         if not args.benchmark_only:
             check_views(page)
             check_operations(page)
+            check_release_profiles(page)
         if args.samples>=2:
             page.set_viewport_size({"width":1440,"height":900})
             print(browser.version, platform.system(),platform.release(),platform.machine(),os.cpu_count(),

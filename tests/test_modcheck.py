@@ -56,6 +56,20 @@ class ModCheckTests(unittest.TestCase):
         self.assertIn("minecraft version mismatch", str(self.check(game="1.21")["blockers"]))
         self.assertIn("fabricloader version mismatch", str(self.check(version="0.13")["blockers"]))
 
+    def test_fabric_adapter_chain_checks_transitive_rules_and_caps_fourth_level(self):
+        inner = {"fabric.mod.json": fabric("provider", depends={"java": ">=25"})}
+        target = "provider"
+        for name in ("library", "adapter", "outer"):
+            inner = {"fabric.mod.json": fabric(name, jars=[{"file": "nested.jar"}], depends={target: "*"}),
+                     "nested.jar": archive(inner)}
+            target = name
+        self.jar("outer", inner)
+        self.assertEqual(self.check(java=25)["blockers"], [])
+        self.assertIn("provider: java version mismatch", str(self.check(java=21)["blockers"]))
+        self.jar("outer", {"fabric.mod.json": fabric("wrapper", jars=[{"file": "nested.jar"}]),
+                           "nested.jar": archive(inner)})
+        self.assertIn("oversized JAR metadata", str(self.check(java=25)["blockers"]))
+
     def test_empty_directory_is_not_a_successful_check(self):
         self.assertIn("no JARs", str(self.check()["blockers"]))
 

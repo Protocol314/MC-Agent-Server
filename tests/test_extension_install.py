@@ -12,11 +12,33 @@ import zipfile
 
 from mcagent import installer, opsmatrix, packfetch, packloader, packruntime
 from mcagent.__main__ import main
-from mcagent.extensions import artifacts, config, install, plugins, recipes, storage
+from mcagent.extensions import artifacts, config, fabricmods, install, plugins, recipes, storage
+from tools import check_extensions
 from tools.check_plan import ROOT
 
 
-class Fixtures(unittest.TestCase):
+def _template(values):
+    groups = {}
+    for field in values:
+        group, _, child = field.rpartition(".")
+        groups.setdefault(group, []).append(child)
+    return "".join((group+":\n" if group else "") +
+                   "".join(("  " if group else "")+key+": false\n" for key in keys)
+                   for group, keys in groups.items())
+
+
+def _resources(archive, edits, nested=()):
+    if nested:
+        child = io.BytesIO()
+        with zipfile.ZipFile(child, "w") as bundle:
+            _resources(bundle, edits, nested[1:])
+        archive.writestr(nested[0], child.getvalue())
+    else:
+        for entry in edits:
+            archive.writestr(entry["resource"], _template(entry["values"]))
+
+
+class FixtureCase(unittest.TestCase):
     def setUp(self):
         self.base = Path(self.enterContext(tempfile.TemporaryDirectory(prefix="ax"))).resolve()
         self.out = self.base / "new"
@@ -52,8 +74,8 @@ class Fixtures(unittest.TestCase):
         (stage / "libraries" / "fabric").write_bytes(b"library fixture")
         return plan
 
-    def synthetic(self, name, version="26.3"):
-        components = recipes.components(name, version)
+    def synthetic(self, name, version="26.3", profile="original", wrong_id=None):
+        components = recipes.components(name, version, profile)
         replies = []
         for server in components["servers"]:
             pin = recipes.LOCK["velocity"] if server["name"]=="velocity" else recipes.LOCK["paper"][version]
@@ -65,7 +87,8 @@ class Fixtures(unittest.TestCase):
         self.paper.return_value.getresponse.side_effect = replies
         projects = {p["project"]: p for p in components["projects"]}
         spec = recipes.source(self.example(name), version)[0]
-        edits = plugins.overrides(spec, projects)
+        edits = (fabricmods.settings(spec, projects)[1] if components["backend"] == "fabric"
+                 else plugins.overrides(spec, projects))
         for key, item in projects.items():
             row = next(p for p in recipes.PROJECTS[key]["artifacts"] if p["id"] == item["id"])
             archive = io.BytesIO()
@@ -73,20 +96,19 @@ class Fixtures(unittest.TestCase):
                 if "plugin" in item:
                     z.writestr("plugin.yml", f"name: '{item['plugin']}'\r\nmain: app.Plugin\r\n")
                     z.writestr("app/Plugin.class", b"\xca\xfe\xba\xbe\0\0\0" + bytes([item["entry_java"]+44]))
-                    for entry in edits.values():
-                        if entry["project"] != key:
-                            continue
-                        groups = {}
-                        for field in entry["values"]:
-                            group, _, child = field.rpartition(".")
-                            groups.setdefault(group, []).append(child)
-                        template = "".join((group+":\n" if group else "") +
-                                           "".join(("  " if group else "")+key+": false\n" for key in keys)
-                                           for group, keys in groups.items())
-                        z.writestr(entry["resource"], template)
                 else:
-                    z.writestr("fabric.mod.json", json.dumps({"schemaVersion": 1, "id": key, "version": "1.0",
-                                                            "depends": {"minecraft": version}}))
+                    mod_id = "wrong" if key == wrong_id else item.get("mod_id", key)
+                    meta = {"schemaVersion": 1, "id": mod_id, "version": "1.0", "depends": {"minecraft": version}}
+                    if key == "techreborn" and profile == "fabric":
+                        inner = io.BytesIO()
+                        with zipfile.ZipFile(inner, "w") as core:
+                            core.writestr("fabric.mod.json", json.dumps({**meta, "id":"reborncore"}))
+                        z.writestr("lib/core.jar", inner.getvalue())
+                        meta["jars"] = [{"file":"lib/core.jar"}]
+                    z.writestr("fabric.mod.json", json.dumps(meta))
+                changes = [entry for entry in edits.values() if entry["project"] == key]
+                if changes:
+                    _resources(z, changes, changes[0].get("nested", ()))
             raw = self.responses[item["url"]] = archive.getvalue()
             self.enterContext(patch.dict(row, size=len(raw), hashes={
                 k:hashlib.new(k, raw).hexdigest() for k in ("sha1", "sha512")}))
@@ -102,9 +124,11 @@ class Fixtures(unittest.TestCase):
         if out.getvalue():
             return json.loads(out.getvalue())
 
-    def publish(self, name, version="26.3"):
-        self.synthetic(name, version)
+    def publish(self, name, version="26.3", profile="original"):
+        self.synthetic(name, version, profile)
         command = ("extension-install", self.example(name), self.out, "--version", version)
+        if profile != "original":
+            command += ("--profile", profile)
         before = self.cli(*command, "--dry-run")
         self.assertEqual(list(self.base.iterdir()), [])
         self.assertFalse(before["installed"])
@@ -126,6 +150,8 @@ class Fixtures(unittest.TestCase):
         self.assertEqual(runtime, result["runtime"])
         return result
 
+
+class Fixtures(FixtureCase):
     def test_custom_source_is_preserved_and_authority_is_not_imported(self):
         config_file = self.base / "edited.json"
         data = json.loads(self.example("trade_route").read_text(encoding="utf-8"))
@@ -323,3 +349,106 @@ class Fixtures(unittest.TestCase):
                 jar.writestr("Entry.class", b"\xca\xfe\xba\xbe\0\0\0"+bytes([major+44]))
             with self.assertRaises(ValueError):
                 artifacts.inspect_plugin(data,item,25,{})
+
+
+class ReleaseInstallTests(FixtureCase):
+    def test_review_cannot_authorize_another_profile_or_override_a_preview(self):
+        path = self.example("market_district")
+        trial = install.install(path, self.out, allow_preview=True)
+        plain = install.install(path, self.out)
+        self.assertEqual(plain["alternative"]["option"], "--profile fabric")
+        selected = install.install(path, self.out, profile="fabric")
+        self.assertNotEqual(selected["extension_sha256"], trial["extension_sha256"])
+        self.assertEqual(selected["backend"], "fabric")
+        self.assertFalse(selected["allow_preview"] or selected["preview"] or selected["blockers"])
+        self.assertIsNone(selected["client_sha256"])
+        for arguments in ({"profile":"fabric", "allow_preview":True}, {"profile":"fabric","version":"26.3"},
+                          {"profile":"other"}, {"profile":"fabric","approve":trial["extension_sha256"]},
+                          {"allow_preview":True, "approve":selected["extension_sha256"]},
+                          {"profile":"fabric","version":"26.4","approve":selected["extension_sha256"]}):
+            with self.assertRaises(ValueError):
+                install.install(path, self.out, **arguments)
+        self.read.assert_not_called()
+        self.assertFalse(self.out.exists())
+
+    def test_in_memory_inspection_verifies_downloads_and_fabric_identity(self):
+        name, game = "guardian_raid", "26.4.1"
+        self.synthetic(name, game, "fabric")
+        with patch.object(recipes, "RECIPES", {name:recipes.RECIPES[name]}), patch.object(
+                recipes, "FABRIC_GAMES", (game,)):
+            with redirect_stdout(io.StringIO()) as output:
+                check_extensions.inspect_fabric()
+            self.assertIn("2 files, 1 profiles", output.getvalue())
+            pin = recipes.components(name, game, "fabric")["projects"][-1]
+            data = self.responses[pin["url"]]
+            self.responses[pin["url"]] = bytes(len(data))
+            with self.assertRaisesRegex(ValueError, "changed Fabric release"):
+                check_extensions.inspect_fabric()
+        self.java.assert_not_called()
+        self.loader.assert_not_called()
+        self.assertEqual(list(self.base.iterdir()), [])
+
+    def test_wrong_fabric_identity_blocks_publication(self):
+        path = self.example("guardian_raid")
+        self.synthetic("guardian_raid", "26.4.1", "fabric", wrong_id="icy-foes")
+        review = install.install(path, self.out, profile="fabric")
+        with self.assertRaisesRegex(ValueError, "mod ID"):
+            install.install(path, self.out, profile="fabric", approve=review["extension_sha256"])
+        self.assertEqual(list(self.base.iterdir()), [])
+
+    def test_forwarding_and_immutable_pack_do_not_share_a_secret(self):
+        result = self.publish("build_hub", "26.4", "fabric")
+        key = (self.out / "proxy/forwarding.secret").read_bytes()
+        self.assertEqual(len(key), 64)
+        self.assertNotIn(key, json.dumps(result).encode())
+        self.assertNotIn(key, (self.out / storage.RECEIPT).read_bytes())
+        self.assertNotIn(key, (self.out / "server.mrpack").read_bytes())
+        self.assertNotIn(key, (self.out / "pack/mcagent-pack.json").read_bytes())
+        self.assertFalse((self.out / "client.mrpack").exists())
+        self.assertEqual(packruntime.verify_pack(self.out / "pack")["installation_sha256"],
+                         result["runtime"]["backend"]["content_sha256"])
+        self.loader.assert_called_once()
+        self.java.assert_called_once()
+        for node in result["routes"]["servers"]:
+            root = self.out / node
+            self.assertIn(key, (root / "config/FabricProxy-Lite.toml").read_bytes())
+            self.assertIn("online-mode=true", (root / "server.properties").read_text())
+            self.assertFalse((root / "paper.jar").exists())
+            self.assertFalse((root / "server.jar").samefile(self.out / "pack/server.jar"))
+            launcher = (root / ("start.cmd" if os.name == "nt" else "start.sh")).read_text()
+            self.assertIn("FABRIC_PROXY_SECRET_FILE", launcher)
+            self.assertIn("fabric-server-launch.jar", launcher)
+            self.assertNotIn(key, launcher.encode())
+        (root / "config/FabricProxy-Lite.toml").write_bytes(b"changed")
+        with self.assertRaises(ValueError):
+            storage.verify(self.out, result["installation_sha256"])
+
+
+class ReleaseMatrixTests(unittest.TestCase):
+    def test_all_release_profiles_with_synthetic_artifacts(self):
+        for game in recipes.FABRIC_GAMES:
+            for name in recipes.RECIPES:
+                with self.subTest(game=game, scenario=name):
+                    fixture = FixtureCase()
+                    try:
+                        fixture.setUp()
+                        result = fixture.publish(name, game, "fabric")
+                        self.assertEqual(result["runtime"]["profile"], "fabric")
+                        self.assertEqual(result["minecraft_version"], game)
+                        self.assertFalse(result["preview"] or result["allow_preview"])
+                        self.assertIn("mod_warnings", result)
+                        pack = "client.mrpack" if result["client_pack"] else "server.mrpack"
+                        self.assertEqual([p.name for p in fixture.out.glob("*.mrpack")], [pack])
+                        with zipfile.ZipFile(fixture.out / pack) as bundle:
+                            meta = json.loads(bundle.read("modrinth.index.json"))
+                        self.assertEqual(meta["dependencies"]["minecraft"], game)
+                        for item in meta["files"]:
+                            self.assertEqual(item["env"]["client"], "required" if result["client_pack"] else "unsupported")
+                            for node in result["routes"]["servers"]:
+                                target = fixture.out / node / item["path"]
+                                self.assertEqual(hashlib.sha512(target.read_bytes()).hexdigest(),
+                                                 item["hashes"]["sha512"])
+                        for path in result["plugin_settings"]:
+                            self.assertTrue((fixture.out / "server" / path).is_file())
+                    finally:
+                        fixture.doCleanups()

@@ -126,6 +126,7 @@ python -B -m mcagent ops-rehearse examples/designs/capture.review.json
 - **회차**는 참가 자격과 귀환지, 원본을 고정합니다. 동시 완료와 재접속에도 회차·목표·수령자별 지급 의사를 한 번 기록합니다. 불명확한 결과는 보류하고 외부 자료를 대조해 지급 또는 취소를 기록합니다. 자동 지급은 없습니다.
 - **월드 이동과 교체**는 영구 본거지 1곳과 채집지 1곳을 기준으로 검토합니다. 예고 후 신규 이동을 잠그고 대피와 진행 중인 이동을 확인합니다. 본거지·채집지·플레이어 상태·인벤토리·귀환지·연동 저장소를 함께 백업합니다. 원복 후 전부 대조하기 전에는 잠금을 유지합니다.
 - **기동 근거**는 `python -B -m mcagent ops-pack PACK_FOLDER PROBE.json`으로 비공개 모드팩 설치 파일과 기동 보고서를 대조합니다. 게임·Java·로더 빌드와 콘텐츠·연동 구성·기능별로 구분합니다. 다른 조합으로 결과를 옮기거나 설계를 자동 공개하지 않습니다.
+- **정식 Fabric 구성**은 설치 폴더의 `design.review.json`과 `runtime.json`을 함께 사용합니다. 기존 Paper 설계도 단독 Fabric 서버를 택하면 `pack/`의 기동 근거가 필요합니다. Velocity는 별도로 프록시(`boot`)와 전체 개별 서버(`backend_boot`)의 기동을 기록합니다. 플레이 단계에서는 직접 접속 거부(`direct_login_rejected`)와 대체 경로(`fallback`)도 확인하세요. 단독 모드팩 기동 결과는 네트워크 검증에 사용할 수 없습니다.
 - **보관**은 사용자 홈의 `.mcagent/operations/records.sqlite3`에서 이뤄집니다. 운영 기록은 저장소와 채팅에 올리지 마세요. 이름과 실제 사용자 ID 대신 `p1` 같은 임시 번호를 씁니다. 사본과 대응표는 분리 보관하고 필요한 기간만 유지합니다. 기록이 손상되면 쓰기를 중단하고 기존 기록과 백업, 외부 증거를 대조합니다. 검토값은 인증 수단이 아닙니다.
 - **직전 상태**는 두 번째 변경부터 같은 폴더의 `previous.sqlite3`에 함께 기록합니다. `python -B -m mcagent ops-status trial_a --previous`로 직전 기록을 조회하세요. 두 파일의 영수증이 맞지 않으면 현재 권한 확인과 기록을 중단합니다. 두 파일과 SQLite 부속 파일을 모두 보존하세요. 직전 사본은 대조용이며 별도 장치의 백업도 필요합니다.
 
@@ -133,14 +134,14 @@ python -B -m mcagent ops-rehearse examples/designs/capture.review.json
 
 [서버 운영 설계](https://protocol314.github.io/MC-Agent-Server/?lang=ko#scenarios)와 [나만의 맵 설계](https://protocol314.github.io/MC-Agent-Server/?lang=ko#example)에서 24개 시나리오 중 하나를 선택하세요. **외부 기능 자동 설치**에서 지원 버전과 구성품을 확인하고 JSON을 저장합니다. 웹페이지는 파일과 명령을 준비합니다. 실제 설치는 운영자 전용 터미널에서 진행합니다.
 
-1. `python -B -m mcagent extensions`로 전체 목록을 보거나 뒤에 `guardian_raid` 같은 시나리오 ID를 붙입니다. **1.20.1과 26.3은 24개 모두** 배포 파일이 준비돼 있습니다. 전체 648개 조합 중 안정 빌드 355개와 시험 빌드 84개를 구분합니다. 나머지 209개는 필요한 구성품이 맞지 않아 설치가 차단됩니다. 파일 목록 대조 결과이며 실제 기동은 별도 확인이 필요합니다.
+1. `python -B -m mcagent extensions`로 전체 목록을 보거나 뒤에 `guardian_raid` 같은 시나리오 ID를 붙입니다. **1.20.1과 26.3**은 기본 구성, **26.4와 26.4.1**은 정식 Fabric 구성으로 각각 24개 모두 선택할 수 있습니다. 동일한 설계와 게임 버전을 한 번씩 세면 총 648개 중 정식 선택지가 398개, 시험 빌드만 가능한 조합이 59개, 미지원이 191개입니다. 실제 기동은 별도 확인이 필요합니다.
 2. 복제한 프로젝트와 `~/.mcagent` 바깥에 새 설치 이름을 정하세요. 상위 폴더는 운영자 전용으로 미리 준비합니다. 맵 JSON은 편집한 시드·난이도·부지·보호 구역을 유지합니다. 운영 설계 JSON은 숫자 설정 3개와 게임 버전을 바탕으로 시드 42의 새 맵을 만듭니다. 게임 버전은 원본 값을 유지하며 `--version`으로만 바꿀 수 있습니다.
-3. 아래 예처럼 파일과 설치 위치를 지정합니다. `--dry-run`은 파일을 내려받거나 실행하지 않습니다. `blockers`가 있으면 `available_versions`와 설정을 확인하세요. 시험용 빌드는 검토와 승인 양쪽에 `--allow-preview`를 명시해야 합니다. 예를 들어 Paper 26.4.1은 베타이고 AdventureZ 보스전은 26.3에서 구성할 수 있습니다.
+3. 아래 예처럼 파일과 설치 위치를 지정합니다. `--dry-run`은 파일을 내려받거나 실행하지 않습니다. `blockers`가 있으면 `available_versions`와 설정을 확인하세요. 기본 구성의 시험 빌드는 비공개 시험에만 사용하고 검토와 승인 양쪽에 `--allow-preview`를 명시합니다. `alternative`가 있으면 같은 버전에서 다른 구성품을 쓰는 `--profile fabric`도 선택할 수 있습니다. 두 옵션은 함께 쓸 수 없습니다.
 
 ```sh
 python -B -m mcagent extension-install examples/market_district.json ../market-server --version 1.20.1 --dry-run
-python -B -m mcagent extension-install examples/guardian_raid.json ../raid-server --version 26.3 --dry-run
-python -B -m mcagent extension-install examples/designs/build_hub.review.json ../hub-network --version 26.3 --port 25565 --dry-run
+python -B -m mcagent extension-install examples/guardian_raid.json ../raid-server --version 26.4.1 --profile fabric --dry-run
+python -B -m mcagent extension-install examples/designs/build_hub.review.json ../hub-network --version 26.4 --profile fabric --port 25565 --dry-run
 ```
 
 배포처와 이용 조건, 서버·Java·플러그인·모드 버전, 다운로드 해시, 서버별 생성 범위(`scope_per_server`), 포트(`routes`), 프로세스 수와 최대 힙 합계(`process_budget`), 디스크 여유 공간(`free_required_mb`)을 검토하세요. 게임 서버당 최대 힙은 4GiB, 프록시는 1GiB입니다. 운영체제와 JVM의 추가 메모리, 실제 포트 점유는 별도로 확인합니다.
@@ -148,11 +149,40 @@ python -B -m mcagent extension-install examples/designs/build_hub.review.json ..
 아래 예는 수호자 원정의 검토 결과에서 `extension_sha256`을 복사해 `EXTENSION_SHA256`에 넣습니다. 최초 설치 결과의 `installation_sha256`은 외부에 따로 보관하고 `INSTALLATION_SHA256` 자리에 넣습니다. 두 번째 명령은 **설정 변경·약관 동의·첫 실행 전에** 사용하세요. 빠진 파일, 추가된 파일, 링크와 변경된 해시를 검사합니다. 검토한 입력이나 빌드, 대상 경로, 실행 설정이 바뀌면 다시 승인해야 합니다.
 
 ```sh
-python -B -m mcagent extension-install examples/guardian_raid.json ../raid-server --version 26.3 --approve EXTENSION_SHA256
+python -B -m mcagent extension-install examples/guardian_raid.json ../raid-server --version 26.4.1 --profile fabric --approve EXTENSION_SHA256
 python -B -m mcagent extension-check ../raid-server --expect INSTALLATION_SHA256
 ```
 
+### 26.4와 26.4.1의 정식 Fabric 구성
+
+두 편집기의 **외부 기능 자동 설치 → 설치 구성**에서 **Fabric · 정식 빌드**를 고르세요. 프록시 설계에는 **Velocity + Fabric · 정식 빌드**가 표시됩니다. CLI에서는 검토와 승인 명령 모두에 `--profile fabric`을 붙입니다. 설정을 바꾸면 다시 검토하세요. 이 선택은 설치 명령에만 반영됩니다. JSON을 다시 불러온 경우 구성을 다시 선택하세요. 두 Tech Reborn 설계와 26.4.1 계절 목장은 기본 구성이 이미 동일해 선택 메뉴가 생략됩니다.
+
+| 게임 | 기본 정식 | 기본 시험 | 기본 미지원 | 새 정식 선택지 | 정식 구성 가능 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 26.4 | 2 | 13 | 9 | 22 | 24 |
+| 26.4.1 | 3 | 12 | 9 | 21 | 24 |
+
+여기서 정식은 서버·로더와 직접 설치하는 모드의 배포처가 지정한 정식 파일 기준입니다. 두 버전 모두 Java 25와 Fabric Loader 0.20.1을 사용합니다. 기본 구성에는 Paper 26.4 알파, 26.4.1 베타가 유지됩니다. AdventureZ 등 기존 구성품이 필요한 경우 아래의 **기본 구성** 표와 버전 목록을 확인하세요. `--allow-preview`로 누락된 파일을 대신할 수 없습니다.
+
+| 운영 설계 | 정식 Fabric 구성에서 달라지는 점 |
+| --- | --- |
+| 어촌 군도, 무역로 조사, 대칭 점령전 | [EcoBal](https://modrinth.com/mod/ecobal)로 잔액 확인과 송금을 지원합니다. `/trigger mc_hint`에서 번호를 확인하고 `/trigger mc_sell set 번호`로 한 번에 한 개씩 판매합니다. 대구·연어·복어·열대어는 각각 5·8·10·12, 에메랄드는 무역로에서 50, 점령전에서 10입니다. |
+| 상업 지구 | EcoBal과 [ShopShelves](https://modrinth.com/mod/shopshelves)를 설치합니다. 시작 잔액은 100입니다. 웅크린 채 상자에 선반을 붙이고 가격과 재고를 정합니다. 1인당 선반 수는 `shops`를 따릅니다. 밀과 참나무 판자는 각각 2와 1에 판매합니다. |
+| 부지 확장 농장 | EcoBal과 [ClaimMod](https://modrinth.com/mod/claimmod)를 사용합니다. 기본 면적은 너비의 제곱이며 `/claim buy`로 블록당 1에 늘립니다. 밀·당근·감자는 각 2, 비트는 3, 호박은 4에 판매합니다. |
+| 국경 탐험, 단독 하늘섬, 협동 군도, 공동 건축구, 영지 연합 | [GriefPrevention3D](https://modrinth.com/plugin/griefprevention-3d)에서 금 삽으로 영역을 지정합니다. 주민 명부와 별개로 이웃 부지, 공용 도로, 상자 접근과 권한 회수를 확인합니다. |
+| 지하 수로 퍼즐 | 편집한 부지 양쪽 끝을 포함하는 GriefPrevention3D 관리자 보호 구역을 만듭니다. 소유자는 없습니다. 건축·폭발 피해 차단과 퍼즐 진행을 확인하세요. WorldEdit 편집 기능은 포함하지 않습니다. |
+| 수호자 원정, 협동 방어전 | 서버와 참가자에게 [Icy Foes](https://modrinth.com/mod/icy-foes)가 필요합니다. 마지막 웨이브는 서리 황제입니다. 부하 소환·이탈·경기장 간 간섭을 확인하세요. 제한 시간 종료 시 42블록 안의 해당 경기장 태그가 붙은 보스만 정리합니다. |
+| 계절 목장 | 26.4는 서버 전용 [Feeding Trough](https://modrinth.com/mod/feeding-trough), 26.4.1은 참가자 설치도 필요한 Animal Feeding Trough를 씁니다. 시작 여물통과 사료 주기를 확인합니다. |
+| 단계형 자원섬, 성장형 채석장 | 기존 Tech Reborn을 유지합니다. 참가자에게도 동일한 모드팩이 필요합니다. |
+| 낙하 코스, 연속 파쿠르, 축소 경계전 | Fabric용 GrimAC 정식 파일에는 시험 단계 라이브러리도 들어 있습니다. 검토 시 `review_notes`, 설치 후 `mod_warnings`를 보고 Cloud 라이브러리 선택, 버전별 어댑터, 권한과 이동 오탐을 시험하세요. |
+| 순환 채집지, 층별 광산 | Fabric용 Veinminer와 Fabric Language Kotlin을 사용합니다. 연쇄 채굴 상한은 `ore`의 두 배이며 최대 100개입니다. 도구 종류와 내구도 소모를 확인합니다. |
+| 건축·채집 허브, 모험 도시권, 계절별 원정망 | 정식 Velocity와 [FabricProxy-Lite](https://modrinth.com/mod/fabricproxy-lite)를 구성합니다. 각 서버 기동과 프록시를 통한 이동, 직접 접속 거부, 대체 경로와 재접속을 시험합니다. |
+
+판매 명령은 품목만 선택합니다. 지급 대상은 명령을 쓴 플레이어로 고정하고, 이름이나 사용자 데이터가 지정된 아이템은 받지 않습니다. 비공개 계정으로 차감·입금과 권한을 확인하세요. 차감 후 입금이 확인되지 않으면 `mc_due`가 후속 판매를 보류합니다. 서버 중단 시 아이템과 잔액 기록이 엇갈릴 수 있으므로 운영자가 대조한 후 보류를 해제하세요. 플레이어 식별 정보·거래 기록·잔액 순위의 공개 범위와 보관 기간도 확인합니다.
+
 ### 설계별 구성
+
+아래는 `--profile original`을 지정하거나 `--profile`을 생략할 때의 기본 구성입니다.
 
 | 운영 설계 | 자동 구성 | 확인할 동작 |
 | --- | --- | --- |
@@ -172,10 +202,10 @@ python -B -m mcagent extension-check ../raid-server --expect INSTALLATION_SHA256
 
 - 신규 폴더 안의 `map.json`, `design.review.json`, `runtime.json`과 실행 파일을 확인합니다. 관리형 바닐라 서버와 분리되며 설치 시 실행·약관 동의·접속 허용은 이루어지지 않습니다. 설치 중 끊기면 미완료 폴더를 확인하고 기존 서버에 덮어쓰지 마세요.
 - 운영자가 [마인크래프트 EULA](https://www.minecraft.net/en-us/eula)에 동의한 경우에만 각 게임 서버의 `eula.txt`에 `eula=true`를 설정합니다. 단일 구성은 `server/`, 프록시 구성은 개별 게임 서버 폴더에서 먼저 시작한 뒤 `proxy/`를 시작합니다. 폴더별로 Windows는 `.\start.cmd`, Unix는 `./start.sh`를 실행하세요. 전용 Java를 사용하므로 상위 폴더 구조를 유지합니다.
-- Fabric은 클라이언트용 `client.mrpack`에 동일한 배포본 주소와 해시를 담습니다. 별도 보관한 원본 팩은 `python -B -m mcagent modpack-verify ../raid-server/pack --dry-run`으로 [기동 시험을 검토](#모드팩-자동-설치와-호환성-검사)할 수 있습니다. 실행용 맵의 믹스인 충돌, 레지스트리와 보스 동작은 실제 테스트 서버에서 따로 확인합니다.
-- Velocity 구성에서 `worlds`는 `home`을 포함한 게임 서버 수입니다. 프록시는 지정 포트에서 인증하고 백엔드는 그다음 번호부터 연속 사용합니다. 비공개 루프백 주소, 허용 목록과 최신 전달 방식으로 시작하며 RCON과 쿼리는 끕니다. 격리된 백엔드만 `online-mode=false`이므로 절대 외부에 노출하지 마세요. 설치할 때마다 생성하는 `proxy/forwarding.secret`과 각 `config/paper-global.yml`을 보호하세요. 직접 접속 차단을 확인한 뒤 프록시를 통해 `/server`로 이동합니다. 금색 관문은 서버 이동 명령을 안내하고 `/trigger mc_go`는 현재 월드 안에서 이동합니다.
+- Fabric에서 `client_pack`이 참이면 참가자도 `client.mrpack`을 설치합니다. 서버 전용 모드만 쓰면 `server.mrpack`만 생성합니다. 두 파일은 배포본 주소와 해시를 담은 목록입니다. 서버 폴더는 배포하지 마세요. 별도 보관한 원본 팩은 `python -B -m mcagent modpack-verify ../raid-server/pack --dry-run`으로 [기동 시험을 검토](#모드팩-자동-설치와-호환성-검사)할 수 있습니다. 실행용 맵의 믹스인 충돌, 레지스트리와 보스 동작은 실제 테스트 서버에서 따로 확인합니다.
+- Velocity 구성에서 `worlds`는 `home`을 포함한 게임 서버 수입니다. 프록시는 지정 포트에서 인증하고 백엔드는 그다음 번호부터 연속 사용합니다. 비공개 루프백 주소, 허용 목록과 최신 전달 방식으로 시작하며 RCON과 쿼리는 끕니다. Paper 백엔드는 `online-mode=false`를 쓰고 Fabric 백엔드는 설정 파일의 `online-mode=true`를 유지한 채 FabricProxy-Lite로 인증 정보를 전달받습니다. 어느 경우에도 백엔드를 외부에 노출하지 마세요. 설치할 때마다 생성하는 `proxy/forwarding.secret`과 각 `config/paper-global.yml` 또는 `config/FabricProxy-Lite.toml`을 보호하세요. 직접 접속 차단을 확인한 뒤 프록시를 통해 `/server`로 이동합니다. 금색 관문은 서버 이동 명령을 안내하고 `/trigger mc_go`는 현재 월드 안에서 이동합니다.
 - 서버별 월드·소지품·진행도는 독립적입니다. 파티 전용 인스턴스 생성, 서버 간 소지품 동기화, NPC 상점 운영, 기존 월드 삭제·이전은 포함하지 않습니다. 관리형 바닐라의 자동 감시와 예약 백업은 이 폴더에 적용되지 않습니다. `backup_hours`는 요청값으로 보관합니다. 운영자가 모든 서버를 정지한 뒤 경제·권한·저장 데이터와 인증 설정을 같은 시점에 백업하고 복구를 시험하세요.
-- 외부 구성품과 추가 라이브러리의 출처·통신·로그 보관을 확인하고 운영자 전용 계정에서 최소 권한으로 시험합니다. 접속자 기록과 비밀값을 저장소나 채팅에 올리지 마세요. `python -B tools/check_extensions.py --online`은 배포처 메타데이터만 다시 대조합니다. [구성별 원문 안내](extensions.md)도 참고하세요.
+- 외부 구성품과 추가 라이브러리의 출처·통신·로그 보관을 확인하고 운영자 전용 계정에서 최소 권한으로 시험합니다. 접속자 기록과 비밀값을 저장소나 채팅에 올리지 마세요. `python -B tools/check_extensions.py --online`은 배포처 메타데이터만 다시 대조합니다. `--inspect-fabric`을 추가하면 26.4와 26.4.1용 모드를 메모리에서만 읽어 파일 크기·해시·내장 모드·필수 의존성·설정 항목을 검사하고 경고가 있는 조합을 표시합니다. 전체 다운로드는 128MiB로 제한되며 Java는 실행하지 않습니다. [구성별 원문 안내](extensions.md)도 참고하세요.
 
 ## 버전 선택
 
@@ -287,7 +317,7 @@ python -B -m mcagent modpack-check ../modded-server/mods --pack ../pack.mrpack -
 python -B -m mcagent modpack-check ../server/mods --minecraft 1.20.1 --loader forge --loader-version 47.2.0 --java 17
 ```
 
-Fabric·Quilt·Forge·NeoForge의 선언 정보를 읽어 필수 모드 누락, 버전 불일치, 중복 ID, 명시적 충돌과 로드 순환을 검사합니다. `blockers`가 있으면 종료 코드 2로 설치를 중단합니다. 선택 모듈, 권장 의존성, 해석할 수 없는 조건 등은 `warnings`로 보고합니다. 정적 검사에 통과해도 `runtime_verified`는 `false`입니다. 실제 기동 검사는 위의 `modpack-verify`를 사용하세요. [지원 경로와 크기 제한, 실패 시 복구 안내](modpacks.md)를 참고하세요.
+Fabric·Quilt·Forge·NeoForge의 선언 정보를 읽어 필수 모드 누락, 버전 불일치, 중복 ID, 명시적 충돌과 로드 순환을 검사합니다. `blockers`가 있으면 종료 코드 2로 설치를 중단합니다. Fabric은 내장 JAR을 3단계까지, 다른 로더는 2단계까지 검사합니다. 개수와 해제 용량 한도도 적용합니다. 선택 모듈, 권장 의존성, 해석할 수 없는 조건 등은 `warnings`로 보고합니다. 정적 검사에 통과해도 `runtime_verified`는 `false`입니다. 실제 기동 검사는 위의 `modpack-verify`를 사용하세요. [지원 경로와 크기 제한, 실패 시 복구 안내](modpacks.md)를 참고하세요.
 
 ## 클론한 뒤 바로 시작하기
 

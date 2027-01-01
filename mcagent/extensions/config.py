@@ -7,7 +7,7 @@ import zipfile
 from .. import profiles, runtime
 from ..job import encode, require
 from ..versions import city_release
-from . import gameplay, plugins, recipes
+from . import fabricmods, gameplay, plugins, recipes
 
 LOCAL = "127.0.0.1"
 HEAPS = {"paper": (512, 4096), "fabric": (512, 4096), "velocity": (256, 1024)}
@@ -81,26 +81,33 @@ enabled = false
 """.encode("ascii")
 
 
-def _forwarding(files, names, key):
+def _forwarding(files, names, key, backend="paper"):
     # None is an unusable marker in the offline template. Only the private installer
     # supplies a random value. No value from a design, report or CLI is accepted.
     require(key is None or re.fullmatch("[a-f0-9]{64}", key), "invalid forwarding material")
     value = key or "<generated-on-install>"
     files["proxy/forwarding.secret"] = value.encode("ascii")
+    require(backend in ("paper", "fabric"), "unknown forwarding backend")
     for name in names:
+        if backend == "fabric":
+            files[name + "/config/FabricProxy-Lite.toml"] = (
+                'hackOnlineMode = true\nhackEarlySend = false\nhackMessageChain = true\n'
+                f'secret = "{value}"\n').encode("ascii")
+            continue
         files[name + "/spigot.yml"] = b"settings:\n  bungeecord: false\n  restart-on-crash: false\n"
         files[name + "/config/paper-global.yml"] = (
             "proxies:\n  velocity:\n    enabled: true\n    online-mode: true\n"
             f'    secret: "{value}"\n').encode("ascii")
 
 
-def modrinth(spec, projects):
+def modrinth(spec, projects, client=True):
     """Reproducible pack for the installer and matching clients. No binaries or private values."""
     index = {"formatVersion": 1, "game": "minecraft", "name": "MC Agent Server - " + spec["preset"],
              "versionId": f"{spec['preset']}-{spec['minecraft_version']}-{spec['preset_revision']}",
              "dependencies": {"minecraft": spec["minecraft_version"], "fabric-loader": recipes.LOCK["fabric_loader"]},
              "files": [{"path": "mods/" + p["filename"], "hashes": p["hashes"], "downloads": [p["url"]],
-                        "fileSize": p["size"], "env": {"client": "required", "server": "required"}}
+                        "fileSize": p["size"], "env": {"client": "required" if client else "unsupported",
+                                                       "server": "required"}}
                        for p in projects]}
     raw = io.BytesIO()
     with zipfile.ZipFile(raw, "w") as archive:
@@ -116,29 +123,31 @@ def render(spec, releases, routes, key=None):
     network = platform == "velocity"
     require(network == bool(routes["proxy"]) and list(routes["servers"]) == gameplay.node_names(spec),
             "unexpected backend layout")
+    fabric = releases["backend"] == "fabric"
+    projects = {p["project"]: p for p in releases["projects"]}
     if network:
         files["proxy/velocity.toml"] = _velocity(routes, identity["max_players"] * len(routes["servers"]))
-        for name in routes["servers"]:
-            files.update({name + "/" + k: v for k, v in plugins.files(spec, {}).items()})
-        _forwarding(files, routes["servers"], key)
-    elif platform == "modpack":
-        files["client.mrpack"] = modrinth(spec, releases["projects"])
-    elif platform == "paper":
-        projects = {p["project"]: p for p in releases["projects"]}
-        files.update({"server/" + k: v for k, v in plugins.files(spec, projects).items()})
-        edits = plugins.overrides(spec, projects)
+        _forwarding(files, routes["servers"], key, releases["backend"])
+    if fabric:
+        client = releases["client_pack"]
+        require(not network or ("fabricproxy-lite" in projects and not client), "missing server-only forwarding mod")
+        files["client.mrpack" if client else "server.mrpack"] = modrinth(spec, releases["projects"], client)
+        settings, edits = fabricmods.settings(spec, projects)
     else:
-        raise ValueError("unknown server distribution")
+        require(platform in ("paper", "velocity"), "unknown server distribution")
+        settings = plugins.files(spec, projects)
+        edits = plugins.overrides(spec, projects)
     for name, port in routes["servers"].items():
+        files.update({name + "/" + k: v for k, v in settings.items()})
         props = runtime._properties(spec["seed"], port, 0, profile, identity)
         props.pop("rcon.port")
         props.update({"enable-rcon": "false", "management-server-enabled": "false",
                       "log-ips": "false", "hide-online-players": "true", "spawn-protection": 0})
-        if network:
+        if network and not fabric:
             props.update({"online-mode": "false", "enforce-secure-profile": "false"})
         files[name + "/server.properties"] = "".join(f"{k}={v}\n" for k, v in props.items()).encode("ascii")
         folder = f"{name}/world/datapacks/{profiles.PACK}/"
-        pack = gameplay.files(spec, name)
+        pack = gameplay.files(spec, name, releases["profile"])
         files.update({folder + k: v for k, v in pack.items()})
     return files, edits
 
@@ -152,6 +161,9 @@ def launch_template(distribution):
     args = f"{flags} -jar {jar}" + ("" if distribution == "velocity" else " nogui")
     clear = ("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS", "CLASSPATH",
              "VELOCITY_FORWARDING_SECRET", "PAPER_VELOCITY_SECRET")
+    if distribution == "fabric":
+        clear += tuple("FABRIC_PROXY_" + suffix for suffix in (
+            "SECRET", "SECRET_FILE", "HACK_ONLINE_MODE", "HACK_EARLY_SEND", "HACK_MESSAGE_CHAIN", "DISCONNECT_MESSAGE"))
     if os.name == "nt":
         return "start.cmd", (
             "@echo off\r\nsetlocal DisableDelayedExpansion\r\ncd /d \"%~dp0\" || exit /b 1\r\n"
@@ -162,8 +174,8 @@ def launch_template(distribution):
         + f'exec "../@JAVA@" {args}\n').encode("ascii")
 
 
-def launchers(platform):
-    distributions = {"paper": ("paper",), "velocity": ("paper", "velocity"), "modpack": ("fabric",)}
+def launchers(platform, backend="paper"):
+    distributions = {"paper": ("paper",), "velocity": (backend, "velocity"), "modpack": ("fabric",)}
     result = {}
     for key in distributions[platform]:
         name, template = launch_template(key)

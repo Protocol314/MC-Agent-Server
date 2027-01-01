@@ -67,6 +67,8 @@ def _claims(spec):
         side = min(128, opts["safe_radius"])
     elif name == "coop_isles":
         side = 37
+    elif name == "canal_puzzle":
+        side = 0
     else:
         side = opts["width"]
     blocks = side ** 2

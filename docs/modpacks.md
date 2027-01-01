@@ -85,7 +85,7 @@ python -B -m mcagent modpack-check ../modded-server/mods --pack ../pack.mrpack -
 python -B -m mcagent modpack-check ../server/mods --minecraft 1.20.1 --loader forge --loader-version 47.2.0 --java 17
 ```
 
-The checker reads [Fabric](https://wiki.fabricmc.net/documentation:fabric_mod_json_spec), [Quilt](https://github.com/QuiltMC/rfcs/blob/main/specification/0002-quilt.mod.json.md), [Forge](https://docs.minecraftforge.net/en/latest/gettingstarted/modfiles/) and [NeoForge](https://docs.neoforged.net/docs/gettingstarted/modfiles/) declarations, including supported embedded JARs. It checks common version predicates and [Maven ranges](https://maven.apache.org/pom.html#version-requirement-specification). Give `--java` to evaluate Java requirements against a target major version. This does not inspect the system JVM.
+The checker reads [Fabric](https://wiki.fabricmc.net/documentation:fabric_mod_json_spec), [Quilt](https://github.com/QuiltMC/rfcs/blob/main/specification/0002-quilt.mod.json.md), [Forge](https://docs.minecraftforge.net/en/latest/gettingstarted/modfiles/) and [NeoForge](https://docs.neoforged.net/docs/gettingstarted/modfiles/) declarations, including supported embedded JARs. Fabric permits up to three embedded levels for multi-version mods. Other loaders permit two. Total entry, nested archive count and decompression limits still apply. Optional adapters and multiple candidate versions can raise warnings that require a private loader check. It checks common version predicates and [Maven ranges](https://maven.apache.org/pom.html#version-requirement-specification). Give `--java` to evaluate Java requirements against a target major version. This does not inspect the system JVM.
 
 | Result | How to use it |
 | --- | --- |

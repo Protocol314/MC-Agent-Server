@@ -414,7 +414,12 @@ globalThis.MCMapEditor = function (example) {
       MCMapPreview.update(null,current);
     }
   }
-  function show(id, imported) {
+  function show(id, imported, profile='original') {
+    if (imported) {
+      const box=$('#map-extensions');
+      box.dataset.scenario=id;
+      box.dataset.profile=profile;
+    }
     const switching=current!==id;
     current=id;
     if (!options().includes(current)) filter='all';
@@ -482,9 +487,9 @@ globalThis.MCMapEditor = function (example) {
   picker.hidden=editor.hidden=download.hidden=browser.hidden=false;
   for (const link of $$('.jump-config')) link.hidden=false;
   show(current);
-  return {open(map){
+  return {open(map,profile){
     filter='all';
-    show(map.preset,map);
+    show(map.preset,map,profile);
     location.hash='example';
     preset.focus({preventScroll:true});
     browser.scrollIntoView({block:'start'});

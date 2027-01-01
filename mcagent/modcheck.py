@@ -25,6 +25,9 @@ MAX_JAR_SIZE = 256 << 20
 MAX_METADATA = 1 << 20
 MAX_NESTED = 64 << 20
 MAX_RULES = 32768
+# Fabric universal releases can bundle a game adapter, its library and that
+# library's own providers. Keep the same cumulative JAR, byte and rule limits.
+MAX_FABRIC_DEPTH = 3
 
 
 @dataclass
@@ -210,7 +213,8 @@ class _Scan:
                 jars = self._quilt(data["quilt_loader"], label, bool(depth))
             else:
                 jars = self._fml(jar, data, label, bool(depth))
-            require(not jars or (depth < 2 and len(jars) <= self.jars_left), "too many nested jars")
+            limit = MAX_FABRIC_DEPTH if self.loader == "fabric" else 2
+            require(not jars or (depth < limit and len(jars) <= self.jars_left), "too many nested jars")
             self.jars_left -= len(jars)
             for name in jars:
                 require(name.endswith(".jar") and "\\" not in name and not {".", "..", ""} & set(name.split("/")),

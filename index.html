@@ -540,17 +540,22 @@ html[lang=ko] .hero p{max-width:460px}
 #ops-output summary{cursor:pointer;color:var(--green);font-size:14px;overflow-wrap:anywhere}
 #ops-output pre{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Consolas,monospace}
 .extension-panel{min-width:0;margin-top:20px;background:#101813;border:1px solid #415446;padding:16px;overflow-wrap:anywhere}
-.extension-panel:not([hidden]){display:grid;gap:12px}
+.extension-panel:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .extension-panel .ext-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .extension-panel h4{margin:0;font-size:16px;color:var(--white);line-height:1.5}
 .extension-panel .ext-status{font-size:12px;font-weight:700;padding:4px 8px;color:var(--green);background:#243726}
 .extension-panel[data-state=preview] .ext-status{background:#382d1d;color:#ffd783}
-.extension-panel[data-state=blocked] .ext-status{background:#402b24;color:#ffc1a3}
+.extension-panel[data-state=blocked] .ext-status:not(.ext-available){background:#402b24;color:#ffc1a3}
 .extension-panel p,.extension-panel label{margin:0;font-size:14px;line-height:1.6;text-wrap:pretty}
-.extension-panel select{width:auto;max-width:100%;padding:7px 10px;background:#090e0b;border:1px solid #586b5e;font:600 14px/1.5 Consolas,monospace;color:var(--white)}
+.extension-panel select{width:auto;min-width:0;max-width:100%;padding:7px 10px;background:#090e0b;border:1px solid #586b5e;font:600 14px/1.5 Consolas,monospace;color:var(--white)}
+.extension-panel .ext-profile{border-top:1px solid #354239;padding-top:12px}
+.extension-panel .ext-profile select{border-color:#719959;font-family:inherit}
+@media(max-width:420px){.extension-panel .ext-profile select{width:100%;font-size:12px;padding-inline:6px}}
+.extension-panel .ext-choice{color:var(--green);font-size:13px}
+.extension-panel .ext-caution{color:#ffd783;font-size:13px}
 .extension-panel .ext-stack{font-size:13px;color:#bee1ad}
 .extension-panel .ext-note{color:var(--muted);font-size:13px}
-.extension-panel code{white-space:pre-wrap;word-break:normal;color:#c6eeae;background:#090e0b;border-left:3px solid #70b549;padding:10px 12px;font:13px/1.6 Consolas,monospace;user-select:all}
+.extension-panel code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;color:#c6eeae;background:#090e0b;border-left:3px solid #70b549;padding:10px 12px;font:13px/1.6 Consolas,monospace;user-select:all}
 .extension-panel a,.extension-panel button{color:var(--green);font-size:13px;font-weight:600}
 .extension-panel a:hover,.extension-panel button:hover{color:var(--white);text-decoration:underline}
 .extension-panel .ext-action{border-top:1px solid #354239;padding-top:10px}

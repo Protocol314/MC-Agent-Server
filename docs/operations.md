@@ -58,7 +58,7 @@ Every event contains exactly `event`, `action` and `data`. IDs start with a lowe
 
 - `open` requires `design`, `runtime`, `roster`, `home`, `resource` and `land`. Use 1 to 64 distinct slots. For travel supply a separate resource ID, otherwise null. For plot scenarios supply an object with `bounds`, `roads` and `protected`, otherwise null. Every box is `[x0,z0,x1,z1]` in blocks with exclusive upper ends. Both exclusion lists are required. Leave unknown ownership out of the available bounds.
 - `runtime` contains `java_version`, `distribution`, `build`, `content_sha256` and `integration_sha256`. Use exact builds. For modpacks the distribution is the loader ID and the content hash is the installation receipt fingerprint. For Paper or Velocity pin the server build and content manifest. The integration hash identifies the reviewed bridge, plugins and policy. No special compatibility is inferred for forks.
-- With `extension-install`, take the matching pair from `design.review.json` and `runtime.json` under the new root. The Fabric witness uses its pristine `pack/` subdirectory. Keep gameplay and restore evidence for the configured `server/` or network separately. After a material change, capture new identities and review the integration again.
+- With `extension-install`, take the matching pair from `design.review.json` and `runtime.json` under the new root. A standalone Fabric witness uses its pristine `pack/` subdirectory. For `--profile fabric`, preserve the generated `profile` field. It binds the installation to an eligible game and loader, even for a design usually run on Paper. Velocity also binds its pinned proxy build and hash and a separate `backend` object with the Fabric build and pack fingerprint. Keep gameplay and restore evidence for the configured `server/` or network separately. After a material change, capture new identities and review the integration again.
 - `ops-status` includes the immutable matrix, state, current revision, pending award IDs, roster hashes, transfer holds, swap lock and next required observation. A board is bounded to 128 rounds, 2,048 reserved award slots, 128 rotations and a 4 MiB snapshot. Stop outbound trips at 4,096 recorded or in-flight transfers. Return trips remain available. Use separate boards for separate epochs after reconciliation. Keep prior receipts.
 
 ### Plot access
@@ -107,7 +107,9 @@ Use these exact fields in `data`. Round IDs are the opening event IDs. Party and
 
 After a private test, use `observe` with `matrix_sha256`, `phase` and `proofs`. Status lists the required proof names. Supply a separate fingerprint for each required artifact, in order from `boot` to `play` and then `restore`. `withdraw` with `matrix_sha256` clears the current observations and preserves the historical event records. A board's evidence is scoped to the design, features, policy and specific builds. It never promotes a design, authorizes deployment or opens player admission.
 
-For a modpack use the exact [private probe](modpacks.md) report from the operator's own isolated test. Keep the JSON local.
+For a Velocity network on Fabric, record both `boot` for the proxy and `backend_boot` for the set of named game servers. Also supply `direct_login_rejected` and `fallback` in the play phase. Do not submit a standalone pack probe as a network observation. Keep private evidence for each backend and its forwarding configuration.
+
+For a standalone modpack, including the Fabric alternative to a Paper design, use the exact [private probe](modpacks.md) report from the operator's own isolated test. Keep the JSON local.
 
 ```sh
 python -B -m mcagent ops-pack PACK_FOLDER PROBE.json

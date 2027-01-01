@@ -14,14 +14,34 @@ def version(value):
 
 def matrix(design, runtime):
     report = opsdesign.review(design)
-    fields(runtime, "java_version", "distribution", "build", "content_sha256", "integration_sha256")
+    fabric = isinstance(runtime, dict) and runtime.get("profile") == "fabric"
+    network = fabric and report["platform"] == "velocity"
+    extra = (["profile", "backend"] if network else ["profile"]) if fabric else []
+    fields(runtime, "java_version", "distribution", "build", "content_sha256", "integration_sha256", *extra)
     java = version(runtime["java_version"])
     require(re.fullmatch(r"[1-9][0-9]{1,2}\.[0-9]+\.[0-9]+(?:[.+-][0-9A-Za-z.+-]+)?", java)
             and int(java.split(".")[0]) >= report["minimum_java"], "expected a compatible exact Java build")
     platform = report["platform"]
     distribution = runtime["distribution"]
     version(runtime["build"])
-    if platform == "modpack":
+    features = list(report["features"])
+    if fabric:
+        from .extensions import recipes
+        row = recipes.components(report["scenario"], report["minecraft_version"], "fabric")
+        require(not row["preview"] and not row["blockers"], "unavailable Fabric profile")
+        backend = runtime
+        if network:
+            backend = runtime["backend"]
+            fields(backend, "distribution", "build", "content_sha256")
+            proxy = row["servers"][0]
+            require(distribution == "velocity" and runtime["build"] == f"{proxy['version']}+{proxy['build']}"
+                    and runtime["content_sha256"] == proxy["sha256"], "unexpected proxy build")
+            fingerprint(backend["content_sha256"])
+        elif "mods" not in features:
+            features.append("mods")
+        require(backend["distribution"] == "fabric" and backend["build"] == recipes.LOCK["fabric_loader"],
+                "unexpected Fabric backend")
+    elif platform == "modpack":
         target = modpack.target(report["minecraft_version"], distribution, runtime["build"])
         require(target["loader_version"] == runtime["build"], "use the canonical loader version")
     else:
@@ -29,7 +49,7 @@ def matrix(design, runtime):
     fingerprint(runtime["content_sha256"])
     fingerprint(runtime["integration_sha256"])
     return {"design_sha256": report["design_sha256"], "minecraft_version": report["minecraft_version"],
-            "features": report["features"], **runtime}
+            "features": features, **runtime}
 
 
 def pack_witness(folder, path):
@@ -54,8 +74,10 @@ def pack_witness(folder, path):
 
 def next_checks(state):
     features = state["matrix"]["features"]
-    stages = (("boot", ["boot"]),
-              ("play", ["reconnect", *features]),
+    # A standalone pack probe cannot verify a proxy or its configured backend routing.
+    network = "backend" in state["matrix"]
+    stages = (("boot", ["boot", "backend_boot"] if network else ["boot"]),
+              ("play", ["reconnect", *features] + (["direct_login_rejected", "fallback"] if network else [])),
               ("restore", ["world", "access", "inventory", "storage"]))
     for phase, checks in stages:
         if phase not in state["evidence"]:

@@ -150,13 +150,13 @@ Omit `size`, `features` and `protected_chunks` for survival. Use `deploy` direct
 
 ## External server setup
 
-All 24 operations designs have an optional [external installation](docs/extensions.md). For example, prepare a Paper chest market, a Fabric boss fight or a Velocity hub. **1.20.1 and 26.3** have a pinned set for every design. Other releases depend on the chosen components. The website shows available versions, including test builds, next to the JSON.
+All 24 operations designs have an optional [external installation](docs/extensions.md). For example, prepare a Paper chest market, a Fabric boss fight or a Velocity hub. **1.20.1 and 26.3** have a pinned set for every design. On **26.4 and 26.4.1** all 24 designs also have a release option. Choose **Installation profile → Fabric · Release** where offered or use `--profile fabric`. This keeps the game version and changes the [components and controls](docs/extensions.md#fabric-release-profiles). Original Paper builds retain their trial status. Release coverage is based on publisher metadata. Test the installed server privately before admission.
 
 ```sh
 python -B -m mcagent extensions market_district
 python -B -m mcagent extension-install examples/market_district.json ../market-server --version 26.3 --dry-run
-python -B -m mcagent extension-install examples/guardian_raid.json ../raid-server --version 1.20.1 --dry-run
-python -B -m mcagent extension-install examples/designs/build_hub.review.json ../hub-network --version 26.3 --dry-run
+python -B -m mcagent extension-install examples/guardian_raid.json ../raid-server --version 26.4.1 --profile fabric --dry-run
+python -B -m mcagent extension-install examples/designs/build_hub.review.json ../hub-network --version 26.4 --profile fabric --dry-run
 ```
 
 Review the files, addresses, memory and disk budget. Only the operator can substitute `--approve EXTENSION_SHA256` for `--dry-run` in a private terminal. This fetches the pinned runtime and components, prepares the map and writes local settings and start scripts in a new directory. Verify the pristine files with `extension-check` before editing them. EULA acceptance, first start, allowlisting, testing and backups are separate operator steps.

@@ -1,7 +1,9 @@
 """Verify the extension lock without installing or executing a provider artifact."""
 import argparse
 from collections import Counter
+import hashlib
 from http.client import HTTPSConnection
+import io
 import json
 from pathlib import Path
 import sys
@@ -10,9 +12,11 @@ from urllib.parse import urlencode
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from mcagent.extensions import recipes
+from mcagent import modcheck, packfetch
+from mcagent.extensions import artifacts, fabricmods, recipes
 from mcagent.job import require
 from mcagent.versions import RELEASES
+from tools.check_plan import ROOT
 
 
 def get(host, route):
@@ -65,13 +69,72 @@ def providers():
     print(f"Fabric Loader - {len(RELEASES)} game versions")
 
 
+def read_mod(pin):
+    """Only the known CDN. Verify both checksums before inspecting any ZIP metadata."""
+    size = pin["size"]
+    require(0 < size <= packfetch.MAX_FILE, "oversized Fabric release")
+    with packfetch._response(pin["url"], "modrinth") as source:
+        raw = source.read(size + 1)
+    require(len(raw) == size and all(hashlib.new(h, raw).hexdigest() == pin["hashes"][h]
+                                      for h in packfetch.HASHES["modrinth"]), "changed Fabric release")
+    return raw
+
+
+def inspect_fabric():
+    """Read approved release files into bounded memory. No extraction, installation or JVM."""
+    cache, warnings = {}, []
+    remaining = 128 << 20
+    checked = 0
+    for game in recipes.FABRIC_GAMES:
+        for name in recipes.RECIPES:
+            row = recipes.components(name, game, "fabric")
+            require(not row["blockers"] and not row["preview"], "incomplete release profile")
+            files = {}
+            scan = modcheck._Scan("fabric", game)
+            for pin in row["projects"]:
+                key = (pin["id"], pin["hashes"]["sha512"])
+                if key not in cache:
+                    remaining -= pin["size"]
+                    require(remaining >= 0, "release inspection exceeds memory budget")
+                    cache[key] = read_mod(pin)
+                data = cache[key]
+                files[pin["project"]] = data
+                scan._scan(io.BytesIO(data), pin["filename"])
+            versions = modcheck._providers(scan, recipes.LOCK["fabric_loader"])
+            versions["java"] = str(row["server_java"])
+            modcheck._relationships(scan, versions)
+            require(not scan.blockers, f"{game} {name} has mod compatibility blockers: {scan.blockers}")
+            artifacts.verify_fabric_ids(row["projects"], [{"id": m.id, "file": m.file} for m in scan.mods])
+            spec, _, _ = recipes.source(ROOT / "examples" / (name + ".json"), game)
+            _, rules = fabricmods.settings(spec, files)
+            for rule in rules.values():
+                fabricmods.configure(io.BytesIO(files[rule["project"]]), rule)
+            if scan.warnings:
+                warnings.append(f"{game} {name} ({len(set(scan.warnings))})")
+            checked += 1
+    print(f"Static Fabric inspection: {len(cache)} files, {checked} profiles. No runtime test.")
+    if warnings:
+        print("Profiles with loader warnings: " + ", ".join(warnings))
+
+
 def check(online):
     index = recipes.listing()["scenarios"]
-    counts = Counter()
+    counts, combined, alternatives = Counter(), Counter(), Counter()
     for key, row in index.items():
         for version in RELEASES:
             state = "stable" if version in row["stable"] else "preview" if version in row["preview"] else "blocked"
             counts[state] += 1
+            if version in row["fabric"]:
+                selected = recipes.components(key, version, "fabric")
+                require(version in recipes.FABRIC_GAMES and selected["backend"] == "fabric"
+                        and not selected["blockers"] and not selected["preview"]
+                        and all(pin["channel"] == "STABLE" for pin in selected["servers"])
+                        and all(pin["project"] in row["fabric"][version]["components"]
+                                for pin in selected["projects"]), "incomplete Fabric profile")
+                alternatives[version] += 1
+                state = "stable"
+            combined[state] += 1
+        require(set(row["fabric"]) == set(recipes.FABRIC_GAMES), "missing release profile for " + key)
         require(row["stable"], "no stable installation for " + key)
     require(all(k == p["version"] and k in RELEASES for k,p in recipes.LOCK["paper"].items()),
             "incorrect Paper version")
@@ -80,7 +143,8 @@ def check(online):
             for game in artifact["games"]:
                 require(game in RELEASES and recipes._jar(name,game,project["platform"])["id"] == artifact["id"],
                         "inconsistent game pin")
-    print(f"{len(index)} designs x {len(RELEASES)} releases - {dict(counts)}", flush=True)
+    print(f"{len(index)} designs x {len(RELEASES)} releases - original: {dict(counts)}", flush=True)
+    print(f"Fabric release profiles: {dict(alternatives)}. Best per design and game: {dict(combined)}", flush=True)
     if online:
         providers()
 
@@ -88,4 +152,11 @@ def check(online):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--online", action="store_true", help="compare with public PaperMC, Modrinth and Fabric metadata")
-    check(parser.parse_args().online)
+    parser.add_argument("--inspect-fabric", action="store_true",
+                        help="also fetch and statically inspect pinned Fabric release mods in memory (requires --online)")
+    args = parser.parse_args()
+    if args.inspect_fabric and not args.online:
+        parser.error("--inspect-fabric requires --online")
+    check(args.online)
+    if args.inspect_fabric:
+        inspect_fabric()

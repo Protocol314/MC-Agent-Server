@@ -9,7 +9,7 @@ import zipfile
 
 from .. import installer, packfetch, packinstall, packruntime
 from ..job import require
-from . import config, plugins, recipes, storage
+from . import config, fabricmods, plugins, recipes, storage
 
 
 def paper_download(item, path):
@@ -112,36 +112,67 @@ def paper(stage, review, edits):
             "content_sha256": distribution["sha256"]}
 
 
+def _copy_fabric(root, server, expected):
+    for name in ("mods", "libraries"):
+        shutil.copytree(root / name, server / name)
+    for name in ("fabric-server-launch.jar", "server.jar"):
+        shutil.copyfile(root / name, server / name)
+    copied = {k: v for k, v in storage.inventory(server).items()
+              if v and k.partition("/")[0] in ("mods", "libraries", "fabric-server-launch.jar", "server.jar")}
+    require(copied == expected, "Fabric copy differs from the verified installation")
+
+
+def verify_fabric_ids(projects, mods):
+    """Match declared providers to the approved files. Nested providers cannot stand in for a top-level mod."""
+    loaded = {(m["id"], m["file"]) for m in mods}
+    for project in projects:
+        if "mod_id" in project:
+            require((project["mod_id"], project["filename"]) in loaded, "Fabric mod ID differs from approval")
+        if project["project"] == "techreborn":
+            require(any(mod_id == "reborncore" and name.startswith(project["filename"] + "!")
+                        for mod_id, name in loaded), "missing embedded RebornCore")
+
+
 def fabric(stage, review):
-    """Keep an intact, separately probeable pack. A clean copy receives the generated map."""
+    """Keep one immutable pack and private JRE. Verify each game copy independently."""
     root = stage / "pack"
-    archive = stage / "client.mrpack"
+    archive = stage / ("client.mrpack" if review["client_pack"] else "server.mrpack")
+    fingerprint = review["client_sha256"] if review["client_pack"] else review["server_pack_sha256"]
     java = review["server_java"]
     options = {"java": java, "with_runtime": True}
     plan = packinstall.install_pack(archive, root, **options)
     require(not plan["blockers"] and not plan["skipped"] and not plan["overrides"]
             and plan["downloads"] == sorted("mods/" + p["filename"] for p in review["projects"])
-            and plan["archive_sha256"] == review["client_sha256"]
+            and plan["archive_sha256"] == fingerprint
             and plan["runtime_plan"] == review["runtime_plan"], "pack differs from extension approval")
     result = packinstall.install_pack(archive, root, approve=plan["pack_sha256"], **options)
     require(result["installed"] and not result["skipped"] and not result["blockers"]
             and result["java_installed"] and result["loader_installed"], "modpack failed compatibility checks")
     verified = packruntime.verify_pack(root)
     require(verified["installation_sha256"] == result["installation_sha256"], "changed modpack receipt")
-    if any(p["project"] == "techreborn" for p in review["projects"]):
-        require(any(mod["id"] == "reborncore" for mod in result["mods"]), "missing embedded RebornCore")
-    start, script = config.launcher("pack/" + verified["java_path"], "fabric", review["launchers"])
-    server = stage / "server"
-    for name in ("mods", "libraries"):
-        shutil.copytree(root / name, server / name)
-    for name in ("fabric-server-launch.jar", "server.jar"):
-        shutil.copyfile(root / name, server / name)
+    verify_fabric_ids(review["projects"], result["mods"])
+    java_path = "pack/" + verified["java_path"]
+    start, script = config.launcher(java_path, "fabric", review["launchers"])
     data, _, _, fingerprint = packruntime._receipt(root)
     require(fingerprint == verified["installation_sha256"], "changed source pack")
-    expected = {k:v for k,v in data["files"].items() if not k.startswith(packruntime.RUNTIME + "/")}
-    copied = {k:v for k,v in storage.inventory(server).items()
-              if v and k.partition("/")[0] in ("mods", "libraries", "fabric-server-launch.jar", "server.jar")}
-    require(copied == expected, "Fabric copy differs from the verified installation")
-    storage.write(server, start, script, executable=True)
-    return {"distribution": "fabric", "build": result["loader_version"],
-            "java_version": result["runtime"]["java_version"], "content_sha256": result["installation_sha256"]}
+    expected = {k: v for k, v in data["files"].items() if not k.startswith(packruntime.RUNTIME + "/")}
+    nodes = review["routes"]["servers"]
+    require(shutil.disk_usage(stage).free >= verified["copy_bytes"] * len(nodes),
+            "insufficient free space for all Fabric backends")
+    for node in nodes:
+        server = stage / node
+        _copy_fabric(root, server, expected)
+        fabricmods.apply_settings(root, server, review)
+        storage.write(server, start, script, executable=True)
+    backend = {"distribution": "fabric", "build": result["loader_version"], "content_sha256": fingerprint}
+    java_version = result["runtime"]["java_version"]
+    if review["platform"] != "velocity":
+        return {**backend, "java_version": java_version}, result["warnings"]
+    require(java == 25 and len(review["servers"]) == 1 and review["servers"][0]["name"] == "velocity",
+            "unexpected Fabric network runtime")
+    proxy = review["servers"][0]
+    paper_download(proxy, stage / "proxy" / "velocity.jar")
+    start, script = config.launcher(java_path, "velocity", review["launchers"])
+    storage.write(stage / "proxy", start, script, executable=True)
+    return {"distribution": "velocity", "build": f"{proxy['version']}+{proxy['build']}",
+            "java_version": java_version, "content_sha256": proxy["sha256"], "backend": backend}, result["warnings"]

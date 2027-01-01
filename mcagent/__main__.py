@@ -55,6 +55,8 @@ def arguments(argv):
     external.add_argument("destination", type=Path, help="new directory outside the checkout and managed home")
     external.add_argument("--version", choices=RELEASES, help="explicit Minecraft version override")
     external.add_argument("--port", type=int, default=25565, help="first local port, backends use consecutive ports")
+    external.add_argument("--profile", choices=("original", "fabric"), default="original",
+                          help="choose the original stack or a 26.4/26.4.1 Fabric release profile")
     external.add_argument("--allow-preview", action="store_true", help="permit pinned alpha/beta builds for testing")
     external_mode = external.add_mutually_exclusive_group(required=True)
     external_mode.add_argument("--dry-run", action="store_true")
@@ -328,7 +330,7 @@ def _extension_command(args):
         result = storage.verify(args.folder, args.expect)
     else:
         result = install.install(args.path, args.destination, version=args.version, port=args.port,
-                                 allow_preview=args.allow_preview, approve=args.approve)
+                                 profile=args.profile, allow_preview=args.allow_preview, approve=args.approve)
     print(encode(result))
     return 2 if result.get("blockers") else 0
 
