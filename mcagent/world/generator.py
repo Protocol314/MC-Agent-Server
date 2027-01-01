@@ -63,7 +63,7 @@ def specification(path):
 
 
 def regions(spec):
-    require(spec.get("server_type") != "survival", "natural terrain is managed by Vanilla, use deploy")
+    require(catalog.kind(spec) != "survival", "natural terrain is managed by Vanilla, use deploy")
     if "deployment_format" in spec:
         from .space import scope
         return scope(spec)
@@ -101,11 +101,7 @@ def build(task):
 
     spec, cx, cz = task
     profile = city_release(spec)
-    layout = None
-    if "deployment_format" in spec:
-        from .layout import compile_layout
-        layout = compile_layout(spec)
-    data = layout.columns(cx, cz) if layout else columns(spec, cx, cz)
+    data = columns(spec, cx, cz)
     raw = chunk(cx, cz, data, BLOCKS, profile)
     validate_chunk(raw, cx, cz, data, BLOCKS, profile)
     water = BLOCKS.index("water")
@@ -118,13 +114,11 @@ def build(task):
                 continue
             high = data[i].rfind(water) + 1
             if adjacent is None:
-                if layout:
-                    adjacent = layout.columns(cx+dx, cz+dz)
-                else:
+                if "deployment_format" not in spec:
                     half = spec["size"] // 32
                     require(-half <= cx+dx < half and -half <= cz+dz < half,
                             "water at project boundary")
-                    adjacent = columns(spec, cx+dx, cz+dz)
+                adjacent = columns(spec, cx+dx, cz+dz)
             other = adjacent[i - dx*15 - dz*240]
             require(len(other) >= high and 0 not in other[low:high], "open water face at seam")
     return writer.slot(cx, cz), zlib.compress(raw, 4)
@@ -134,9 +128,9 @@ def _check_spawn(spec, spawn):
     from .terrain import BLOCKS, columns
 
     x, y, z = spawn
-    half = spec["size"]//2
-    if not (-half <= x < half and -half <= z < half):
-        raise ValueError("spawn outside project")
+    if "deployment_format" not in spec:
+        half = spec["size"]//2
+        require(-half <= x < half and -half <= z < half, "spawn outside project")
     column = columns(spec, x//16, z//16)[x % 16 + (z % 16) * 16]
     require(len(column) == y+64 and BLOCKS[column[-1]] not in {"air", "water"},
             "generated terrain would obstruct the initial spawn")
@@ -151,6 +145,8 @@ def crossing_block(spec):
 
 
 def revision_for(state, spec):
+    if "deployment_format" in spec:
+        return digest([state["release"], state["pristine"], catalog.approval(spec)])
     return digest([state["release"], state["pristine"], spec, 1])
 
 
@@ -175,7 +171,7 @@ def generate(home, spec, approval, workers):
 
     require(not catalog.blockers(spec), "unsupported map for generation")
     require(approval == catalog.approval(spec), "approve the reviewed city digest")
-    require(spec.get("server_type") != "survival", "natural terrain is managed by Vanilla, use deploy")
+    require(catalog.kind(spec) != "survival", "natural terrain is managed by Vanilla, use deploy")
     require(1 <= workers <= 8, "choose 1..8 workers")
     source = runtime.selected(home)
     state = runtime.read(home / "active.json")
@@ -222,7 +218,7 @@ def generate(home, spec, approval, workers):
             expected[path.relative_to(target).as_posix()] = checksum
     require(runtime.world_digest(source) == state["pristine"], "source changed during generation")
     settings = profiles.identity(spec)
-    if spec.get("server_type") == "quest":
+    if catalog.kind(spec) == "quest":
         settings["quest_pack_sha256"] = profiles.stage_quest(target, profile, expected)
     world_sha256 = digest(expected)
     require(runtime.world_digest(candidate) == world_sha256, "candidate changed outside verified regions")

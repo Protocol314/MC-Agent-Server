@@ -3,5 +3,9 @@
   "village": {"family": "village", "name": "Market village", "ko": "시장 마을", "stage": "managed"},
   "survival": {"family": "survival", "name": "Wilderness", "ko": "자연 야생", "stage": "managed"},
   "quest": {"family": "quest", "name": "Sun gate ruins", "ko": "태양문 유적", "stage": "managed"},
-  "farmstead": {"family": "farm", "name": "Community farm", "ko": "공동 농장 터", "stage": "design", "revision": 1}
+  "farmstead": {"family": "farm", "name": "Community farm", "ko": "공동 농장 터", "stage": "trial", "revision": 1},
+  "harbor": {"family": "city", "name": "Harbor town", "ko": "항구 도시", "stage": "trial", "revision": 1},
+  "three_centers": {"family": "city", "name": "Three districts", "ko": "세 거점 도시", "stage": "trial", "revision": 1},
+  "hillside": {"family": "village", "name": "Terrace village", "ko": "산비탈 마을", "stage": "trial", "revision": 1},
+  "wild_no_structures": {"family": "survival", "name": "Unbuilt wilderness", "ko": "구조물 없는 야생", "stage": "trial", "revision": 1}
 }

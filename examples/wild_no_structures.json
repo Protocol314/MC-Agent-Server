@@ -1,0 +1,13 @@
+{
+  "deployment_format": 2,
+  "preset": "wild_no_structures",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "natural",
+  "build_areas": [],
+  "protected_chunks": [],
+  "difficulty": "hard",
+  "generate_structures": false,
+  "backup_hours": 12
+}

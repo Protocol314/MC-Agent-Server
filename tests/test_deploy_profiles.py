@@ -8,7 +8,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from mcagent import backup, daemon, deploy, installer, profiles, runtime, server
+from mcagent import backup, catalog, daemon, deploy, installer, profiles, runtime, server
 from mcagent.__main__ import arguments, main
 from mcagent.job import digest
 from mcagent.versions import RELEASES, city_release
@@ -73,8 +73,45 @@ class DeploymentProfiles(unittest.TestCase):
 
     def simulate(self, spec):
         args = arguments(["deploy", "fixture", "--workers", "1"])
-        args.accept_eula, args.approve = True, digest(spec)
+        args.accept_eula, args.approve = True, catalog.approval(spec)
+        args.private_trial = "deployment_format" in spec
         return deploy.deploy(self.home, spec, args)
+
+    def test_farm_trial_retains_preset_and_protection_on_backup(self):
+        self.quest = catalog.template("farmstead")
+        result = self.simulate(self.quest)
+        state = runtime.read(self.active)
+        self.assertEqual(result["stage"], "trial")
+        self.assertEqual(self.region.call_count, 2)
+        self.assertEqual(state["server_type"], "settlement")
+        self.assertEqual(state["spawn_block"], "grass_block")
+        settings = backup.manifest(self.home, result["backup"])["settings"]
+        self.assertTrue(profiles.matches(settings, self.quest))
+        self.assertEqual(settings["protected_chunks"], self.quest["protected_chunks"])
+        self.assertNotEqual(settings["city_sha256"], digest(self.quest))
+        with self.assertRaisesRegex(ValueError, "unbuilt baseline"):
+            runtime.lifecycle(self.home, "restore", state["baseline"])
+        with (patch.object(backup, "manifest", return_value={"settings": dict(settings, preset="harbor")}),
+              self.assertRaisesRegex(ValueError, "preset differs")):
+            runtime.lifecycle(self.home, "restore", result["backup"])
+        with (patch.object(backup, "restore", return_value=runtime.selected(self.home)),
+              patch.object(survey, "level_data")):
+            runtime.lifecycle(self.home, "restore", result["backup"])
+        self.assertTrue(profiles.matches(runtime.read(self.active), self.quest))
+
+    def test_no_structures_survival_uses_the_reviewed_generation_flag(self):
+        spec = catalog.template("wild_no_structures")
+        result = self.simulate(spec)
+        self.survey.assert_called_once_with(runtime.selected(self.home) / "world", spec["seed"],
+                                             city_release(spec), natural=True, generate_structures=False)
+        self.region.assert_not_called()
+        self.assertEqual(result["server_properties"]["generate-structures"], "false")
+        self.assertEqual(result["server_properties"]["difficulty"], "hard")
+        settings = backup.manifest(self.home, result["backup"])["settings"]
+        self.assertIs(settings["generate_structures"], False)
+        self.assertTrue(profiles.matches(settings, spec))
+        self.assertFalse(profiles.matches(settings, self.survival))
+        self.assertFalse(profiles.matches(settings, dict(spec, seed=43)))
 
     def test_cli_previews_bind_all_versions_without_writes(self):
         digests = set()

@@ -4,7 +4,7 @@ from functools import lru_cache
 import json
 
 from ..job import encode, require
-from . import space
+from . import settlements, space
 from .structures import INDEX
 from .terrain import BASE, FLAT
 
@@ -43,6 +43,37 @@ class Layout:
         self.stamps = 0
         self.references = 0
         self.landmarks = []
+        self.walks = []
+        self.walk_steps = 0
+        self.protected = [tuple(n*16 for n in b) for b in spec["protected_chunks"]]
+
+    def reserve(self, rect, name):
+        require(not any(space.intersects(rect, p) for p in self.protected),
+                f"{name} touches protected chunks, move the site")
+
+    def walk(self, *points):
+        """Reserve a connected route of inclusive, axis-aligned foot positions."""
+        for (x,y,z), (u,h,v) in zip(points, points[1:]):
+            distance = abs(x-u) + abs(z-v)
+            require((x == u or z == v) and abs(y-h) <= distance, "impassable route segment")
+            self.walk_steps += distance + 1
+            require(self.walk_steps <= 120000, "route budget exceeded, split the project")
+        self.walks.append(points)
+
+    def check_walks(self):
+        # Independently inspect final block columns after the last building is painted.
+        columns = lru_cache(maxsize=64)(self.columns)
+        for path in self.walks:
+            for (x,y,z), (u,h,v) in zip(path, path[1:]):
+                steps = abs(x-u) + abs(z-v)
+                n = max(1, steps)
+                for i in range(steps+1):
+                    a, b = x + (u-x)*i//n, z + (v-z)*i//n
+                    feet = y + (h-y)*i//n + 64
+                    col = columns(a//16, b//16)[16*(b%16) + a%16]
+                    require(0 < feet <= len(col) and col[feet-1] not in (0, INDEX["water"])
+                            and not any(col[feet:feet+2]), f"blocked walkway at {a}, {feet-64}, {b}")
+        columns.cache_clear()
 
     def paint(self, rect, kind, *blocks, y=64):
         x, z, u, v = rect
@@ -110,7 +141,8 @@ def farmstead(layout, spec):
                                  "entrance": [x, 65, mid]})
 
 
-BUILDERS = {"farmstead": farmstead}
+BUILDERS = {"farmstead": farmstead, "three_centers": settlements.districts,
+            "harbor": settlements.harbor, "hillside": settlements.hillside}
 
 
 @lru_cache(maxsize=2)
@@ -121,8 +153,10 @@ def _compiled(raw):
     require(spec["preset"] in BUILDERS, "missing managed layout")
     layout = Layout(spec)
     BUILDERS[spec["preset"]](layout, spec)
+    layout.check_walks()
     return layout
 
 
 def compile_layout(spec):
-    return _compiled(encode(spec))
+    # The release changes NBT and advancement formats, never the approved column geometry.
+    return _compiled(encode({k: v for k, v in spec.items() if k not in ("minecraft_version", "backup_hours")}))

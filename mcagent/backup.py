@@ -99,9 +99,11 @@ def backup(home: Path, release: Path, *, state=None) -> str:
         if state["release"] != release.name:
             raise ValueError("backup release changed")
         settings = {k: state[k] for k in ("version", "city_sha256", "backup_hours", "protected_chunks",
-                                          "server_type", "difficulty", "quest_pack_sha256")
+                                          "server_type", "difficulty", "quest_pack_sha256",
+                                          "deployment_format", "preset", "preset_revision",
+                                          "generator_revision", "generate_structures")
                     if k in state}
-        if state["state"] in {"generated", "restored"} and "spawn_block" in state:
+        if ("deployment_format" in state or state["state"] in {"generated", "restored"}) and "spawn_block" in state:
             settings["spawn_block"] = state["spawn_block"]
     manifest = json.dumps({
         "source_release": release.name,

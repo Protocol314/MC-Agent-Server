@@ -114,7 +114,11 @@ def player_folders(world):
             yield folder
 
 
-def survey(world: Path, seed: int, profile: VanillaRelease, *, natural=False) -> dict:
+def survey(world: Path, seed: int, profile: VanillaRelease, *, natural=False, generate_structures=None) -> dict:
+    if generate_structures is None:
+        generate_structures = natural
+    require(type(generate_structures) is bool and (natural or not generate_structures),
+            "invalid structure setting")
     dimension = world / profile.overworld
     require(dimension.resolve() == dimension.absolute() and dimension.is_dir(), "invalid Overworld directory")
     for folder in player_folders(world):
@@ -143,7 +147,7 @@ def survey(world: Path, seed: int, profile: VanillaRelease, *, natural=False) ->
         generator = overworld["generator"]
         settings = generator["settings"]
         require(type(generation["seed"]) is int and generation["seed"] == seed
-                and structures == int(natural) and not generation.get("bonus_chest", 0)
+                and structures == int(generate_structures) and not generation.get("bonus_chest", 0)
                 and overworld["type"] == "minecraft:overworld",
                 "unexpected world generation options")
         if natural:

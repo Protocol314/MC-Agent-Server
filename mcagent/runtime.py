@@ -14,7 +14,7 @@ from pathlib import Path
 import psutil
 
 from tools.check_plan import ROOT
-from . import profiles
+from . import catalog, profiles
 from .job import digest, encode, require
 from .rcon import RconError, gametime_ok
 from .versions import DEFAULT, LEGACY, city_release, resolve
@@ -73,11 +73,11 @@ def preflight(home, seed, port, rcon_port, city=None, *, version=DEFAULT):
         elif city and stage == "new" and state["seed"] == seed:
             from .world.generator import revision_for
             progress = home / "generation.json"
-            if progress.exists() and (city.get("server_type") == "survival"
+            if progress.exists() and (catalog.kind(city) == "survival"
                                       or read(progress)["revision"] != revision_for(state, city)):
                 blockers.append("different generation in progress, resume with the original city")
         elif not ((stage == "initializing" and state["seed"] == seed)
-                  or (city and stage == "generated" and state["city_sha256"] == digest(city))):
+                  or (city and stage == "generated" and state["city_sha256"] == catalog.approval(city))):
             blockers.append("managed installation exists, inspect mcagent status")
         if not blockers and city:
             try:
@@ -218,7 +218,8 @@ def install(home, *, seed, port, rcon_port, accept_eula, version=DEFAULT, spec=N
     server.stop(home, release)
     if settings.get("server_type") == "survival":
         from .world.survey import survey
-        survey(release / "world", seed, profile, natural=True)
+        options = {k: settings[k] for k in ("generate_structures",) if k in settings}
+        survey(release / "world", seed, profile, natural=True, **options)
     pristine = world_digest(release)
     state = {"release": release.name, "version": version, "state": "new", "seed": seed, **settings}
     baseline = backup.backup(home, release, state=state)
@@ -292,6 +293,7 @@ def launch(home, release):
     profile = installed_profile(home, state)
     require(server.process(home, release) is None, "server already running")
     if state["state"] == "new":
+        require(state.get("server_type") != "settlement", "use deploy to finish the settlement first")
         require(state.get("server_type") != "quest", "use deploy to finish the quest map before starting")
         require(world_digest(release) == state["pristine"], "initial world changed")
         if state.get("server_type") == "survival":
@@ -371,11 +373,19 @@ def lifecycle(home, action, backup_id=None):
 
         require(server.process(home, release) is None, "stop before restoring")
         require(not (home / "watch.json").exists(), "reconcile and unwatch before restoring")
-        profile = installed_profile(home, read(home / "active.json"))
+        current = read(home / "active.json")
+        profile = installed_profile(home, current)
         settings = backup.manifest(home, backup_id).get("settings", {"protected_chunks": None})
         require(settings.get("version", LEGACY) == profile.version, "backup version differs from installation")
-        require(settings.get("server_type") == read(home / "active.json").get("server_type"),
+        require(settings.get("server_type") == current.get("server_type"),
                 "backup deployment profile differs from installation")
+        if "deployment_format" in current or "deployment_format" in settings:
+            keys = ("deployment_format", "preset", "preset_revision", "generator_revision",
+                    "city_sha256", "generate_structures", "difficulty")
+            require(all(k in current and settings.get(k) == current[k] for k in keys),
+                    "backup preset differs from reviewed installation")
+            require(settings["server_type"] == "survival" or "spawn_block" in settings,
+                    "restore a generated map instead of the unbuilt baseline")
         if settings.get("server_type") == "quest":
             require("quest_pack_sha256" in settings, "restore the generated quest backup, not the empty baseline")
         restored = backup.restore(home, backup_id)
@@ -398,6 +408,7 @@ def status(home):
     proc = server.process(home, release)
     state = read(home / "active.json")
     return {"release": release.name, "version": state.get("version", LEGACY), "stage": state["state"],
-            **{key: state[key] for key in ("server_type", "difficulty") if key in state},
+            **{key: state[key] for key in ("server_type", "difficulty", "preset", "preset_revision",
+                                           "generate_structures") if key in state},
             "backup": state.get("last_backup", state.get("baseline")),
             "pid": proc.pid if proc else None, "running": proc is not None, **capacity(home)}

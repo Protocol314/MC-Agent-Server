@@ -12,6 +12,8 @@
 
 `python -B -m mcagent deploy examples/farmstead.json --dry-run`으로 동쪽 51×51 부지를 검토하세요. 작업 범위 2,601열과 가장자리의 보존 대상 1,495열을 구분합니다. 웹의 생성 면적과 디스크 계산 및 CLI의 `minimum_bytes`는 리전 파일의 최소 용량입니다. 임시 복사본과 백업에는 추가 공간이 필요합니다.
 
+**비공개 시험용**(`trial`)으로 [공동 농장 터](../examples/farmstead.json), [항구 도시](../examples/harbor.json), [세 거점 도시](../examples/three_centers.json), [산비탈 마을](../examples/hillside.json), [구조물 없는 야생](../examples/wild_no_structures.json)을 선택할 수 있습니다. `--dry-run`에서 차단 사유와 통행 검사 결과를 확인하세요. [시험 기동 절차](map-presets.md#private-trials)는 운영자 전용입니다. 새 계정의 격리된 환경에서 검토한 해시와 EULA 동의에 `--private-trial`을 추가합니다. 실제 스폰, 출입구, 물길과 복구 여부를 확인하기 전에는 플레이어를 받지 마세요.
+
 | 서버 유형 | 예제 | 서버 없이 확인할 내용 |
 | --- | --- | --- |
 | 도시 | [강변 도시](../examples/city.json) | 도로, 주택, 시장, 성이 있는 1,024 × 1,024 맵 미리보기 |

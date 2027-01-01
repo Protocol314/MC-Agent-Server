@@ -1,0 +1,12 @@
+{
+  "deployment_format": 2,
+  "preset": "hillside",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "build_areas": [{"id":"site","origin":[-192,-128],"width":384,"depth":256}],
+  "protected_chunks": [[-1,-1,1,1]],
+  "options": {"levels":3,"houses_per_level":4,"rise":4},
+  "backup_hours": 12
+}

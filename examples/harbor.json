@@ -1,0 +1,12 @@
+{
+  "deployment_format": 2,
+  "preset": "harbor",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "build_areas": [{"id":"site","origin":[-384,-192],"width":768,"depth":384}],
+  "protected_chunks": [[-1,-1,1,1]],
+  "options": {"piers":3,"pier_length":28},
+  "backup_hours": 12
+}

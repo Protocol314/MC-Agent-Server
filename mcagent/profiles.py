@@ -2,7 +2,7 @@
 import hashlib
 import re
 
-from . import questpack
+from . import catalog, questpack
 from .job import digest, require
 
 DIFFICULTIES = ("peaceful", "easy", "normal", "hard")
@@ -11,6 +11,13 @@ PACK = "mcagent_quest"
 
 def identity(spec):
     """Leave older flat-world records and approval digests unchanged."""
+    if spec and "deployment_format" in spec:
+        kind = catalog.kind(spec)
+        return {"deployment_format": 2, "preset": spec["preset"], "preset_revision": spec["preset_revision"],
+                "generator_revision": catalog.GENERATOR_REVISION, "server_type": kind,
+                "difficulty": spec.get("difficulty", "peaceful" if kind == "quest" else "normal"),
+                "generate_structures": spec.get("generate_structures", False),
+                "city_sha256": catalog.approval(spec), "backup_hours": spec["backup_hours"]}
     if not spec or "server_type" not in spec:
         return {}
     kind = spec["server_type"]
@@ -23,7 +30,8 @@ def identity(spec):
 
 def matches(state, spec):
     fields = identity(spec)
-    return state.get("server_type") == fields.get("server_type") and all(
+    return state.get("deployment_format") == fields.get("deployment_format") and (
+        state.get("server_type") == fields.get("server_type")) and all(
         state.get(key) == value for key, value in fields.items())
 
 
@@ -31,14 +39,16 @@ def properties(state):
     kind = state.get("server_type")
     if kind is None:
         return {}
-    require(kind in ("survival", "quest"), "unknown managed profile")
+    require(kind in ("survival", "quest", "settlement"), "unknown managed profile")
     natural = kind == "survival"
     difficulty = state.get("difficulty")
-    require(difficulty in DIFFICULTIES and (natural or difficulty == "peaceful"),
+    require(difficulty in DIFFICULTIES and (kind != "quest" or difficulty == "peaceful"),
             "invalid managed difficulty")
+    structures = state.get("generate_structures", natural)
+    require(type(structures) is bool and (natural or not structures), "invalid structure setting")
     return {"level-type": "minecraft:normal" if natural else "minecraft:flat",
-            "generate-structures": "true" if natural else "false",
-            "gamemode": "survival" if natural else "adventure", "difficulty": difficulty,
+            "generate-structures": "true" if structures else "false",
+            "gamemode": "adventure" if kind == "quest" else "survival", "difficulty": difficulty,
             "hardcore": "false", "force-gamemode": "true"}
 
 

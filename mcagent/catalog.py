@@ -11,7 +11,7 @@ from .versions import RELEASES, city_release
 PRESETS = load_plan(ROOT / "examples" / "catalog.json")
 SCHEMA = load_plan(ROOT / "schemas" / "deployment-v2.schema.json")
 VALIDATOR = Draft202012Validator(SCHEMA)
-GENERATOR_REVISION = 2
+GENERATOR_REVISION = 3
 
 
 def template(name):
@@ -52,7 +52,14 @@ def approval(spec):
     if "deployment_format" not in spec:
         return digest(spec)
     return digest({"config": spec, "generator_revision": GENERATOR_REVISION,
-                   "content": content_hash(spec["preset"]), "server": city_release(spec).sha256})
+                   "content": content_hash(spec["preset"]), "server": city_release(spec).sha256,
+                   "stage": PRESETS[spec["preset"]]["stage"]})
+
+
+def kind(spec):
+    if not spec or "deployment_format" not in spec:
+        return (spec or {}).get("server_type")
+    return "survival" if spec["terrain"] == "natural" else "settlement"
 
 
 def blockers(spec):
@@ -62,27 +69,34 @@ def blockers(spec):
     from .world.layout import compile_layout
     validate(spec)
     issues = space.issues(spec)
-    if not issues:
+    if not issues and spec["terrain"] == "managed_flat":
         try:
             compile_layout(spec)
         except ValueError as exc:
             issues.append(str(exc))
     if "play_border" in spec:
         issues.append("requested border is a planning estimate only")
-    issues.append("design only: this preset cannot install or start a server")
+    if PRESETS[spec["preset"]]["stage"] == "design":
+        issues.append("design only: this preset cannot install or start a server")
     return issues
 
 
 def review(spec):
+    from .profiles import description
     from .world import space
     from .world.layout import compile_layout
     issues = blockers(spec)
-    try:
-        landmarks = compile_layout(spec).landmarks
-    except ValueError:
-        landmarks = []
+    layout = None
+    if spec["terrain"] == "managed_flat" and not space.issues(spec):
+        try:
+            layout = compile_layout(spec)
+        except ValueError:
+            pass  # The error is already in blockers. Still report geometry and cost.
     return {"version": spec["minecraft_version"], "backup_hours": spec["backup_hours"],
-            **space.scope(spec).summary(), "districts": landmarks, "play_border": spec.get("play_border"),
+            **space.scope(spec).summary(), "districts": layout.landmarks if layout else [],
+            "walk_samples": layout.walk_steps if layout else 0, "play_border": spec.get("play_border"),
+            **description(spec, city_release(spec)),
             "deployment_format": 2, "preset": spec["preset"], "preset_revision": spec["preset_revision"],
             "stage": PRESETS[spec["preset"]]["stage"], "generator_revision": GENERATOR_REVISION,
-            "city_sha256": approval(spec), "blockers": issues, "runtime_observed": False}
+            "city_sha256": approval(spec), "blockers": issues, "runtime_observed": False,
+            "requires_private_trial": True}

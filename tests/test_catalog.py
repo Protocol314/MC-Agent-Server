@@ -87,12 +87,16 @@ class CatalogTests(unittest.TestCase):
               patch.object(runtime, "locked") as lock):
             report = self.output("deploy", path, "--dry-run", "--version", "1.20.1")
             self.assertEqual(report["version"], "1.20.1")
-            self.assertEqual(report["stage"], "design")
+            self.assertEqual(report["stage"], "trial")
+            self.assertTrue(report["requires_private_trial"])
             self.assertFalse(report["runtime_observed"])
             self.assertTrue(any("JRE" in x for x in report["blockers"]))
-            self.assertTrue(any("design only" in x for x in report["blockers"]))
             args = arguments(["deploy", path, "--accept-eula", "--approve", catalog.approval(self.spec)])
-            with self.assertRaisesRegex(ValueError, "design only"):
+            with self.assertRaisesRegex(ValueError, "private-trial"):
+                deploy.deploy(self.tmp, self.spec, args)
+            args.private_trial = True
+            with patch.dict(catalog.PRESETS["farmstead"], {"stage": "design"}), self.assertRaisesRegex(
+                    ValueError, "design only"):
                 deploy.deploy(self.tmp, self.spec, args)
             lock.assert_not_called()
         self.assertEqual(list(self.tmp.iterdir()), [])

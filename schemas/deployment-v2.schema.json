@@ -7,13 +7,15 @@
                "build_areas", "protected_chunks", "backup_hours"],
   "properties": {
     "deployment_format": {"const": 2},
-    "preset": {"enum": ["farmstead"]},
+    "preset": {"enum": ["farmstead", "harbor", "three_centers", "hillside", "wild_no_structures"]},
     "preset_revision": {"const": 1},
     "minecraft_version": {"type": "string", "minLength": 1, "maxLength": 16, "pattern": "^[0-9]+(?:\\.[0-9]+){1,2}$"},
     "seed": {"type": "integer", "minimum": -9223372036854775808, "maximum": 9223372036854775807},
     "backup_hours": {"type": "integer", "minimum": 1, "maximum": 168},
-    "terrain": {"const": "managed_flat"},
-    "build_areas": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/area"}},
+    "terrain": {"enum": ["managed_flat", "natural"]},
+    "difficulty": {"enum": ["peaceful", "easy", "normal", "hard"]},
+    "generate_structures": {"const": false},
+    "build_areas": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/area"}},
     "protected_chunks": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/box"}},
     "play_border": {
       "type": "object", "additionalProperties": false, "required": ["center", "side_blocks"],
@@ -22,13 +24,52 @@
         "side_blocks": {"type": "integer", "minimum": 32, "maximum": 400000}
       }
     },
-    "options": {
-      "type": "object", "additionalProperties": false,
-      "properties": {
-        "beds_per_side": {"type": "integer", "minimum": 2, "maximum": 6}
-      }
-    }
+    "districts": {"type": "array", "minItems": 1, "maxItems": 128, "items": {"$ref": "#/$defs/district"}},
+    "links": {"type": "array", "maxItems": 512, "items": {"type": "array", "minItems": 2,
+              "maxItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}},
+    "options": {"type": "object"}
   },
+  "allOf": [
+    {
+      "if": {"properties": {"preset": {"const": "wild_no_structures"}}},
+      "then": {
+        "required": ["difficulty", "generate_structures"],
+        "properties": {"terrain": {"const": "natural"}, "build_areas": {"maxItems": 0},
+                       "protected_chunks": {"maxItems": 0}, "options": false}
+      },
+      "else": {"properties": {"terrain": {"const": "managed_flat"}, "build_areas": {"minItems": 1},
+                              "difficulty": false, "generate_structures": false}}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "three_centers"}}},
+      "then": {"required": ["districts", "links"], "properties": {
+        "options": {"additionalProperties": false, "properties": {"road_width": {"enum": [3, 5, 7]}}}
+      }},
+      "else": {"properties": {"districts": false, "links": false}}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "farmstead"}}},
+      "then": {"properties": {"options": {"additionalProperties": false, "properties": {
+        "beds_per_side": {"type": "integer", "minimum": 2, "maximum": 6}
+      }}}},
+      "else": {"properties": {"build_areas": {"maxItems": 1}}}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "harbor"}}},
+      "then": {"properties": {"options": {"additionalProperties": false, "properties": {
+        "piers": {"type": "integer", "minimum": 2, "maximum": 5},
+        "pier_length": {"type": "integer", "minimum": 12, "maximum": 48}
+      }}}}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "hillside"}}},
+      "then": {"properties": {"options": {"additionalProperties": false, "properties": {
+        "levels": {"type": "integer", "minimum": 2, "maximum": 5},
+        "rise": {"type": "integer", "minimum": 2, "maximum": 6},
+        "houses_per_level": {"type": "integer", "minimum": 2, "maximum": 10}
+      }}}}
+    }
+  ],
   "$defs": {
     "id": {"type": "string", "maxLength": 32, "pattern": "^[a-z][a-z0-9_]*$"},
     "point": {
@@ -40,6 +81,14 @@
       "items": {"type": "integer", "minimum": -25000, "maximum": 25000}
     },
     "length": {"type": "integer", "minimum": 1, "maximum": 400000},
+    "district": {
+      "type": "object", "additionalProperties": false, "required": ["id", "center", "radius", "min_houses"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "center": {"$ref": "#/$defs/point"},
+        "radius": {"type": "integer", "minimum": 24, "maximum": 1024},
+        "min_houses": {"type": "integer", "minimum": 1, "maximum": 256}
+      }
+    },
     "area": {
       "type": "object", "additionalProperties": false, "required": ["id", "origin", "width", "depth"],
       "properties": {

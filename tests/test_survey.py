@@ -77,6 +77,11 @@ class SurveyTests(unittest.TestCase):
             with self.subTest(version=version):
                 result = survey.survey(self.world, 42, profile, natural=True)
                 self.assertEqual(result["generator"], "minecraft:noise")
+                with self.assertRaisesRegex(ValueError, "generation options"):
+                    survey.survey(self.world, 42, profile, natural=True, generate_structures=False)
+                with patch.dict(self.generation, {flag: 0}):
+                    self.assertEqual(survey.survey(self.world, 42, profile, natural=True,
+                                                   generate_structures=False), result)
                 with self.assertRaises(ValueError):
                     survey.survey(self.world, 42, profile)
                 for target, changes in ((self.generation, {flag: 0}), (self.generation, {"seed": 5}),

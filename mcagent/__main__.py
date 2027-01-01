@@ -83,6 +83,8 @@ def arguments(argv):
     generate = command("generate", "Stage a flat-world map on a stopped, unused matching installation")
     deploy = command("deploy", "Review a map or deploy an eligible private Vanilla server")
     deploy.add_argument("--accept-eula", action="store_true", help="accept https://www.minecraft.net/en-us/eula")
+    deploy.add_argument("--private-trial", action="store_true",
+                        help="allow a reviewed format 2 candidate on a fresh, private Vanilla instance")
     deploy.add_argument("--port", type=int, default=25565)
     deploy.add_argument("--rcon-port", type=int, default=25575)
     for city in (generate, deploy):

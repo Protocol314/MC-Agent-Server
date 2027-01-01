@@ -1,0 +1,18 @@
+{
+  "deployment_format": 2,
+  "preset": "three_centers",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "build_areas": [{"id":"site","origin":[-1024,-1024],"width":2048,"depth":2048}],
+  "protected_chunks": [[-1,-1,1,1]],
+  "options": {"road_width":3},
+  "backup_hours": 12,
+  "districts": [
+    {"id":"west","center":[-640,0],"radius":192,"min_houses":48},
+    {"id":"north","center":[0,-512],"radius":192,"min_houses":48},
+    {"id":"east","center":[640,0],"radius":192,"min_houses":48}
+  ],
+  "links": [["west","north"],["north","east"]]
+}

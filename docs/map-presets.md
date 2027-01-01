@@ -17,6 +17,27 @@ The [registry](../examples/catalog.json) maps trusted preset IDs to local exampl
 - The controller validates the input again, including any selected version. The review digest binds the config, generator revision, preset content and pinned server file. Change the map or version and repeat the review. Runtime observations like free RAM stay outside this identity.
 - Keep the [original examples](server-types.md) unchanged. Do not add a format marker to a legacy map. [Plan v1](plan-format.md) and controller jobs have separate schemas and no deployment rights. Use `deploy` for format 2. Standalone `generate` remains for original flat maps.
 
+## Private trials
+
+The catalog labels implemented format 2 maps as `trial`. A dry run validates a design. It does not claim a successful boot, playable course or public release. Keep `play_border` out of a candidate unless its boundary can be applied and observed. For a new private trial start with one example, change its options and repeat the same preview after any changes.
+
+| Preset | Geometry and options |
+| --- | --- |
+| [Community farm](../examples/farmstead.json) | One or more isolated plots. Set `beds_per_side` from 2 to 6. The soil and channels mark beds for players. |
+| [Harbor](../examples/harbor.json) | At least 320 by 224, either orientation. A market, two crossings and 2 to 5 piers, each 12 to 48 blocks long. |
+| [Three districts](../examples/three_centers.json) | Name each center, choose its radius and house count, and connect all centers with links. Roads can be 3, 5 or 7 blocks wide. Maximum 640 houses across all districts. |
+| [Terrace village](../examples/hillside.json) | 2 to 5 levels with 2 to 10 houses each. The stair rises 2 to 6 blocks between roads. |
+| [Unbuilt wilderness](../examples/wild_no_structures.json) | Normal Vanilla terrain with structure generation disabled. Choose survival difficulty. No offline terrain edits. |
+
+For trial maps the operator must explicitly choose `--private-trial` in addition to the matching approval digest and EULA option. Use a fresh operator home and a private terminal. For example, **only the operator** can run the second line with the actual digest after reviewing the first.
+
+```sh
+python -B -m mcagent deploy examples/harbor.json --dry-run
+python -B -m mcagent deploy examples/harbor.json --private-trial --approve CITY_SHA256 --accept-eula
+```
+
+Review `blockers`, markers and `walk_samples` first. The path checks measure floor support and headroom at sampled footsteps. Independently observe spawn, entrances, stairs and water after loading. Treat any unconfirmed observation as a hold on admission. Keep a backup with matching preset, generation revision, settings and digest. The empty flat baseline cannot replace a generated trial map.
+
 ## Footprints
 
 The [farmstead](../examples/farmstead.json) uses a 51 by 51 block field east of the protected center. Its four beds, solid rim and irrigation channels fit within 2,601 columns. Sixteen chunks touch this field. The other 1,495 columns must stay intact. A protected chunk is excluded in full. Move a required site instead of clipping it against protected land.
