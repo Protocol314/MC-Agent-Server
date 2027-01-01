@@ -1,0 +1,12 @@
+{
+  "operations_format": 1,
+  "review_only": true,
+  "scenario": "capture",
+  "revision": 1,
+  "minecraft_version": "26.4.1",
+  "parameters": {
+    "teams": 2,
+    "team_size": 4,
+    "minutes": 15
+  }
+}

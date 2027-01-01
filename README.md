@@ -16,6 +16,8 @@
 
 Run `python -B -m mcagent catalog` to list the local presets and `python -B -m mcagent catalog farmstead` to print one template. The [format 2 guide](docs/map-presets.md) explains which designs can be staged. Earlier maps keep their original approval digests.
 
+The [map editor](https://protocol314.github.io/MC-Agent-Server/?lang=en#example) offers **4 managed maps and 8 private trials**. The [operations planner](https://protocol314.github.io/MC-Agent-Server/?lang=en#scenarios) adds **24 review-only designs** including islands, seasonal farms, arenas and linked worlds. [Rehearse one offline](#rehearse-server-operations) before choosing an integration.
+
 | Server | Example | What you can check offline |
 | --- | --- | --- |
 | City | [River city](examples/city.json) | Preview a 1,024 × 1,024 map with roads, housing, a market and a castle. |
@@ -145,6 +147,19 @@ Use `my-city.json` in **both** the preview and deploy commands. Check for skippe
 | `protected_chunks` | Boxes `[x0, z0, x1, z1]` in chunks. Include the start and exclude the end. Keep the [quest route](docs/server-types.md#play-the-quest) clear. |
 
 Omit `size`, `features` and `protected_chunks` for survival. Use `deploy` directly for both survival and quest so the installer sets up the correct world and game mode.
+
+## Rehearse server operations
+
+Save a design from the [operations planner](https://protocol314.github.io/MC-Agent-Server/?lang=en#scenarios) or start with a sample.
+
+```sh
+python -B -m mcagent designs
+python -B -m mcagent design-check examples/designs/build_hub.review.json
+python -B -m mcagent ops-rehearse examples/designs/build_hub.review.json
+python -B -m mcagent ops-rehearse examples/designs/capture.review.json
+```
+
+The rehearsal uses synthetic events and in-memory storage. Check plot access, team balance, award replay, failed transfers and resource recovery without launching a game. The [private journal guide](docs/operations.md) covers operator-reviewed records and matching a modpack probe to the exact installed files. Local records cannot modify server permissions, issue rewards, switch worlds or admit players. Operations designs are excluded from `deploy`.
 
 ## Operate the server
 

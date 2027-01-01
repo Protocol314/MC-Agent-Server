@@ -20,6 +20,7 @@ def template(name):
 
 
 def listing():
+    from .opsdesign import CARDS
     checks = load_plan(ROOT / "examples" / "catalog-checks.json")
     require(checks.keys() == PRESETS.keys(), "missing preset checks")
     bounded = {digest(template(k)) for k, v in checks.items() if v["probe_xz"] is not None}
@@ -27,7 +28,8 @@ def listing():
               for stage in ("managed", "trial")}
     counts = {"surface_templates": len(bounded), "goals": len({c["goal"] for c in checks.values()}),
               "survival_difficulties": len(SCHEMA["properties"]["difficulty"]["enum"]),
-              "static_combinations": stages, "bundled_runtime_observations": 0}
+              "static_combinations": stages, "bundled_runtime_observations": 0,
+              "operations_designs": len(CARDS), "candidates": len(PRESETS) + len(CARDS)}
     return {"presets": PRESETS, "versions": {v: p.java for v, p in RELEASES.items()},
             "dimension_borders": [v for v, p in RELEASES.items() if p.has_dimension_borders],
             "checks": checks, "counts": counts}

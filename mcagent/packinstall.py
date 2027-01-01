@@ -4,6 +4,7 @@ import io
 import os
 import shutil
 import tempfile
+import time
 import zipfile
 import zlib
 from pathlib import Path
@@ -68,6 +69,26 @@ def _populate(stage, bundle, provider, downloads, overrides):
             require(output.tell() == entry.file_size, "incomplete pack override")
 
 
+def _publish_stage(stage, destination, receipt, loader, files):
+    """Retry only a Windows sharing failure on the final same-volume rename."""
+    for delay in (0, 0.05, 0.15, 0.4):
+        if delay:
+            time.sleep(delay)
+            packruntime._regular(stage, directory=True)
+            marker = stage / packruntime.RECEIPT
+            require(packruntime._regular(marker) == len(receipt) and marker.read_bytes() == receipt,
+                    "staged receipt changed during publication")
+            packruntime.inventory(stage, loader, files)
+        require(_destination(destination) == destination, "destination changed during publication")
+        try:
+            stage.rename(destination)
+            return
+        except PermissionError as exc:
+            if (getattr(exc, "winerror", None) not in (5, 32, 33) or delay == 0.4
+                    or os.path.lexists(destination) or not stage.is_dir()):
+                raise
+
+
 def _publish(bundle, destination, report, target, downloads, projects, overrides):
     _resolve(projects, downloads)
     # CurseForge paths are known only after the official file lookup.
@@ -110,14 +131,14 @@ def _publish(bundle, destination, report, target, downloads, projects, overrides
                 child.rename(stage / child.name)
             report.update(runtime=runtime, loader_installed=True, java_installed=True)
         # A receipt binds the actual contents, including overrides and API-resolved files.
-        files, _ = packruntime.inventory(stage, report.get("runtime_plan", {}).get("loader"))
+        loader = report.get("runtime_plan", {}).get("loader")
+        files, _ = packruntime.inventory(stage, loader)
         report.update(installed=True, file_count=len(files))
         receipt = (encode({**report, "files": files}) + "\n").encode("ascii")
         require(len(receipt) <= packruntime.MAX_RECEIPT, "oversized pack installation receipt")
         (stage / "mcagent-pack.json").write_bytes(receipt)
         report["installation_sha256"] = hashlib.sha256(receipt).hexdigest()
-        _destination(destination)
-        stage.rename(destination)
+        _publish_stage(stage, destination, receipt, loader, files)
     return report
 
 

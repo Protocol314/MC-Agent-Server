@@ -42,6 +42,31 @@ class CatalogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             catalog.template("../examples/live/plan")
 
+    def test_all_map_and_release_pairs_through_the_dry_run_cli(self):
+        digests = set()
+        with (patch.object(runtime, "managed_home", return_value=self.tmp),
+              patch.object(runtime, "capacity", return_value={"disk_free_mb": 16384, "available_mb": 8192}),
+              patch.object(installer, "java_source", return_value="fixture"),
+              patch("mcagent.server.check_ports"), patch.object(runtime, "install", side_effect=AssertionError),
+              patch.object(runtime, "locked", side_effect=AssertionError)):
+            for name, meta in catalog.PRESETS.items():
+                spec = catalog.template(name)
+                path = str(ROOT / "examples" / f"{name}.json")
+                for version, profile in RELEASES.items():
+                    with self.subTest(name=name, version=version):
+                        result = self.output("deploy", path, "--dry-run", "--version", version)
+                        self.assertTrue(result["dry_run"])
+                        self.assertEqual((result["version"], result["java"], result["blockers"]),
+                                         (version, profile.java, []))
+                        approval = catalog.approval(dict(spec, minecraft_version=version))
+                        self.assertEqual(approval, result["city_sha256"])
+                        digests.add(approval)
+                        if meta["stage"] == "trial":
+                            self.assertTrue(result["requires_private_trial"])
+                            self.assertFalse(result["runtime_observed"])
+        self.assertEqual(len(digests), len(catalog.PRESETS) * len(RELEASES))
+        self.assertEqual(list(self.tmp.iterdir()), [])
+
     def test_negative_examples_are_rejected_or_blocked(self):
         data = catalog.listing()
         self.assertEqual(data["counts"]["static_combinations"], {"managed": 108, "trial": 216})

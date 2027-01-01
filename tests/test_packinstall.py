@@ -63,6 +63,56 @@ class PackInstallTests(unittest.TestCase):
             self.assertEqual(main(list(map(str, args))), status, err.getvalue())
         return json.loads(out.getvalue()) if out.getvalue() else None
 
+    def test_transient_windows_share_violation_retries_only_the_final_rename(self):
+        self.archive(("overrides/mods/library.jar", jar("library")))
+        approval = self.preview()["pack_sha256"]
+        self.http.side_effect = [io.BytesIO(self.mod)]
+        original = Path.rename
+        attempts = []
+
+        def rename(stage, dest):
+            attempts.append((stage, dest))
+            if len(attempts) == 1:
+                error = PermissionError()
+                error.winerror = 5
+                raise error
+            return original(stage, dest)
+
+        with patch.object(Path, "rename", rename), patch.object(packinstall.time, "sleep") as delay:
+            result = self.preview(approve=approval)
+        self.assertEqual(attempts, [attempts[0]] * 2)
+        delay.assert_called_once()
+        self.assertEqual(self.http.call_count, 1)
+        self.assertEqual(result["installation_sha256"],
+                         hashlib.sha256((self.dest / "mcagent-pack.json").read_bytes()).hexdigest())
+
+    def test_publish_retry_stops_on_collision_changed_input_or_permanent_denial(self):
+        for scenario in ("collision", "modified", "denied", "repeated"):
+            with self.subTest(scenario=scenario):
+                stage, dest = self.root / ("stage-" + scenario), self.root / scenario
+                (stage / "mods").mkdir(parents=True)
+                path = stage / "mods" / "test.jar"
+                path.write_bytes(self.mod)
+                files, _ = packinstall.packruntime.inventory(stage, None)
+                (stage / "mcagent-pack.json").write_bytes(b"receipt")
+                error = PermissionError()
+                if scenario != "denied":
+                    error.winerror = 32
+
+                def change(_):
+                    if scenario == "collision":
+                        dest.mkdir()
+                    if scenario == "modified":
+                        path.write_bytes(b"changed")
+
+                with patch.object(Path, "rename", side_effect=error) as move, \
+                     patch.object(packinstall.time, "sleep", side_effect=change), \
+                     self.assertRaises((ValueError, PermissionError)):
+                    packinstall._publish_stage(stage, dest, b"receipt", None, files)
+                self.assertEqual(move.call_count, 4 if scenario == "repeated" else 1)
+                self.assertTrue(stage.is_dir())
+                self.assertEqual(dest.exists(), scenario == "collision")
+
     def test_preview_and_install_modrinth_then_check_both_cli_modes(self):
         self.index["files"].extend((item("mods/client.jar", b"unused", "unsupported"),
                                     item("mods/optional.jar", b"unused", "optional")))

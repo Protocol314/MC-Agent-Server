@@ -10,6 +10,8 @@ python -B -m mcagent deploy examples/farmstead.json --dry-run
 
 The [registry](../examples/catalog.json) maps trusted preset IDs to local example files. `managed` identifies the four original deployment paths. `design` permits offline review only. A successful dry run can still list blockers. No map setting, validation result or catalog entry grants operator privileges.
 
+For plots, islands, expeditions, resource rotation or competitive play, use the separate [operations design format](operations.md). Its 24 scenarios stay out of this deployment registry. Use `design-check` and `ops-rehearse` for those files.
+
 ## Contract
 
 - The [format 2 schema](../schemas/deployment-v2.schema.json) requires an exact supported Minecraft version, a preset and revision, a signed 64-bit seed and an integer backup interval of 1 to 168 hours. The UTF-8 input must be smaller than 64 KiB. Duplicate keys, fractional numbers and unknown fields are rejected.

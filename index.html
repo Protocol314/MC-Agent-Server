@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MC Agent Server v1.0.0 | Build a Minecraft Java server with Codex</title>
 <meta name="description" content="Choose a Minecraft Java version, preview a city, village, survival or quest server and deploy it privately with Codex.">
@@ -499,6 +501,43 @@ html[lang=ko] .hero p{max-width:460px}
   .map-view-status{font-size:12px;padding:8px}
   #example-json{max-height:390px}
 }
+.ops-jump,#ops-load,#ops-reset,.ops-back{color:var(--green);font-size:14px;font-weight:600}
+.ops-jump{display:inline-block;margin-top:14px}
+.ops-back{margin-top:22px}
+.ops-intro{color:var(--muted);margin:12px 0 22px;text-wrap:pretty}
+.ops-grid{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);gap:22px 4%;align-items:start}
+.ops-options,.ops-review{min-width:0;background:#171f1a;border:1px solid #425145;padding:20px;box-shadow:0 3px #080908}
+.ops-review{background:#101512;border-color:#36453a}
+#ops-choice{width:100%;min-width:0;height:44px;border:1px solid #586b5e;background:#0c100e;color:var(--white);font:inherit;font-weight:600;padding:0 10px}
+#ops-fields{row-gap:0}
+#ops-fields small{font-size:12px;color:var(--muted)}
+#ops-fields input[aria-invalid=true]+small,#ops-error{color:#ffb59d}
+#ops-error{font-size:14px;margin-top:12px}
+.ops-buttons,#ops-save{display:flex;align-items:center;gap:8px}
+.ops-buttons{margin-top:18px;justify-content:space-between}
+#ops-save{color:#14210e;background:var(--green);box-shadow:inset 0 3px #bcfa93,inset 0 -4px #569830;font-size:14px;font-weight:700;padding:10px 14px}
+#ops-save:enabled:hover{background:#b4f385}
+#ops-save:disabled{opacity:.48;cursor:not-allowed}
+#ops-save svg{width:16px;height:16px}
+#ops-name{font-size:23px;line-height:1.3}
+.ops-review strong{font-size:13px;color:#ffd783;background:#382d1d;padding:4px 9px}
+#ops-scope{margin:10px 0;color:var(--green);font-weight:600;font-size:15px}
+#ops-check{margin:14px 0;line-height:1.6;text-wrap:pretty}
+#ops-features{display:flex;gap:6px;flex-wrap:wrap}
+#ops-features li{background:#243328;border:1px solid #394b3b;padding:4px 9px;font-size:13px;color:#d6eaca}
+.ops-hold{font-size:14px;color:var(--muted);margin-top:14px;text-wrap:pretty}
+#ops-command{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#090e0b;border-left:3px solid #70b549;color:#b2e695;margin:15px 0;padding:12px;font:14px/1.5 Consolas,monospace}
+#ops-output summary{cursor:pointer;color:var(--green);font-size:14px;overflow-wrap:anywhere}
+#ops-output pre{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Consolas,monospace}
+@media(max-width:880px){.ops-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){
+  #ops-fields{grid-template-columns:minmax(0,1fr)}
+  #ops-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #ops-filters button{padding:8px 2px;overflow-wrap:anywhere}
+  .ops-options,.ops-review{padding:14px}
+  #ops-name{font-size:19px}
+  .ops-intro,#ops-check{font-size:14px}
+}
 </style>
 </head>
 <body id="overview">
@@ -800,6 +839,7 @@ python -B -m mcagent daemon status</code></pre>
             <small data-ko="기동 관측은 포함되지 않습니다. 조합 수는 예제별 버전 설정을 센 값입니다.">Counts cover preset and version pairs. Boot observations are separate.</small>
           </details>
           <p id="import-error" role="alert" hidden></p>
+          <a class="ops-jump" href="#scenarios" data-ko="필지·경기 등 운영 설계 24개 보기 ↓">Explore 24 operational designs ↓</a>
         </div>
         <p id="preset-description" hidden></p>
         <div aria-live="polite">
@@ -1047,6 +1087,63 @@ python -B -m mcagent daemon status</code></pre>
       </div>
     </div>
   </section>
+  <section id="scenarios" hidden>
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-ko="서버 운영 설계">Plan server operations</h2>
+        <a class="link" href="https://github.com/Protocol314/MC-Agent-Server/blob/main/docs/operations.md"><span data-ko="운영 절차 보기">Operations guide</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <p class="ops-intro" data-ko="24개 시나리오의 규모와 운영 규칙을 비교하세요. 저장한 설계는 게임을 켜지 않고 모의 실행할 수 있습니다.">Compare 24 scenarios and rehearse a saved design locally without running Minecraft.</p>
+      <div class="ops-grid">
+        <div class="ops-options">
+          <div class="preset-caption">
+            <label for="ops-choice" data-ko="운영 시나리오">Scenario</label>
+            <input type="file" id="ops-import" accept=".json,application/json" hidden>
+            <button type="button" id="ops-load" data-ko="설계 불러오기">Import design</button>
+          </div>
+          <div id="ops-filters" class="preset-filter" role="group">
+            <button type="button" data-group="all" data-ko="전체">All</button>
+            <button type="button" data-group="life" data-ko="생활">Living</button>
+            <button type="button" data-group="build" data-ko="건축">Building</button>
+            <button type="button" data-group="explore" data-ko="탐험">Exploration</button>
+            <button type="button" data-group="contest" data-ko="경쟁">Competition</button>
+            <button type="button" data-group="network" data-ko="복합">Network</button>
+          </div>
+          <select id="ops-choice"></select>
+          <div class="field-pair" id="ops-fields">
+            <div class="map-field">
+              <label for="ops-version" data-ko="목표 게임 버전">Target release</label>
+              <select id="ops-version"></select>
+              <small id="ops-java"></small>
+            </div>
+          </div>
+          <div class="ops-buttons">
+            <button id="ops-save" type="button"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4"/></svg><span data-ko="설계 JSON 저장">Save design JSON</span></button>
+            <button id="ops-reset" type="button" data-ko="초기화">Reset</button>
+          </div>
+          <p id="ops-error" role="alert" hidden></p>
+        </div>
+        <div class="ops-review" aria-live="polite">
+          <div class="preset-caption">
+            <h3 id="ops-name"></h3>
+            <strong data-ko="설계 전용 · 배포 불가">Design only · No deployment</strong>
+          </div>
+          <p id="ops-scope"></p>
+          <p id="ops-check"></p>
+          <ul id="ops-features"></ul>
+          <p class="ops-hold" data-ko="연동 환경에서 기동·플레이·복구를 확인해야 합니다. 모의 실행은 서버 권한이나 아이템을 변경하지 않습니다.">Boot, play and recovery need separate integration tests. Rehearsal leaves server access and items untouched.</p>
+          <div id="ops-output">
+            <code id="ops-command"></code>
+            <details>
+              <summary id="ops-file"></summary>
+              <pre><code id="ops-json"></code></pre>
+            </details>
+          </div>
+        </div>
+      </div>
+      <a class="link ops-back" href="#example" data-ko="맵 예제 12개로 돌아가기 ↑">Back to 12 map presets ↑</a>
+    </div>
+  </section>
   <section id="agents">
     <div class="wrap">
       <div class="section-head">
@@ -1079,96 +1176,7 @@ python -B -m mcagent daemon status</code></pre>
 <script src="assets/map-layout.js"></script>
 <script src="assets/map-preview.js"></script>
 <script src="assets/map-editor.js"></script>
-<script>
-const language = document.querySelector('.language');
-const docs = document.querySelector('.docs');
-const packGuide = document.querySelector('.pack-guide');
-const englishPackGuide = packGuide.href;
-const versionGuide = document.querySelector('.version-guide');
-const englishVersionGuide = versionGuide.href;
-const flow = document.querySelector('.flow');
-const lever = flow.querySelector('button');
-const labels = [...document.querySelectorAll('[data-ko]')];
-for (const label of labels) label.dataset.en = label.textContent;
-function setLanguage(lang) {
-  const ko = lang === 'ko';
-  document.documentElement.lang = lang;
-  for (const label of labels) label.textContent = label.dataset[lang];
-  for (const choice of language.querySelectorAll('span')) choice.classList.toggle('chosen', choice.lang === lang);
-  language.ariaLabel = ko ? 'Switch to English' : '한국어로 전환';
-  lever.ariaLabel = ko ? '레드스톤 레버' : 'Redstone lever';
-  docs.href = 'https://github.com/Protocol314/MC-Agent-Server' + (ko ? '/blob/main/docs/quickstart-ko.md' : '#quick-start');
-  packGuide.href = ko ? docs.href + '#모드팩-자동-설치와-호환성-검사' : englishPackGuide;
-  versionGuide.href = ko ? docs.href + '#버전-선택' : englishVersionGuide;
-}
-const initialLanguage = new URLSearchParams(location.search).get('lang');
-if (initialLanguage === 'ko' || (!initialLanguage && navigator.language.startsWith('ko'))) setLanguage('ko');
-language.onclick = () => {
-  setLanguage(document.documentElement.lang === 'ko' ? 'en' : 'ko');
-  mapEditor.translate();
-};
-const example = document.getElementById('example');
-const editor = example.querySelector('.map-editor');
-for (const panel of document.querySelectorAll('.console')) {
-  const button = document.createElement('button');
-  button.className = 'copy';
-  button.append(document.getElementById('copy-label').content.cloneNode(true));
-  const label = button.querySelector('span');
-  label.dataset.en = 'Copy';
-  label.dataset.ko = '복사';
-  label.textContent = label.dataset[document.documentElement.lang];
-  let timer;
-  const resetCopy = () => { label.textContent = label.dataset[document.documentElement.lang]; };
-  if (panel.classList.contains('config')) {
-    example.addEventListener('input', resetCopy);
-    editor.addEventListener('click', event => {
-      if (event.target.closest('button')) resetCopy();
-    });
-  }
-  button.onclick = async () => {
-    const code = panel.querySelector('pre code');
-    const text = code.textContent;
-    const ko = document.documentElement.lang === 'ko';
-    try {
-      await navigator.clipboard.writeText(text);
-      if (text !== code.textContent) return;
-      label.textContent = ko ? '복사됨' : 'Copied';
-    } catch {
-      if (text !== code.textContent) return;
-      const range = document.createRange();
-      range.selectNodeContents(code);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      label.textContent = ko ? '직접 복사' : 'Copy manually';
-    }
-    clearTimeout(timer);
-    timer = setTimeout(resetCopy, 1800);
-  };
-  panel.querySelector('.console-head').append(button);
-  labels.push(label);
-}
-const mapEditor = MCMapEditor(example);
-function replay() {
-  lever.setAttribute('aria-pressed', 'true');
-  flow.classList.remove('running','off');
-  void flow.offsetWidth;
-  flow.classList.add('running');
-}
-lever.onclick = () => {
-  if (flow.classList.contains('off')) return replay();
-  flow.classList.remove('running');
-  flow.classList.add('off');
-  lever.setAttribute('aria-pressed', 'false');
-};
-document.querySelector('.replay').onclick = replay;
-flow.lastElementChild.querySelector('.item').onanimationend = () => flow.classList.remove('running');
-const links = document.querySelectorAll('nav a');
-function syncNav() {
-  for (const link of links) link.classList.toggle('active', link.hash === (location.hash || '#overview'));
-}
-window.addEventListener('hashchange', syncNav);
-syncNav();
-</script>
+<script src="assets/operation-plans.js"></script>
+<script src="assets/site.js"></script>
 </body>
 </html>

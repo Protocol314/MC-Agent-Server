@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mcagent import catalog, capacity
+from mcagent import catalog, capacity, opsdesign
 from mcagent.world import generator, space
 from mcagent.world.layout import compile_layout
 from mcagent.world.structures import BLOCKS
@@ -50,6 +50,37 @@ process.stdout.write(JSON.stringify(results));
 
 
 class Editor(unittest.TestCase):
+    def test_operations_json_matches_every_design_and_version(self):
+        if not NODE:
+            self.skipTest("Node.js is needed for the local editor")
+        program = r"""
+for (const file of ['map-catalog','map-model','operation-plans']) require('./assets/'+file+'.js');
+const {cards}=MCMapCatalog.operations;
+const samples=[];
+for (const name of Object.keys(cards)) {
+  const spec=MCOperations.design(name);
+  samples.push(spec);
+  for (const version of Object.keys(MCMapCatalog.versions)) {
+    const draft={...spec,minecraft_version:version};
+    if (!MCOperations.valid(MCMapModel.parse(JSON.stringify(draft)))) throw Error(name+version);
+    try {MCMapModel.read(JSON.stringify(draft));throw Error('accepted design as map');}
+    catch(e) {if(e.message==='accepted design as map') throw e;}
+  }
+  for (const [field,[lo,,hi]] of Object.entries(cards[name].controls)){
+    for(const value of [lo-1,hi+1,true,'1',null,1.5]){
+      if(MCOperations.valid({...spec,parameters:{...spec.parameters,[field]:value}})) throw Error(name+field);
+    }
+  }
+  for (const extra of [{admin:true},{review_only:false},{scenario:'constructor'},{revision:true},{parameters:[]}]){
+    if(MCOperations.valid({...spec,...extra})) throw Error(name);
+  }
+}
+process.stdout.write(JSON.stringify(samples));
+"""
+        out = subprocess.run([NODE, "-e", program], capture_output=True, encoding="utf-8", cwd=ROOT, timeout=60)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout), [opsdesign.design(k) for k in opsdesign.CARDS])
+
     def test_catalog_is_current(self):
         self.assertEqual((ROOT / "assets/map-catalog.js").read_text(encoding="utf-8"), javascript())
         for name, evidence in catalog.listing()["checks"].items():

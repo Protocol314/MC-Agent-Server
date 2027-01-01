@@ -64,6 +64,10 @@ The test rechecks the temporary copy, writes EULA acceptance there and starts th
 
 `runtime_verified: true` covers this startup and shutdown only. Test client connections, gameplay, later world generation and restarts separately. The temporary files are removed after the test. The installation remains stopped and has no saved EULA acceptance. Configure any persistent server and review its EULA separately.
 
+For a [private operations design](operations.md#evidence-per-combination), keep a local JSON copy of the exact verification result. Run `python -B -m mcagent ops-pack ../modded-server PROBE.json` to compare the installation and probe without launching another JVM. The result binds one loader, Java build and content fingerprint. Rehearsals cannot promote a pack into the managed map registry.
+
+If Windows temporarily locks the final installation directory, the installer retries only the last same-volume rename up to three times. It rechecks the receipt, file hashes and new destination, and stops on any change. Downloads and installers are never retried by this step.
+
 ## Diagnose an existing server offline
 
 ```sh

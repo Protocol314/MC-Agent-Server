@@ -7,7 +7,7 @@ from pathlib import Path
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from mcagent import capacity, catalog, profiles
+from mcagent import capacity, catalog, opsdesign, profiles
 from mcagent.versions import LEGACY
 from mcagent.world import generator, space, structures
 from tools.check_plan import ROOT
@@ -32,6 +32,7 @@ def catalog_data():
         "limits": {"side":space.MAX_SIDE, "chunks":space.MAX_CHUNKS,
                    "sectors":capacity.SECTORS, "reserve":capacity.DISK_FLOOR},
         "shapes": shapes, "blocks": list(structures.BLOCKS),
+        "operations": opsdesign.listing(),
     }
 
 

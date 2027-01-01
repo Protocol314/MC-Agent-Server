@@ -32,7 +32,7 @@ class MapPreviewTests(unittest.TestCase):
         page = (ROOT / "index.html").read_text(encoding="utf-8")
         offset = 0
         assets = ("map-random", "map-terrain", "map-space", "map-catalog", "map-model",
-                  "map-layout", "map-preview", "map-editor")
+                  "map-layout", "map-preview", "map-editor", "operation-plans", "site")
         for asset in assets:
             src = f"assets/{asset}.js"
             offset = page.index(f'<script src="{src}"></script>', offset)
@@ -41,8 +41,14 @@ class MapPreviewTests(unittest.TestCase):
             new (require("node:vm").Script)(require("node:fs").readFileSync(src,"utf8"),{filename:src});"""
         subprocess.run([NODE, "-e", syntax, *(f"assets/{a}.js" for a in assets)],
                        cwd=ROOT, timeout=60, check=True)
-        self.assertIn("MCMapEditor(example)", page[offset:])
-        self.assertIn("MCMapPreview.update(spec,current,report.map)", (ROOT / src).read_text(encoding="utf-8"))
+        site = (ROOT / src).read_text(encoding="utf-8")
+        self.assertIn("MCMapEditor(example)", site)
+        self.assertIn("MCOperations.mount", site)
+        self.assertNotIn("<script>", page)
+        self.assertIn("connect-src 'none'", page)
+        self.assertIn("script-src 'self'", page)
+        editor = (ROOT / "assets" / "map-editor.js").read_text(encoding="utf-8")
+        self.assertIn("MCMapPreview.update(spec,current,report.map)", editor)
 
     def compare(self, spec, chunks, landmarks=None):
         chunks = list(chunks)

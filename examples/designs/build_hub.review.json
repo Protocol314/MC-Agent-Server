@@ -1,0 +1,12 @@
+{
+  "operations_format": 1,
+  "review_only": true,
+  "scenario": "build_hub",
+  "revision": 1,
+  "minecraft_version": "26.4.1",
+  "parameters": {
+    "worlds": 3,
+    "channels": 3,
+    "days": 14
+  }
+}

@@ -55,6 +55,8 @@ The [medieval city brief](../examples/sample-city-config.json) describes a large
 
 ## Profiles with resets or progression
 
+The [operations planner](operations.md) has 24 review-only scenarios. Try `python -B -m mcagent ops-rehearse examples/designs/build_hub.review.json` for a transfer failure and recovery, or use [symmetric capture](../examples/designs/capture.review.json) for a multiplayer round. These simulations require no game, credentials or private state.
+
 For a resource reset, identify the exact dimension, exclude persistent bases, freeze cross-world transfers and capture player locations before cutover. Reconcile inventories and return points before reopening. If data ownership is unclear, leave the reset blocked.
 
 For an adventure event, give each reward a stable event and recipient key. Include a safe return route and an expiry policy for temporary entities. Confirm that disabling the event leaves required paths and inventories usable.

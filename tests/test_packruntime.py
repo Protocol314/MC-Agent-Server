@@ -191,6 +191,26 @@ class PackRuntimeTests(unittest.TestCase):
                 packruntime.verify_pack(self.dest, approve=preview["verify_sha256"], accept_eula=True, **kwargs)
         self.probe.assert_not_called()
 
+    def test_offline_operations_probe_import_requires_bound_installation_and_clean_exit(self):
+        self.install()
+        report = dict(packruntime.verify_pack(self.dest), dry_run=False, runtime_verified=True,
+                      done=True, listener_verified=True, stop_requested=True, exit_code=0)
+        path = self.root / "report.json"
+        path.write_text(json.dumps(report), encoding="utf-8")
+        witness = self.cli("ops-pack", self.dest, path)
+        self.assertEqual(witness["content_sha256"], report["installation_sha256"])
+        self.assertEqual(witness["java_version"], installer.TEMURIN[report["java"]])
+        self.assertNotIn("directory", witness)
+        for bad in ({"blockers": ["mixin"]}, {"dry_run": True}, {"exit_code": 1}, {"done": False},
+                    {"stop_requested": False}, {"listener_verified": False}, {"runtime_verified": False},
+                    {"loader_version": "0.0.1"}, {"port": 25000}, {"installation_sha256": "a"*64}):
+            path.write_text(json.dumps({**report, **bad}), encoding="utf-8")
+            self.cli("ops-pack", self.dest, path, status=1)
+        path.write_text(json.dumps(report), encoding="utf-8")
+        (self.dest / "mods" / "example.jar").write_bytes(b"modified")
+        self.cli("ops-pack", self.dest, path, status=1)
+        self.probe.assert_not_called()
+
     def test_reject_changed_tree_or_receipt_before_probe(self):
         self.install()
         digest = packruntime.verify_pack(self.dest)["verify_sha256"]

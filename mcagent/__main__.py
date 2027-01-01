@@ -41,6 +41,28 @@ def arguments(argv):
     command("demo", "Rehearse the two-post example offline")
     catalog = command("catalog", "List local map presets or print the exact JSON for a preset")
     catalog.add_argument("preset", nargs="?", help="preset ID from the catalog")
+    designs = command("designs", "List review-only scenarios or export a design")
+    designs.add_argument("scenario", nargs="?")
+    design = command("design-check", "Check a non-deployable operations design offline")
+    design.add_argument("path", type=Path)
+    rehearse_ops = command("ops-rehearse", "Exercise a design with synthetic events in memory")
+    rehearse_ops.add_argument("path", type=Path)
+    record = command("ops", "Review or record one event in a private local board, without game access")
+    record.add_argument("board")
+    record.add_argument("path", type=Path)
+    mode = record.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--approve", metavar="OPS_SHA256")
+    record.add_argument("--pack", type=Path, help="matching private installation for modpack boot evidence")
+    record.add_argument("--probe", type=Path, help="matching private verification report")
+    board = command("ops-status", "Read a private operations board or check plot access")
+    board.add_argument("board")
+    view = board.add_mutually_exclusive_group()
+    view.add_argument("--access", nargs=2, metavar=("PLOT", "SLOT"))
+    view.add_argument("--previous", action="store_true", help="read the preceding snapshot for reconciliation")
+    proof = command("ops-pack", "Check a saved pack probe against a local installation, without launching it")
+    proof.add_argument("folder", type=Path)
+    proof.add_argument("report", type=Path)
     pack = command("modpack", "Read Minecraft and loader versions from a local modpack manifest offline")
     pack.add_argument("path", type=Path, help="CurseForge ZIP, Modrinth .mrpack or extracted manifest JSON")
     setup = command("modpack-install", "Preview or install server mods and overrides into a new directory")
@@ -255,7 +277,30 @@ def _pack_command(args):
     return 2 if result["blockers"] else 0
 
 
+def _operations_command(args):
+    from . import operations, opsdesign, opsmatrix
+    if args.action == "designs":
+        result = opsdesign.listing() if args.scenario is None else opsdesign.design(args.scenario)
+    elif args.action == "design-check":
+        result = opsdesign.review(opsdesign.read_input(args.path))
+    elif args.action == "ops-rehearse":
+        from .opsdemo import exercise
+        result = exercise(opsdesign.read_input(args.path))
+    elif args.action == "ops-pack":
+        result = opsmatrix.pack_witness(args.folder, args.report)
+    elif args.action == "ops-status":
+        result = operations.local(args.board, access=args.access, previous=args.previous)
+    else:
+        require(bool(args.probe) == bool(args.pack), "provide both --pack and --probe")
+        witness = opsmatrix.pack_witness(args.pack, args.probe) if args.pack else None
+        result = operations.local(args.board, opsdesign.read_input(args.path),
+                                  approve=args.approve, witness=witness)
+    print(encode(result))
+
+
 def run(args):
+    if args.action in ("designs", "design-check", "ops-rehearse", "ops", "ops-status", "ops-pack"):
+        return _operations_command(args)
     if args.action == "catalog":
         from .catalog import listing, template
         print(encode(listing() if args.preset is None else template(args.preset)))
@@ -372,7 +417,9 @@ def main(argv=None):
             print("data remove storage mcagent:control ticket", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
-        if args.action.startswith("modpack"):
+        if args.action.startswith("ops"):
+            print("Interrupted. Inspect ops-status before submitting another event.", file=sys.stderr)
+        elif args.action.startswith("modpack"):
             print("Interrupted. Inspect the destination before retrying.", file=sys.stderr)
         else:
             print("Interrupted. Check status and revoke any active server ticket.", file=sys.stderr)

@@ -7,7 +7,7 @@ from pathlib import Path
 import statistics
 import tempfile
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -85,7 +85,7 @@ def check_views(page):
             require(json.loads(path.read_text(encoding="utf-8")) == expected, "changed download")
             page.click(".reset-map")
             page.set_input_files("#map-import", path)
-            page.wait_for_function("document.querySelector('#map-seed').value==='-9223372036854775808'")
+            expect(page.locator("#map-seed")).to_have_value("-9223372036854775808", timeout=15000)
             ready()
             require(displayed() == expected, name)
             require(("--private-trial" in page.locator(".deploy-command").text_content())
@@ -147,6 +147,60 @@ def check_views(page):
     print("Errors, keyboard, districts and cancellation OK",flush=True)
 
 
+def check_operations(page):
+    panel = page.locator("#scenarios")
+    panel.scroll_into_view_if_needed()
+    previous = page.locator("#example-json code").text_content()
+    cards = page.evaluate("MCMapCatalog.operations.cards")
+    require(len(cards) == 24, "expected 24 review-only scenarios")
+    for width in (320, 768, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        for lang in ("ko", "en"):
+            if page.locator("html").get_attribute("lang") != lang:
+                page.locator(".language").click()
+            for group in ("contest", "network", "life", "build", "explore", "all"):
+                page.locator(f"#ops-filters button[data-group={group}]").press("Enter")
+                ids = page.locator("#ops-choice option").evaluate_all("opts=>opts.map(o=>o.value)")
+                require(ids == [k for k,v in cards.items() if group in ("all",v["group"])], group)
+                require(page.evaluate("document.documentElement.scrollWidth") <= width, (group, lang, width))
+            print("Scenarios viewport", width, lang, "OK", flush=True)
+
+    def spec():
+        return json.loads(page.locator("#ops-json").text_content())
+
+    with tempfile.TemporaryDirectory() as directory:
+        for key, card in cards.items():
+            page.select_option("#ops-choice",key)
+            page.select_option("#ops-version","1.20.1")
+            field = next(iter(card["controls"]))
+            page.fill("#ops-param-"+field,str(card["controls"][field][2]))
+            expected = spec()
+            require(expected["review_only"] and expected["scenario"]==key and
+                    expected["minecraft_version"] == "1.20.1" and
+                    expected["parameters"][field] == card["controls"][field][2], key)
+            require("ops-rehearse" in page.locator("#ops-command").text_content(), "unexpected command")
+            with page.expect_download() as result:
+                page.click("#ops-save")
+            path = Path(directory) / result.value.suggested_filename
+            require(path.name == key+".review.json", path.name)
+            result.value.save_as(path)
+            require(json.loads(path.read_text(encoding="utf-8")) == expected, "changed design")
+            page.click("#ops-reset")
+            page.set_input_files("#ops-import", path)
+            expect(page.locator("#ops-version")).to_have_value("1.20.1", timeout=15000)
+            require(spec() == expected, "import mismatch")
+    page.fill("#ops-param-"+field,"0")
+    require(page.locator("#ops-save").is_disabled() and not page.locator("#ops-json").text_content(), "stale plan")
+    page.click("#ops-reset")
+    page.set_input_files("#ops-import", {"name":"bad.json","mimeType":"application/json",
+                                        "buffer":b'{"review_only":true,"review_only":false}'})
+    page.wait_for_selector("#ops-error")
+    require(page.locator("#ops-save").is_disabled() and not page.locator("#ops-command").text_content(), "bad import")
+    page.click("#ops-reset")
+    require(page.locator("#example-json code").text_content() == previous, "map draft changed during review")
+    print("24 independent designs, local reimports and errors OK", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--samples",type=int,default=0)
@@ -157,10 +211,14 @@ def main():
         page=browser.new_page(viewport={"width":1440,"height":900},offline=True)
         errors=[]
         page.on("pageerror", lambda error:errors.append(str(error)))
+        page.on("request", lambda req: errors.append("Unexpected external request")
+                if req.url.startswith(("http:", "https:")) else None)
+        page.on("console", lambda msg: errors.append(msg.text) if "Content Security Policy" in msg.text else None)
         page.set_default_timeout(60000)
         page.goto((ROOT / "index.html").as_uri()+"?lang=ko#example")
         if not args.benchmark_only:
             check_views(page)
+            check_operations(page)
         if args.samples>=2:
             page.set_viewport_size({"width":1440,"height":900})
             print(browser.version, platform.system(),platform.release(),platform.machine(),os.cpu_count(),
@@ -172,6 +230,7 @@ def main():
                 for label,values in zip(("overview","detail"),page.evaluate(BENCH,args.samples)):
                     print(name,label,len(values),"p50",round(statistics.median(values)),
                           "p95",round(sorted(values)[(len(values)*95+99)//100-1]),"ms",flush=True)
+        require(not page.context.cookies(), "Unexpected cookie")
         require(not errors, errors)
         browser.close()
 
