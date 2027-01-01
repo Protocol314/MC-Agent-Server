@@ -52,14 +52,25 @@ def properties(state):
             "hardcore": "false", "force-gamemode": "true"}
 
 
+def preview_pack(spec, profile):
+    if "deployment_format" in spec:
+        from .world.layout import compile_layout
+        try:
+            compile_layout(spec)
+        except ValueError:
+            return {}  # Preserve layout diagnostics for a blocked dry run.
+    return questpack.files(profile, spec)
+
+
 def description(spec, profile):
     fields = identity(spec)
     if not fields:
         return {}
     result = {"server_type": fields["server_type"], "server_properties": properties(fields)}
     if fields["server_type"] == "quest":
-        files = questpack.files(profile)
-        result["quest_pack"] = {"name": PACK, "files": sorted(files), "sha256": digest(hashes(files))}
+        files = preview_pack(spec, profile)
+        if files:
+            result["quest_pack"] = {"name": PACK, "files": sorted(files), "sha256": digest(hashes(files))}
     return result
 
 
@@ -67,9 +78,9 @@ def hashes(files):
     return {key: hashlib.sha256(value).hexdigest() for key, value in files.items()}
 
 
-def stage_quest(world, profile, expected):
+def stage_quest(world, profile, expected, spec=None):
     """Only add the bundled data files to a stopped, private candidate. Resume exact writes."""
-    files = questpack.files(profile)
+    files = questpack.files(profile, spec)
     checksums = hashes(files)
     root = world / "datapacks" / PACK
     require(root.resolve() == root, "linked quest pack")

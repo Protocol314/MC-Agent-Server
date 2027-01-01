@@ -14,6 +14,8 @@
 
 **비공개 시험용**(`trial`)으로 [공동 농장 터](../examples/farmstead.json), [항구 도시](../examples/harbor.json), [세 거점 도시](../examples/three_centers.json), [산비탈 마을](../examples/hillside.json), [구조물 없는 야생](../examples/wild_no_structures.json)을 선택할 수 있습니다. `--dry-run`에서 차단 사유와 통행 검사 결과를 확인하세요. [시험 기동 절차](map-presets.md#private-trials)는 운영자 전용입니다. 새 계정의 격리된 환경에서 검토한 해시와 EULA 동의에 `--private-trial`을 추가합니다. 실제 스폰, 출입구, 물길과 복구 여부를 확인하기 전에는 플레이어를 받지 마세요.
 
+평화로움 모험 모드의 [갈림길 순례](../examples/forked_trail.json)는 필수 3곳 또는 6곳과 선택 최대 3곳, [회랑 미궁](../examples/courtyard_maze.json)은 방 7개와 분기 2개, [옥상 코스](../examples/roof_walk.json)는 표지 5곳과 계단 2곳을 갖춘 비공개 시험용 예제입니다. `python -B -m mcagent deploy examples/courtyard_maze.json --dry-run`에서 `markers`에 나온 발 좌표와 데이터팩 해시를 확인하세요. 노란 표지는 순서대로, 파란 표지는 선택해서 중앙 조명에서 몇 초간 멈춘 뒤 스폰으로 돌아옵니다. 보상, 전투 목표, 순간 이동, 파티별 공간은 없습니다. [코스 검증](map-presets.md#checking-a-course) 시 두 플레이어의 진행과 재접속, 백업 복구 후 진행 상태는 운영자가 따로 확인합니다.
+
 | 서버 유형 | 예제 | 서버 없이 확인할 내용 |
 | --- | --- | --- |
 | 도시 | [강변 도시](../examples/city.json) | 도로, 주택, 시장, 성이 있는 1,024 × 1,024 맵 미리보기 |

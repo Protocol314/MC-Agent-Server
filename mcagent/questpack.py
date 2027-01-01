@@ -1,4 +1,4 @@
-"""Render the Sun Gate quest as Vanilla advancements, without commands or rewards."""
+"""Render a course as Vanilla advancements, without commands or rewards."""
 from .job import encode, require
 from .versions import VanillaRelease, resolve
 from .world.quest import RUINS_X, WAYPOINTS
@@ -19,23 +19,23 @@ _FORMATS = {
 }
 
 
-def _visit(major, x, *, returning=False):
+def _visit(major, x, y=65, z=0, *, returning=False, after=None):
     # Allow walking off-centre and jumping. Vanilla samples location every 20 ticks.
     radius = 8 if returning else 3
     location = {
         "dimension": "minecraft:overworld",
         "position": {
             "x": {"min": x - radius, "max": x + radius},
-            "y": {"min": 65, "max": 67},
-            "z": {"min": -radius, "max": radius},
+            "y": {"min": y, "max": y + 2},
+            "z": {"min": z - radius, "max": z + radius},
         },
     }
     # 26.2 moved type-specific predicates to namespaced top-level keys.
     predicate = {"minecraft:location" if major >= 107 else "location": location}
-    if returning:
+    if returning or after:
         # The parent field only controls display. Gate the return on this player's
         # completed trail so their first spawn never counts as returning home.
-        player = {"advancements": {"mcagent:ruins": True}}
+        player = {"advancements": {"mcagent:" + (after or "ruins"): True}}
         if major >= 107:
             predicate["minecraft:type_specific/player"] = player
         else:
@@ -49,7 +49,7 @@ def _visit(major, x, *, returning=False):
     return {"trigger": "minecraft:location", "conditions": {"player": check}}
 
 
-def files(profile: VanillaRelease) -> dict[str, bytes]:
+def files(profile: VanillaRelease, spec=None) -> dict[str, bytes]:
     """Return deterministic JSON files relative to the new quest data pack root."""
     require(resolve(profile.version) == profile and profile.version in _FORMATS,
             "missing quest data pack profile")
@@ -81,6 +81,32 @@ def files(profile: VanillaRelease) -> dict[str, bytes]:
                                      if major >= 71 else
                                      "minecraft:textures/gui/advancements/backgrounds/adventure.png")
         documents[f"data/mcagent/{folder}/{name}.json"] = advancement
+
+    if spec and "deployment_format" in spec:
+        from .catalog import PRESETS
+        from .world.layout import compile_layout
+        course = compile_layout(spec).course
+        require(course and profile.version == spec["minecraft_version"], "missing or mismatched course")
+        meta = PRESETS[spec["preset"]]
+        pack["description"] = meta["name"] + " / " + meta["ko"]
+        add("guide", None, "minecraft:compass", pack["description"],
+            "Pause on gold in order. Blue is optional. / 노란 표지 순서대로 정지하세요. 파란색은 선택입니다.",
+            {"start": {"trigger": "minecraft:tick"}})
+        last = "guide"
+        for name, position in course.visits.items():
+            optional = name not in course.required
+            parent = "guide" if optional else last
+            number = name.split("_")[-1]
+            title = ("Detour / 샛길 " if optional else "Stop / 필수 ") + number
+            add(name, parent, "minecraft:blue_wool" if optional else "minecraft:yellow_wool",
+                title, f"XYZ {position} / 잠시 멈추세요.",
+                {"visit": _visit(major, *position, after=parent)})
+            if not optional:
+                last = name
+        add("return", last, "minecraft:sea_lantern", "Home / 귀환",
+            "Return to spawn (0, 0). / 출발지 (0, 0)으로 돌아오세요.",
+            {"home": _visit(major, 0, after=last, returning=True)})
+        return {path: encode(data).encode("ascii") for path, data in documents.items()}
 
     add("guide", None, "minecraft:compass", "East trail / 동쪽 길",
         "Follow the lights east (+X). / 동쪽(+X) 불빛을 따라가세요.",

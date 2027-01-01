@@ -77,6 +77,16 @@ class DeploymentProfiles(unittest.TestCase):
         args.private_trial = "deployment_format" in spec
         return deploy.deploy(self.home, spec, args)
 
+    def test_trial_generates_and_checks_the_reviewed_pack(self):
+        self.quest = catalog.template("forked_trail")
+        preview = generator.design(self.quest)
+        result = self.simulate(self.quest)
+        settings = backup.manifest(self.home, result["backup"])["settings"]
+        self.assertEqual(settings["server_type"], "quest")
+        self.assertEqual(settings["quest_pack_sha256"], preview["quest_pack"]["sha256"])
+        self.assertEqual(len(result["quest_pack"]["files"]), 12)
+        self.command.assert_any_call("datapack list enabled")
+
     def test_farm_trial_retains_preset_and_protection_on_backup(self):
         self.quest = catalog.template("farmstead")
         result = self.simulate(self.quest)

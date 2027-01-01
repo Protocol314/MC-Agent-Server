@@ -7,5 +7,8 @@
   "harbor": {"family": "city", "name": "Harbor town", "ko": "항구 도시", "stage": "trial", "revision": 1},
   "three_centers": {"family": "city", "name": "Three districts", "ko": "세 거점 도시", "stage": "trial", "revision": 1},
   "hillside": {"family": "village", "name": "Terrace village", "ko": "산비탈 마을", "stage": "trial", "revision": 1},
-  "wild_no_structures": {"family": "survival", "name": "Unbuilt wilderness", "ko": "구조물 없는 야생", "stage": "trial", "revision": 1}
+  "wild_no_structures": {"family": "survival", "name": "Unbuilt wilderness", "ko": "구조물 없는 야생", "stage": "trial", "revision": 1},
+  "forked_trail": {"family": "quest", "name": "Forked trail", "ko": "갈림길 순례", "stage": "trial", "revision": 1},
+  "courtyard_maze": {"family": "quest", "name": "Courtyard maze", "ko": "회랑 미궁", "stage": "trial", "revision": 1},
+  "roof_walk": {"family": "quest", "name": "Roof walk", "ko": "옥상 코스", "stage": "trial", "revision": 1}
 }

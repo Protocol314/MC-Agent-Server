@@ -1,0 +1,12 @@
+{
+  "deployment_format": 2,
+  "preset": "courtyard_maze",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "build_areas": [{"id":"site","origin":[-128,-128],"width":256,"depth":256}],
+  "protected_chunks": [[-1,-1,1,1]],
+  "options": {"room_radius":8,"corridor_width":3},
+  "backup_hours": 12
+}

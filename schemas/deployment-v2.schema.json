@@ -7,7 +7,8 @@
                "build_areas", "protected_chunks", "backup_hours"],
   "properties": {
     "deployment_format": {"const": 2},
-    "preset": {"enum": ["farmstead", "harbor", "three_centers", "hillside", "wild_no_structures"]},
+    "preset": {"enum": ["farmstead", "harbor", "three_centers", "hillside", "wild_no_structures",
+                        "forked_trail", "courtyard_maze", "roof_walk"]},
     "preset_revision": {"const": 1},
     "minecraft_version": {"type": "string", "minLength": 1, "maxLength": 16, "pattern": "^[0-9]+(?:\\.[0-9]+){1,2}$"},
     "seed": {"type": "integer", "minimum": -9223372036854775808, "maximum": 9223372036854775807},
@@ -67,6 +68,28 @@
         "levels": {"type": "integer", "minimum": 2, "maximum": 5},
         "rise": {"type": "integer", "minimum": 2, "maximum": 6},
         "houses_per_level": {"type": "integer", "minimum": 2, "maximum": 10}
+      }}}}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "forked_trail"}}},
+      "then": {"properties": {"options": {"additionalProperties": false, "properties": {
+        "required_stops": {"enum": [3, 6]},
+        "side_trails": {"type": "integer", "minimum": 0, "maximum": 3},
+        "path_width": {"enum": [3, 5, 7]}
+      }}}}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "courtyard_maze"}}},
+      "then": {"properties": {"options": {"additionalProperties": false, "properties": {
+        "room_radius": {"type": "integer", "minimum": 5, "maximum": 10},
+        "corridor_width": {"enum": [3, 5, 7]}
+      }}}}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "roof_walk"}}},
+      "then": {"properties": {"options": {"additionalProperties": false, "properties": {
+        "height": {"type": "integer", "minimum": 2, "maximum": 3},
+        "path_width": {"enum": [3, 5, 7]}
       }}}}
     }
   ],

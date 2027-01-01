@@ -1,0 +1,12 @@
+{
+  "deployment_format": 2,
+  "preset": "forked_trail",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "build_areas": [{"id":"site","origin":[-384,-256],"width":768,"depth":512}],
+  "protected_chunks": [[-1,-1,1,1]],
+  "options": {"required_stops":6,"side_trails":3,"path_width":5},
+  "backup_hours": 12
+}

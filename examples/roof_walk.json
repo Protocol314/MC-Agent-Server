@@ -1,0 +1,12 @@
+{
+  "deployment_format": 2,
+  "preset": "roof_walk",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "build_areas": [{"id":"site","origin":[-96,-48],"width":192,"depth":96}],
+  "protected_chunks": [[-1,-1,1,1]],
+  "options": {"height":3,"path_width":3},
+  "backup_hours": 12
+}

@@ -51,14 +51,20 @@ def content_hash(name):
 def approval(spec):
     if "deployment_format" not in spec:
         return digest(spec)
-    return digest({"config": spec, "generator_revision": GENERATOR_REVISION,
-                   "content": content_hash(spec["preset"]), "server": city_release(spec).sha256,
-                   "stage": PRESETS[spec["preset"]]["stage"]})
+    pin = {"config": spec, "generator_revision": GENERATOR_REVISION,
+           "content": content_hash(spec["preset"]), "server": city_release(spec).sha256,
+           "stage": PRESETS[spec["preset"]]["stage"]}
+    if kind(spec) == "quest":
+        from .profiles import hashes, preview_pack
+        pin["pack"] = hashes(preview_pack(spec, city_release(spec)))
+    return digest(pin)
 
 
 def kind(spec):
     if not spec or "deployment_format" not in spec:
         return (spec or {}).get("server_type")
+    if PRESETS[spec["preset"]]["family"] == "quest":
+        return "quest"
     return "survival" if spec["terrain"] == "natural" else "settlement"
 
 

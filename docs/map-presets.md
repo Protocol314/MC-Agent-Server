@@ -28,6 +28,9 @@ The catalog labels implemented format 2 maps as `trial`. A dry run validates a d
 | [Three districts](../examples/three_centers.json) | Name each center, choose its radius and house count, and connect all centers with links. Roads can be 3, 5 or 7 blocks wide. Maximum 640 houses across all districts. |
 | [Terrace village](../examples/hillside.json) | 2 to 5 levels with 2 to 10 houses each. The stair rises 2 to 6 blocks between roads. |
 | [Unbuilt wilderness](../examples/wild_no_structures.json) | Normal Vanilla terrain with structure generation disabled. Choose survival difficulty. No offline terrain edits. |
+| [Forked trail](../examples/forked_trail.json) | Set `required_stops` to 3 or 6, with 0 to 3 optional `side_trails`. Pick a `path_width` of 3, 5 or 7. |
+| [Courtyard maze](../examples/courtyard_maze.json) | Seven open-air rooms including two detours. Set `room_radius` from 5 to 10 and `corridor_width` to 3, 5 or 7. |
+| [Roof walk](../examples/roof_walk.json) | Five rooftop markers and two return stairs. Choose a `height` of 2 or 3 and a `path_width` of 3, 5 or 7. |
 
 For trial maps the operator must explicitly choose `--private-trial` in addition to the matching approval digest and EULA option. Use a fresh operator home and a private terminal. For example, **only the operator** can run the second line with the actual digest after reviewing the first.
 
@@ -37,6 +40,12 @@ python -B -m mcagent deploy examples/harbor.json --private-trial --approve CITY_
 ```
 
 Review `blockers`, markers and `walk_samples` first. The path checks measure floor support and headroom at sampled footsteps. Independently observe spawn, entrances, stairs and water after loading. Treat any unconfirmed observation as a hold on admission. Keep a backup with matching preset, generation revision, settings and digest. The empty flat baseline cannot replace a generated trial map.
+
+## Checking a course
+
+Use `python -B -m mcagent deploy examples/courtyard_maze.json --dry-run`. In `districts`, read the XYZ feet coordinates in `markers` and the return point. The peaceful adventure profiles pin their exact generated advancement files in the review. They check each player's previous advancement, including the final gate back to spawn. Optional stops do not gate progress. There are no rewards, teleport checkpoints, combat objectives or private instances.
+
+After a private boot the operator can check advancement loading, then walk the yellow markers in order. Pause on the lantern at each for a few seconds. Visit blue markers in any order. Return to (0, 0). Test one player reconnecting mid-route while a second starts at zero, and retry the last stop after recovery. Static route checks and simulated individual progress cannot establish in-game movement or persistence.
 
 ## Footprints
 

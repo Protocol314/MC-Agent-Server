@@ -4,7 +4,7 @@ from functools import lru_cache
 import json
 
 from ..job import encode, require
-from . import settlements, space
+from . import adventures, settlements, space
 from .structures import INDEX
 from .terrain import BASE, FLAT
 
@@ -43,6 +43,7 @@ class Layout:
         self.stamps = 0
         self.references = 0
         self.landmarks = []
+        self.course = None
         self.walks = []
         self.walk_steps = 0
         self.protected = [tuple(n*16 for n in b) for b in spec["protected_chunks"]]
@@ -142,7 +143,9 @@ def farmstead(layout, spec):
 
 
 BUILDERS = {"farmstead": farmstead, "three_centers": settlements.districts,
-            "harbor": settlements.harbor, "hillside": settlements.hillside}
+            "harbor": settlements.harbor, "hillside": settlements.hillside,
+            "forked_trail": adventures.trail, "courtyard_maze": adventures.maze,
+            "roof_walk": adventures.roof}
 
 
 @lru_cache(maxsize=2)

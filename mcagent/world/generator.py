@@ -219,7 +219,7 @@ def generate(home, spec, approval, workers):
     require(runtime.world_digest(source) == state["pristine"], "source changed during generation")
     settings = profiles.identity(spec)
     if catalog.kind(spec) == "quest":
-        settings["quest_pack_sha256"] = profiles.stage_quest(target, profile, expected)
+        settings["quest_pack_sha256"] = profiles.stage_quest(target, profile, expected, spec)
     world_sha256 = digest(expected)
     require(runtime.world_digest(candidate) == world_sha256, "candidate changed outside verified regions")
     require(survey(target, spec["seed"], profile) == observed, "candidate metadata changed")
