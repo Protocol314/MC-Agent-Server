@@ -1,0 +1,128 @@
+"""Deterministic column stamps for new, surveyed managed-flat candidates."""
+from dataclasses import dataclass
+from functools import lru_cache
+import json
+
+from ..job import encode, require
+from . import space
+from .structures import INDEX
+from .terrain import BASE, FLAT
+
+TILE = 64
+MAX_STAMPS = 150_000
+MAX_TILE_REFS = 350_000
+
+
+@dataclass(frozen=True)
+class Stamp:
+    rect: space.Box
+    column: bytes
+    kind: str
+
+
+@lru_cache(maxsize=512)
+def stack(y, names):
+    require(-63 <= y and y + len(names) <= 320 and names and names[-1] != "air", "invalid stamp height")
+    prefix = BASE[:y + 64] + bytes([INDEX["stone"]]) * max(0, y - 64)
+    return prefix + bytes(INDEX[name] for name in names)
+
+
+def variant(seed, key, count):
+    """Stable per-feature color choices, mirrored with 32-bit arithmetic in the editor."""
+    value = (seed ^ (seed >> 32)) & 0xffffffff
+    for byte in key.encode("ascii"):
+        value = ((value ^ byte) * 16777619) & 0xffffffff
+    return value % count
+
+
+class Layout:
+    def __init__(self, spec):
+        self.scope = space.scope(spec)
+        self.seed = spec["seed"]
+        self.tiles = {}
+        self.stamps = 0
+        self.references = 0
+        self.landmarks = []
+
+    def paint(self, rect, kind, *blocks, y=64):
+        x, z, u, v = rect
+        require(x < u and z < v, f"empty {kind} footprint")
+        stamp = Stamp(rect, stack(y, blocks), kind)
+        self.stamps += 1
+        a, b, c, d = space.project(rect, TILE)
+        self.references += (c-a) * (d-b)
+        require(self.stamps <= MAX_STAMPS and self.references <= MAX_TILE_REFS,
+                "layout exceeds object budget, split the project")
+        for iz in range(b, d):
+            for ix in range(a, c):
+                self.tiles.setdefault((ix, iz), []).append(stamp)
+
+    def columns(self, cx, cz):
+        x, z = cx * 16, cz * 16
+        result = [FLAT] * 256
+        for stamp in self.tiles.get((x // TILE, z // TILE), ()):
+            a, b, c, d = stamp.rect
+            start, end = max(a, x)-x, min(c, x+16)-x
+            if start < end:
+                for row in range(max(b, z)-z, min(d, z+16)-z):
+                    result[16*row+start:16*row+end] = [stamp.column] * (end-start)
+        return self.scope.apply(cx, cz, [FLAT] * 256, result)
+
+
+def isolated_areas(spec):
+    occupied = []
+    protected = [tuple(16 * n for n in p) for p in spec["protected_chunks"]]
+    for area in spec["build_areas"]:
+        rect = space.box(area)
+        require(not any(space.intersects(rect, p) for p in protected),
+                f"{area['id']} touches protected chunks, move the site")
+        require(not any(space.intersects(rect, p) for p in occupied), f"{area['id']} overlaps a required site")
+        occupied.append(rect)
+        yield area["id"], rect
+
+
+def farmstead(layout, spec):
+    count = spec.get("options", {}).get("beds_per_side", 2)
+    for name, (x, z, u, v) in isolated_areas(spec):
+        minimum = count * 6 + 4
+        require(min(u-x, v-z) >= minimum, f"{name} needs at least {minimum} blocks per side")
+        require(not space.intersects((x, z, u, v), (-2, -2, 3, 3)), "leave central spawn clear")
+        paint = layout.paint
+        paint((x, z, u, v), "path", "smooth_stone")
+        # A solid ring encloses source water. Beds use inert soil, not simulated crops.
+        paint((x+1, z+1, u-1, v-1), "canal", "water")
+        paint((x+2, z+2, u-2, v-2), "path", "oak_planks")
+        for i in range(count):
+            for j in range(count):
+                a = x + 3 + (u-x-4) * i // count
+                b = z + 3 + (v-z-4) * j // count
+                c = x + 1 + (u-x-4) * (i+1) // count
+                d = z + 1 + (v-z-4) * (j+1) // count
+                paint((a, b, c, d), "bed", "dirt")
+                paint((a, (b+d)//2, c, (b+d)//2+1), "canal", "water")
+        mid = (z + v) // 2
+        paint((x, mid-1, x+3, mid+2), "path", "oak_planks")
+        accent = ("bricks", "stone_bricks", "cobblestone")[variant(layout.seed, name, 3)]
+        for a in (x, u-1):
+            for b in (z, v-1):
+                paint((a, b, a+1, b+1), "lamp", accent, accent, accent, "sea_lantern")
+        layout.landmarks.append({"id": name, "bounds": [x, z, u, v], "beds": count ** 2,
+                                 "entrance": [x, 65, mid]})
+
+
+BUILDERS = {"farmstead": farmstead}
+
+
+@lru_cache(maxsize=2)
+def _compiled(raw):
+    spec = json.loads(raw)
+    problems = space.issues(spec)
+    require(not problems, ", ".join(problems))
+    require(spec["preset"] in BUILDERS, "missing managed layout")
+    layout = Layout(spec)
+    BUILDERS[spec["preset"]](layout, spec)
+    return layout
+
+
+def compile_layout(spec):
+    return _compiled(encode(spec))

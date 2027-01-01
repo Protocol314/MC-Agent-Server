@@ -69,7 +69,7 @@ def hashes(world, rx, rz):
     return result
 
 
-def replace_region(source, target, rx, rz, updates):
+def replace_region(source, target, rx, rz, updates, *, scope=None, profile=None):
     for original, output in zip(region_paths(source, rx, rz), region_paths(target, rx, rz)):
         blocks = output.parent.name == "region"
         if not blocks and not original.exists():
@@ -77,6 +77,15 @@ def replace_region(source, target, rx, rz, updates):
             continue
         records = parse(original.read_bytes()) if original.exists() else {}
         for index, payload in updates.items():
+            if scope is not None:
+                from .partial import guard
+                cx, cz = rx*32 + index % 32, rz*32 + index // 32
+                mask = scope.mask(cx, cz)
+                previous = records.get(index)
+                guard(output.parent.name, previous[1] if previous else None, payload, profile, cx, cz, mask)
+                if not blocks and not all(mask):
+                    # Keep the exact side-store record and timestamp of a partial chunk.
+                    continue
             if blocks:
                 records[index] = (0, b"\x02" + payload)
             else:

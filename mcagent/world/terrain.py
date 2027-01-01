@@ -200,6 +200,9 @@ def height(spec: dict, x: int, z: int) -> int:
 
 
 def columns(spec: dict, cx: int, cz: int) -> list[bytes]:
+    if "deployment_format" in spec:
+        from .layout import compile_layout
+        return compile_layout(spec).columns(cx, cz)
     terrain = _map(spec)
     if terrain.blocked(cx, cz):
         return [FLAT] * 256

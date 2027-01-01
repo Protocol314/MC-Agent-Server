@@ -10,6 +10,8 @@
 
 `python -B -m mcagent catalog`로 로컬 예제 목록을, `python -B -m mcagent catalog farmstead`로 공동 농장 터 설정을 확인하세요. [형식 2 안내](map-presets.md)에서 지원 단계를 구분합니다. 설계 전용 항목은 설치할 수 없습니다. 기존 예제의 승인 해시는 유지됩니다.
 
+`python -B -m mcagent deploy examples/farmstead.json --dry-run`으로 동쪽 51×51 부지를 검토하세요. 작업 범위 2,601열과 가장자리의 보존 대상 1,495열을 구분합니다. 웹의 생성 면적과 디스크 계산 및 CLI의 `minimum_bytes`는 리전 파일의 최소 용량입니다. 임시 복사본과 백업에는 추가 공간이 필요합니다.
+
 | 서버 유형 | 예제 | 서버 없이 확인할 내용 |
 | --- | --- | --- |
 | 도시 | [강변 도시](../examples/city.json) | 도로, 주택, 시장, 성이 있는 1,024 × 1,024 맵 미리보기 |

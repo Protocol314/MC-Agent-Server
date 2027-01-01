@@ -64,6 +64,9 @@ def specification(path):
 
 def regions(spec):
     require(spec.get("server_type") != "survival", "natural terrain is managed by Vanilla, use deploy")
+    if "deployment_format" in spec:
+        from .space import scope
+        return scope(spec)
     result = defaultdict(list)
     half = spec["size"] // 32
     for cz in range(-half, half):
@@ -98,7 +101,11 @@ def build(task):
 
     spec, cx, cz = task
     profile = city_release(spec)
-    data = columns(spec, cx, cz)
+    layout = None
+    if "deployment_format" in spec:
+        from .layout import compile_layout
+        layout = compile_layout(spec)
+    data = layout.columns(cx, cz) if layout else columns(spec, cx, cz)
     raw = chunk(cx, cz, data, BLOCKS, profile)
     validate_chunk(raw, cx, cz, data, BLOCKS, profile)
     water = BLOCKS.index("water")
@@ -111,10 +118,13 @@ def build(task):
                 continue
             high = data[i].rfind(water) + 1
             if adjacent is None:
-                half = spec["size"] // 32
-                require(-half <= cx+dx < half and -half <= cz+dz < half,
-                        "water at project boundary")
-                adjacent = columns(spec, cx+dx, cz+dz)
+                if layout:
+                    adjacent = layout.columns(cx+dx, cz+dz)
+                else:
+                    half = spec["size"] // 32
+                    require(-half <= cx+dx < half and -half <= cz+dz < half,
+                            "water at project boundary")
+                    adjacent = columns(spec, cx+dx, cz+dz)
             other = adjacent[i - dx*15 - dz*240]
             require(len(other) >= high and 0 not in other[low:high], "open water face at seam")
     return writer.slot(cx, cz), zlib.compress(raw, 4)
@@ -203,7 +213,8 @@ def generate(home, spec, approval, workers):
             pairs = pool.map(build, tasks, chunksize=8) if pool else map(build, tasks)
             updates = dict(pairs)
             require(len(updates) == len(coords), "incomplete proposal batch")
-            done[key] = writer.replace_region(original, destination, rx, rz, updates)
+            guard = {"scope": areas, "profile": profile} if "deployment_format" in spec else {}
+            done[key] = writer.replace_region(original, destination, rx, rz, updates, **guard)
             runtime.store(home / "generation.json", progress)
     for rx, rz in areas:
         for store, checksum in done[f"{rx},{rz}"].items():

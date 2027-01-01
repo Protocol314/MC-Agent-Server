@@ -428,6 +428,11 @@ html[lang=ko] .hero p{max-width:460px}
   .running .item,.running .wire{animation:none}
   .replay{display:none}
 }
+.scope-readout{padding:12px 0 0;color:var(--muted);font-size:14px}
+.scope-readout summary{cursor:pointer;color:var(--green);font-weight:700}
+.scope-readout dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;margin:12px 0}
+.scope-readout dd{margin:0;text-align:right;color:var(--white);font-variant-numeric:tabular-nums}
+.scope-readout small{display:block;line-height:1.5}
 </style>
 </head>
 <body id="overview">
@@ -787,6 +792,17 @@ python -B -m mcagent daemon status</code></pre>
             <strong></strong><span data-ko="블록">blocks</span>
             <span class="chunk-count"><b></b> <span data-ko="청크 생성">chunks to generate</span></span>
           </div>
+          <details class="scope-readout" hidden>
+            <summary data-ko="생성 면적과 디스크 계산">Area and disk estimate</summary>
+            <dl>
+              <dt data-ko="작업 면적 (블록²)">Editable area (blocks²)</dt><dd data-metric="columns"></dd>
+              <dt data-ko="제외한 보호 청크">Protected chunks excluded</dt><dd data-metric="protected"></dd>
+              <dt data-ko="부분 청크에서 보존할 열">Columns kept at edges</dt><dd data-metric="columns_preserved"></dd>
+              <dt data-ko="리전 수">Regions</dt><dd data-metric="regions"></dd>
+              <dt data-ko="리전 파일 최소 용량">Region file minimum</dt><dd data-metric="minimum_bytes"></dd>
+            </dl>
+            <small data-ko="청크당 한 섹터를 가정한 하한입니다. 실제 월드와 백업에는 더 많은 공간이 필요합니다.">Lower bound of one sector per chunk. Allow extra room for actual data and backups.</small>
+          </details>
         </div>
         <div class="example-links">
           <a class="link jump-config" href="#map-preview" data-ko="JSON 보기 ↓" hidden>View JSON ↓</a>
@@ -942,8 +958,10 @@ python -B -m mcagent daemon status</code></pre>
     <a class="link" href="https://github.com/Protocol314/MC-Agent-Server">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
 </footer>
+<template id="copy-label"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5h9v10H5zM2 11H1V1h9v2"/></svg><span aria-live="polite"></span></template>
 <script src="assets/map-random.js"></script>
 <script src="assets/map-terrain.js"></script>
+<script src="assets/map-space.js"></script>
 <script src="assets/map-preview.js"></script>
 <script>
 const language = document.querySelector('.language');
@@ -1050,7 +1068,9 @@ function updateMap() {
   example.querySelector('.invalid-map').hidden = valid;
   example.querySelector('.config pre').hidden = !valid;
   download.disabled = example.querySelector('.config .copy').disabled = !valid;
+  const metrics = editor.querySelector('.scope-readout');
   if (!valid) {
+    metrics.hidden = true;
     codeSample.replaceChildren();
     pathLabel.textContent = 'my-' + currentType + '.json';
     globalThis.MCMapPreview?.update(null, currentType);
@@ -1062,6 +1082,7 @@ function updateMap() {
   const edited = JSON.stringify(settings) !== JSON.stringify({...sample, seed: String(sample.seed)});
   const selected = versions.querySelector('input:checked').value;
   settings.minecraft_version = selected;
+  MCMapSpace.show(metrics, settings);
   renderMap(settings);
   const file = edited ? 'my-' + currentType + '.json' : 'examples/' + currentType + '.json';
   pathLabel.textContent = file;
@@ -1131,7 +1152,7 @@ document.querySelector('#quick-start a[href="#example"]').onclick = () => {
 for (const panel of document.querySelectorAll('.console')) {
   const button = document.createElement('button');
   button.className = 'copy';
-  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5h9v10H5zM2 11H1V1h9v2"/></svg><span aria-live="polite"></span>';
+  button.append(document.getElementById('copy-label').content.cloneNode(true));
   const label = button.querySelector('span');
   label.dataset.en = 'Copy';
   label.dataset.ko = '복사';

@@ -58,13 +58,31 @@ def approval(spec):
 def blockers(spec):
     if "deployment_format" not in spec:
         return []
+    from .world import space
+    from .world.layout import compile_layout
     validate(spec)
-    return ["design only: this preset cannot install or start a server"]
+    issues = space.issues(spec)
+    if not issues:
+        try:
+            compile_layout(spec)
+        except ValueError as exc:
+            issues.append(str(exc))
+    if "play_border" in spec:
+        issues.append("requested border is a planning estimate only")
+    issues.append("design only: this preset cannot install or start a server")
+    return issues
 
 
 def review(spec):
+    from .world import space
+    from .world.layout import compile_layout
     issues = blockers(spec)
+    try:
+        landmarks = compile_layout(spec).landmarks
+    except ValueError:
+        landmarks = []
     return {"version": spec["minecraft_version"], "backup_hours": spec["backup_hours"],
+            **space.scope(spec).summary(), "districts": landmarks, "play_border": spec.get("play_border"),
             "deployment_format": 2, "preset": spec["preset"], "preset_revision": spec["preset_revision"],
             "stage": PRESETS[spec["preset"]]["stage"], "generator_revision": GENERATOR_REVISION,
             "city_sha256": approval(spec), "blockers": issues, "runtime_observed": False}
