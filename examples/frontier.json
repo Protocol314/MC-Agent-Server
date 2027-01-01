@@ -1,0 +1,15 @@
+{
+  "deployment_format": 2,
+  "preset": "frontier",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "natural",
+  "difficulty": "normal",
+  "build_areas": [],
+  "protected_chunks": [],
+  "options": {"safe_radius": 128, "party": 4},
+  "backup_hours": 12,
+  "play_border": {"center": [0, 0], "side_blocks": 20000},
+  "generate_structures": true
+}

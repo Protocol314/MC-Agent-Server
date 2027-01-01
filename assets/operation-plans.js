@@ -1,4 +1,4 @@
-/* Review-only plans share no settings, commands or state with the deployment editor. */
+/* Design files stay inert. A deliberate export copies only bounded map parameters. */
 (function (root) {
   'use strict';
   const {operations: catalog, versions} = root.MCMapCatalog;
@@ -27,7 +27,20 @@
       });
   }
 
-  function mount(panel) {
+  function vanilla(spec) {
+    if (!valid(spec)) throw Error('Invalid operations design');
+    const map = root.MCMapModel.template(spec.scenario);
+    map.minecraft_version = spec.minecraft_version;
+    for (const [key,value] of Object.entries(spec.parameters)) {
+      if (key==='border') map.play_border.side_blocks=value;
+      else map.options[key]=value;
+    }
+    if (map.build_areas.length) Object.assign(map.build_areas[0],root.MCMapVenues.fit(map));
+    root.MCMapModel.validate(map);
+    return map;
+  }
+
+  function mount(panel, openMap) {
     const $ = selector => panel.querySelector(selector);
     const choose = $('#ops-choice'), version = $('#ops-version'), file = $('#ops-import');
     const error = $('#ops-error'), save = $('#ops-save'), output = $('#ops-output');
@@ -91,7 +104,10 @@
       error.textContent = ok ? '' : invalidFile
         ? text('Choose a valid review JSON under 64 KiB or reset.','64 KiB 미만의 운영 설계 JSON을 선택하거나 초기화하세요.')
         : badField+' · '+text('Enter a whole number within the range.','표시된 범위의 정수를 입력하세요.');
-      save.disabled = output.hidden = !ok;
+      save.disabled = output.hidden = $('#ops-open').disabled = !ok;
+      const entry=root.MCMapCatalog.presets[current];
+      $('#ops-play').textContent=text(...entry.play);
+      $('#ops-external').textContent=text('Separate integration · ','별도 연동 · ')+text(...entry.external);
       const name = current+'.review.json';
       $('#ops-json').textContent = ok ? JSON.stringify(spec,null,2) : '';
       $('#ops-file').textContent = ok ? name : '';
@@ -153,6 +169,11 @@
         if (token===seq) { invalidFile=true; update(); }
       }
     };
+    $('#ops-open').onclick = () => {
+      if ($('#ops-open').disabled) return;
+      const design=root.MCMapModel.parse($('#ops-json').textContent);
+      openMap(vanilla(design));
+    };
     save.onclick = () => {
       if (save.disabled) return;
       const a = make('a');
@@ -165,5 +186,5 @@
     show(current);
     return {translate:()=>show(current)};
   }
-  root.MCOperations = Object.freeze({design,valid,mount});
+  root.MCOperations = Object.freeze({design,valid,vanilla,mount});
 })(globalThis);

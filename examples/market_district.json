@@ -1,0 +1,13 @@
+{
+  "deployment_format": 2,
+  "preset": "market_district",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "difficulty": "normal",
+  "build_areas": [{"id": "site", "origin": [32, -80], "width": 208, "depth": 160}],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "options": {"plots": 12, "shops": 3, "width": 31},
+  "backup_hours": 12
+}

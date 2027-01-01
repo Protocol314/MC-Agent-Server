@@ -68,6 +68,7 @@ def review(spec):
             "minimum_java": RELEASES[game].java, "platform": item["platform"], "features": item["features"],
             "design_sha256": digest({"spec": spec, "card": item}), "checks": item["checks"],
             "runtime_observed": False, "deployable": False, "admission": False,
+            "vanilla_example": "examples/" + spec["scenario"] + ".json",
             "blockers": ["design only", "requires a separately tested server integration",
                          "no bundled private boot, play or recovery evidence"]}
 

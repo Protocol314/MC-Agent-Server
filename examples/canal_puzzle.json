@@ -1,0 +1,13 @@
+{
+  "deployment_format": 2,
+  "preset": "canal_puzzle",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "difficulty": "peaceful",
+  "build_areas": [{"id": "site", "origin": [32, -80], "width": 384, "depth": 160}],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "options": {"floors": 3, "rooms": 8, "keys": 2},
+  "backup_hours": 12
+}

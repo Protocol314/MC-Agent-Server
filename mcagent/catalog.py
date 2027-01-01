@@ -12,6 +12,11 @@ PRESETS = load_plan(ROOT / "examples" / "catalog.json")
 SCHEMA = load_plan(ROOT / "schemas" / "deployment-v2.schema.json")
 VALIDATOR = Draft202012Validator(SCHEMA)
 GENERATOR_REVISION = 3
+# These existing resumable releases were signed with this literal in the digest.
+# Eligibility is decided by blockers(), never by a historical digest field.
+ORIGINAL_V2 = frozenset(("farmstead", "harbor", "three_centers", "hillside", "wild_no_structures",
+                         "forked_trail", "courtyard_maze", "roof_walk"))
+SCENARIOS = frozenset(k for k, meta in PRESETS.items() if meta.get("scenario"))
 
 
 def template(name):
@@ -29,7 +34,7 @@ def listing():
     counts = {"surface_templates": len(bounded), "goals": len({c["goal"] for c in checks.values()}),
               "survival_difficulties": len(SCHEMA["properties"]["difficulty"]["enum"]),
               "static_combinations": stages, "bundled_runtime_observations": 0,
-              "operations_designs": len(CARDS), "candidates": len(PRESETS) + len(CARDS)}
+              "operations_designs": len(CARDS), "candidates": len(PRESETS.keys() | CARDS.keys())}
     return {"presets": PRESETS, "versions": {v: p.java for v, p in RELEASES.items()},
             "dimension_borders": [v for v, p in RELEASES.items() if p.has_dimension_borders],
             "checks": checks, "counts": counts}
@@ -41,6 +46,9 @@ def validate(spec):
         raise ValueError(f"deployment format 2: {error.json_path} violates {error.validator}")
     entry = PRESETS[spec["preset"]]
     require(entry.get("revision") == spec["preset_revision"], "unknown preset revision")
+    if spec["preset"] in SCENARIOS:
+        from .scenarios import validate as validate_options
+        validate_options(spec["preset"], spec["options"])
     city_release(spec)
     areas = spec["build_areas"]
     require(len({a["id"] for a in areas}) == len(areas), "duplicate area ID")
@@ -65,8 +73,17 @@ def approval(spec):
         return digest(spec)
     pin = {"config": spec, "generator_revision": GENERATOR_REVISION,
            "content": content_hash(spec["preset"]), "server": city_release(spec).sha256,
-           "stage": PRESETS[spec["preset"]]["stage"]}
-    if kind(spec) == "quest":
+           "stage": "trial" if spec["preset"] in ORIGINAL_V2 else PRESETS[spec["preset"]]["stage"]}
+    if spec["preset"] in SCENARIOS:
+        from .profiles import scenario_settings
+        pin["game"] = scenario_settings(spec)
+        if spec["terrain"] == "managed_flat":
+            from .world.layout import compile_layout
+            try:
+                pin["geometry"] = compile_layout(spec).geometry.hexdigest()
+            except ValueError:
+                pin["geometry"] = None  # A blocked review never reaches installation.
+    if kind(spec) == "quest" or spec["preset"] in SCENARIOS:
         from .profiles import hashes, preview_pack
         pin["pack"] = hashes(preview_pack(spec, city_release(spec)))
     return digest(pin)
@@ -96,7 +113,7 @@ def blockers(spec):
         from .border import supported
         if not supported(spec):
             issues.append("planning only: a centered 10000 border needs Java Edition 1.21.9 or newer")
-    if PRESETS[spec["preset"]]["stage"] == "design":
+    if PRESETS[spec["preset"]]["stage"] != "managed":
         issues.append("design only: this preset cannot install or start a server")
     return issues
 
@@ -114,6 +131,7 @@ def review(spec):
         except ValueError:
             pass  # The error is already in blockers. Still report geometry and cost.
     return {"version": spec["minecraft_version"], "backup_hours": spec["backup_hours"],
+            **({"geometry_sha256": layout.geometry.hexdigest()} if layout and layout.game else {}),
             **space.scope(spec).summary(), "districts": layout.landmarks if layout else [],
             "walk_samples": layout.walk_steps if layout else 0, "play_border": spec.get("play_border"),
             "border_geometry": capacity.geometry(spec), "disk_budget": capacity.estimate(spec),
@@ -121,4 +139,4 @@ def review(spec):
             "deployment_format": 2, "preset": spec["preset"], "preset_revision": spec["preset_revision"],
             "stage": PRESETS[spec["preset"]]["stage"], "generator_revision": GENERATOR_REVISION,
             "city_sha256": approval(spec), "blockers": issues, "runtime_observed": False,
-            "requires_private_trial": True}
+            "requires_private_trial": False}

@@ -1,4 +1,4 @@
-"""Private pilot for a centered 10,000-block border on all three Vanilla dimensions."""
+"""Apply a reviewed centered border on a pristine, empty Vanilla installation."""
 import re
 
 from .job import require
@@ -8,8 +8,17 @@ DIMENSIONS = ("overworld", "the_nether", "the_end")
 PILOT = {"center": [0, 0], "side_blocks": 10000}
 
 
+def _allowed(profile, request, preset):
+    if preset in ("resource_cycle", "frontier"):
+        from .opsdesign import card
+        low, _, high = card(preset)["controls"]["border"]
+        width = request.get("side_blocks")
+        return type(width) is int and low <= width <= high and request.get("center") == [0, 0]
+    return request == PILOT and profile.has_dimension_borders
+
+
 def supported(spec):
-    return spec.get("play_border") == PILOT and city_release(spec).has_dimension_borders
+    return _allowed(city_release(spec), spec.get("play_border", {}), spec.get("preset"))
 
 
 def _width(reply):
@@ -19,13 +28,15 @@ def _width(reply):
     return int(match[1])
 
 
-def observe(release, profile, request, *, initialize=False):
+def observe(release, profile, request, *, initialize=False, preset=None):
     """Only the unused private baseline can change. Later launches are read-only."""
     from . import server
 
-    require(request == PILOT and profile.has_dimension_borders, "unsupported private border")
+    require(_allowed(profile, request, preset), "unsupported private border")
+    width = request["side_blocks"]
+    dimensions = DIMENSIONS if profile.has_dimension_borders else ("overworld",)
     with server.client(release) as client:
-        for dimension in DIMENSIONS:
+        for dimension in dimensions:
             prefix = f"execute in minecraft:{dimension} unless entity @a run worldborder "
             if initialize:
                 # The center is exact, not a block position rounded to its midpoint.
@@ -35,8 +46,8 @@ def observe(release, profile, request, *, initialize=False):
                                    "Set the world border center to 0.0, 0.0"},
                         "private border center unconfirmed")
                 current = _width(client.command(prefix+"get"))
-                if current != 10000:
+                if current != width:
                     require(current == 59999968, "unexpected existing world border")
-                    client.command(prefix+"set 10000")
-            require(_width(client.command(prefix+"get")) == 10000, "border diameter differs from request")
-    return {"dimensions":list(DIMENSIONS), "observed_side_blocks":10000, "center_set_on_baseline":True}
+                    client.command(prefix + f"set {width}")
+            require(_width(client.command(prefix+"get")) == width, "border diameter differs from request")
+    return {"dimensions": list(dimensions), "observed_side_blocks": width, "center_set_on_baseline": True}

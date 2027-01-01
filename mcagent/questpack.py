@@ -49,17 +49,23 @@ def _visit(major, x, y=65, z=0, *, returning=False, after=None):
     return {"trigger": "minecraft:location", "conditions": {"player": check}}
 
 
-def files(profile: VanillaRelease, spec=None) -> dict[str, bytes]:
-    """Return deterministic JSON files relative to the new quest data pack root."""
+def metadata(profile: VanillaRelease, description):
+    """Use one release table for both advancement and gameplay packs."""
     require(resolve(profile.version) == profile and profile.version in _FORMATS,
             "missing quest data pack profile")
     version = _FORMATS[profile.version]
     major = version[0]
-    pack = {"description": "Sun Gate / 태양의 문"}
+    pack = {"description": description}
     if major >= 82:  # 1.21.9 introduced major/minor pack versions.
         pack.update(min_format=version, max_format=version)
     else:
         pack["pack_format"] = major
+    return major, pack
+
+
+def files(profile: VanillaRelease, spec=None) -> dict[str, bytes]:
+    """Return deterministic JSON files relative to the new quest data pack root."""
+    major, pack = metadata(profile, "Sun Gate / 태양의 문")
     folder = "advancement" if major >= 48 else "advancements"
     documents = {"pack.mcmeta": {"pack": pack}}
 

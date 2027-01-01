@@ -16,8 +16,6 @@ def deploy(home, spec, args):
     issues = catalog.blockers(spec)
     require(not issues, ", ".join(issues))
     require(args.approve == catalog.approval(spec), "review --dry-run then supply --approve CITY_SHA256")
-    if "deployment_format" in spec:
-        require(args.private_trial, "format 2 requires an isolated --private-trial and operator observation")
     require(args.accept_eula, "review https://www.minecraft.net/en-us/eula and explicitly pass --accept-eula")
     profile = city_release(spec)
     natural = catalog.kind(spec) == "survival"
@@ -57,7 +55,7 @@ def deploy(home, spec, args):
         raise RuntimeError("Server started privately. Check daemon status and run "
                            f"python -B -m mcagent daemon if stopped. {exc}") from exc
     return {"release": release.name, "version": profile.version,
-            **{k: design[k] for k in ("server_type", "server_properties", "quest_pack", "preset", "stage")
+            **{k: design[k] for k in ("server_type", "server_properties", "quest_pack", "gameplay", "preset", "stage")
                if k in design},
             "city_sha256": args.approve, "backup": state["last_backup"],
             "state": "running", "access": "private", "supervisor": True}

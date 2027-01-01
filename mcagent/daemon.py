@@ -13,7 +13,7 @@ from .job import require
 
 
 def cycle(home, db, now):
-    from . import maintenance, monitor
+    from . import catalog, maintenance, monitor, profiles
 
     release = runtime.selected(home)
     key = release.name
@@ -26,6 +26,16 @@ def cycle(home, db, now):
     if state.get("desired") != "running":
         return {"state": "paused"}
     observation = monitor.observe(home, release, runtime.installed_profile(home, state))
+    if state.get("preset") in catalog.SCENARIOS and observation["running"]:
+        observation["gameplay_active"] = False
+        if observation["healthy"]:
+            try:
+                profiles.observe_game(release)
+                observation["gameplay_active"] = True
+            except (OSError, ValueError, RuntimeError):
+                # Show loss of gameplay health. Do not restart an occupied JVM or
+                # schedule backup/maintenance against a stalled or held pack.
+                observation["healthy"] = False
     observation.update(time=now, release=key)
     observation["backup_schedule"] = runtime.backup_status(state, now, queue["backup"]["due"])
     runtime.store(home / "health.json", observation)

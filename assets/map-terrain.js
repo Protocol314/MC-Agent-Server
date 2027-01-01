@@ -3,14 +3,7 @@
 (() => {
   'use strict';
 
-  const blocks = Object.freeze([
-    'air', 'bedrock', 'stone', 'dirt', 'grass_block', 'water', 'stone_bricks',
-    'andesite', 'cobblestone', 'polished_andesite', 'smooth_stone', 'spruce_planks',
-    'dark_oak_planks', 'oak_planks', 'white_terracotta', 'yellow_terracotta',
-    'red_terracotta', 'bricks', 'glass', 'sea_lantern', 'red_wool', 'white_wool',
-    'blue_wool', 'yellow_wool', 'deepslate_bricks', 'chiseled_stone_bricks',
-    'snow_block', 'calcite', 'tuff'
-  ]);
+  const blocks = globalThis.MCMapCatalog.blocks;
   const {abs, min, max, floor, sin} = Math;
   const wool = ['red_wool', 'blue_wool', 'yellow_wool'];
   const roofs = ['bricks', 'deepslate_bricks', 'spruce_planks'];

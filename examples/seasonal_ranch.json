@@ -1,0 +1,13 @@
+{
+  "deployment_format": 2,
+  "preset": "seasonal_ranch",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "difficulty": "normal",
+  "build_areas": [{"id": "site", "origin": [32, -64], "width": 128, "depth": 128}],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "options": {"pens": 8, "days": 28, "members": 4},
+  "backup_hours": 12
+}

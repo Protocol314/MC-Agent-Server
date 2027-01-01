@@ -24,7 +24,7 @@ class Settlements(unittest.TestCase):
                     design = generator.design(settings(name, minecraft_version=version))
                     self.assertEqual(design["blockers"], [])
                     self.assertFalse(design["runtime_observed"])
-                    self.assertEqual(design["stage"], "trial")
+                    self.assertEqual(design["stage"], "managed")
                     self.assertEqual(design["server_properties"]["generate-structures"], "false")
                     self.assertEqual(design["chunks"] == 0, name == "wild_no_structures")
                     if name != "wild_no_structures":

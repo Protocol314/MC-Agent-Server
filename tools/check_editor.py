@@ -67,7 +67,8 @@ def check_views(page):
         for lang in ("ko", "en"):
             if page.locator("html").get_attribute("lang") != lang:
                 page.locator(".language").click()
-            for name in ("city","three_centers","forked_trail","wild_no_structures"):
+            for name in ("city","three_centers","forked_trail","wild_no_structures",
+                         "solo_sky","guardian_raid","adventure_region","frontier","town_alliance"):
                 select(name)
                 require(page.evaluate("document.documentElement.scrollWidth") <= width, (name,lang,width))
             print("Viewport", width, lang, "OK", flush=True)
@@ -88,8 +89,9 @@ def check_views(page):
             expect(page.locator("#map-seed")).to_have_value("-9223372036854775808", timeout=15000)
             ready()
             require(displayed() == expected, name)
-            require(("--private-trial" in page.locator(".deploy-command").text_content())
-                    == ("deployment_format" in expected), "wrong command")
+            command = page.locator(".deploy-command").text_content()
+            require("--private-trial" not in command and "--approve CITY_SHA256 --accept-eula" in command,
+                    "wrong command for "+name)
             page.click(".reset-map")
     print("Downloads and reimports OK",flush=True)
     page.set_input_files("#map-import", {"name":"x.json","mimeType":"application/json",
@@ -115,7 +117,7 @@ def check_views(page):
     page.locator("[data-section=border] button").click()
     ready()
     require(displayed()["play_border"]["side_blocks"]==10000 and
-            "--private-trial" in page.locator(".deploy-command").text_content(), "border trial")
+            "--approve CITY_SHA256" in page.locator(".deploy-command").text_content(), "border review")
     page.check("input[value='1.20.1']")
     require(displayed()["review_only"] and page.locator(".map-commands").is_hidden(), "version hold")
     page.check("input[value='26.4.1']")
@@ -152,7 +154,7 @@ def check_operations(page):
     panel.scroll_into_view_if_needed()
     previous = page.locator("#example-json code").text_content()
     cards = page.evaluate("MCMapCatalog.operations.cards")
-    require(len(cards) == 24, "expected 24 review-only scenarios")
+    require(len(cards) == 24, "expected 24 operations scenarios")
     for width in (320, 768, 1440):
         page.set_viewport_size({"width": width, "height": 900})
         for lang in ("ko", "en"):
@@ -198,6 +200,31 @@ def check_operations(page):
     require(page.locator("#ops-save").is_disabled() and not page.locator("#ops-command").text_content(), "bad import")
     page.click("#ops-reset")
     require(page.locator("#example-json code").text_content() == previous, "map draft changed during review")
+    for key in cards:
+        page.select_option("#ops-choice",key)
+        page.click("#ops-reset")
+        page.select_option("#ops-version","1.20.1")
+        page.click("#ops-open")
+        page.wait_for_selector("#terrain-preview[data-state=ready]")
+        require(page.locator("#layout-error").is_hidden(),key)
+        cfg = json.loads(page.locator("#example-json code").text_content())
+        require(cfg["preset"] == key and cfg["minecraft_version"] == "1.20.1" and "review_only" not in cfg, key)
+        require(page.locator("#scenario-note").is_visible() and page.locator(".map-commands").is_visible(),key)
+    page.select_option("#map-preset","coop_isles")
+    page.fill(".scenario-fields [data-field=spacing]","512")
+    page.wait_for_selector("#terrain-preview[data-state=ready]")
+    area = json.loads(page.locator("#example-json code").text_content())["build_areas"][0]
+    require(area["width"]==1120 and area["origin"]==[32,-560], "site resize")
+    page.fill(".scenario-fields [data-field=spacing]","2048")
+    require(page.locator("#map-stage").get_attribute("data-stage")=="review" and
+            page.locator(".map-commands").is_hidden(), "oversized site")
+    page.fill(".scenario-fields [data-field=spacing]","384")
+    page.fill("[data-section=area] [data-field=width]","32")
+    require(page.locator("#map-stage").get_attribute("data-stage")=="invalid", "truncated site")
+    page.click(".fit-site")
+    page.wait_for_selector("#terrain-preview[data-state=ready]")
+    require(page.locator("#map-stage").get_attribute("data-stage")=="managed", "refit site")
+    print("24 Vanilla exports, auto-fit and edit limits OK", flush=True)
     print("24 independent designs, local reimports and errors OK", flush=True)
 
 

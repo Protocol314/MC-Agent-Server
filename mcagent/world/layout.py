@@ -1,7 +1,9 @@
 """Deterministic column stamps for new, surveyed managed-flat candidates."""
 from dataclasses import dataclass
 from functools import lru_cache
+import hashlib
 import json
+import struct
 
 from ..job import encode, require
 from . import adventures, settlements, space
@@ -44,6 +46,8 @@ class Layout:
         self.references = 0
         self.landmarks = []
         self.course = None
+        self.game = None
+        self.geometry = hashlib.sha256()
         self.walks = []
         self.walk_steps = 0
         self.protected = [tuple(n*16 for n in b) for b in spec["protected_chunks"]]
@@ -77,9 +81,18 @@ class Layout:
         columns.cache_clear()
 
     def paint(self, rect, kind, *blocks, y=64):
+        self.stamp(rect, kind, stack(y, blocks))
+
+    def stamp(self, rect, kind, column):
         x, z, u, v = rect
         require(x < u and z < v, f"empty {kind} footprint")
-        stamp = Stamp(rect, stack(y, blocks), kind)
+        require(isinstance(column, bytes) and 0 < len(column) <= 384 and column[-1],
+                "invalid stamp column")
+        stamp = Stamp(rect, column, kind)
+        if self.game is not None:
+            # Bind the ordered, pre-clipping block recipe without expanding a world.
+            self.geometry.update(struct.pack(">iiiiH", *rect, len(column)))
+            self.geometry.update(column)
         self.stamps += 1
         a, b, c, d = space.project(rect, TILE)
         self.references += (c-a) * (d-b)
@@ -153,9 +166,12 @@ def _compiled(raw):
     spec = json.loads(raw)
     problems = space.issues(spec)
     require(not problems, ", ".join(problems))
-    require(spec["preset"] in BUILDERS, "missing managed layout")
     layout = Layout(spec)
-    BUILDERS[spec["preset"]](layout, spec)
+    if spec["preset"] in BUILDERS:
+        BUILDERS[spec["preset"]](layout, spec)
+    else:
+        from .venues import build
+        build(layout, spec)
     layout.check_walks()
     return layout
 

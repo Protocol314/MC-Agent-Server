@@ -1,6 +1,6 @@
 # Server profiles
 
-Choose one of the first four examples for a new managed Vanilla server. The [format 2 catalog](map-presets.md#private-trials) adds eight private trials for farms, settlements, wilderness and courses. For work on an existing server, identify player-owned areas and use a separate [plan](plan-format.md) for each dimension. Mining and hybrid servers need their own designs.
+Choose a new managed Vanilla server from 36 presets. Alongside the four starter files below, the [format 2 catalog](map-presets.md#managed-maps) includes eight settlement, wilderness and course maps and [24 gameplay variants](vanilla-scenarios.md). On an existing server, identify player ownership and use a separate [plan](plan-format.md) for each dimension.
 
 | Profile | Example project | What to verify in the world |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ The [medieval city brief](../examples/sample-city-config.json) describes a large
 
 ## Profiles with resets or progression
 
-The [operations planner](operations.md) has 24 review-only scenarios. Try `python -B -m mcagent ops-rehearse examples/designs/build_hub.review.json` for a transfer failure and recovery, or use [symmetric capture](../examples/designs/capture.review.json) for a multiplayer round. These simulations require no game, credentials or private state.
+The [operations planner](operations.md) also offers a separate rehearsal file for each of the 24 gameplay variants. Try `python -B -m mcagent ops-rehearse examples/designs/build_hub.review.json` for a transfer failure and recovery, or use [symmetric capture](../examples/designs/capture.review.json) for a multiplayer round. These simulations require no game, credentials or private state.
 
 For a resource reset, identify the exact dimension, exclude persistent bases, freeze cross-world transfers and capture player locations before cutover. Reconcile inventories and return points before reopening. If data ownership is unclear, leave the reset blocked.
 

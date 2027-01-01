@@ -72,7 +72,9 @@
     const type = Array.isArray(value) ? 'array' : value === null ? 'null' :
       Number.isSafeInteger(value) || typeof value === 'bigint' ? 'integer' : typeof value;
     if (rule.type) check(type === rule.type,field,rule.type);
-    if (own(rule,'const')) check(value === rule.const,field,String(rule.const));
+    if (own(rule,'const')) check(Array.isArray(rule.const)
+      ? Array.isArray(value) && value.length===rule.const.length && value.every((v,i)=>v===rule.const[i])
+      : value === rule.const,field,String(rule.const));
     if (rule.enum) check(rule.enum.includes(value),field,rule.enum.join(' / '));
     if (rule.maxLength) check(value.length <= rule.maxLength,field,rule.maxLength);
     if (rule.pattern) check(new RegExp(rule.pattern).test(value) && !/[\r\n]/.test(value),field,'ID');
@@ -93,7 +95,9 @@
     }
     // This catalog uses only preset-discriminated conditionals.
     for (const entry of rule.allOf || []) {
-      const branch = value.preset === entry.if.properties.preset.const ? entry.then : entry.else;
+      const condition=entry.if.properties.preset;
+      const match=condition.enum?condition.enum.includes(value.preset):value.preset===condition.const;
+      const branch = match ? entry.then : entry.else;
       if (branch) schema(value,branch,field);
     }
   }
@@ -161,7 +165,8 @@
       check(2*Math.max(Math.abs(x), Math.abs(z))+2 <= n,'play_border','spawn');
       for (const [a,b,c,d] of boxes)
         check(2*Math.max(x-a,z-b,c-x,d-z)<=n,'play_border','build_areas');
-      planOnly = n!==10000 || x!==0 || z!==0 || !registry.dimension_borders.includes(spec.minecraft_version);
+      if (!['frontier','resource_cycle'].includes(spec.preset))
+        planOnly = n!==10000 || x!==0 || z!==0 || !registry.dimension_borders.includes(spec.minecraft_version);
     }
     const big = totals.chunks > registry.limits.chunks || (spec.build_areas || [])
       .some(d=>Math.max(d.width,d.depth) > registry.limits.side);

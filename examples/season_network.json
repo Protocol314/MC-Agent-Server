@@ -1,0 +1,13 @@
+{
+  "deployment_format": 2,
+  "preset": "season_network",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "difficulty": "normal",
+  "build_areas": [{"id": "site", "origin": [32, -96], "width": 272, "depth": 192}],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "options": {"worlds": 6, "days": 42, "channels": 4},
+  "backup_hours": 12
+}

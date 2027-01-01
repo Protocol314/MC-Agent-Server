@@ -1,6 +1,6 @@
 # Provision a Java Edition server
 
-Choose a [city](../examples/city.json), [village](../examples/village.json), [survival](../examples/survival.json) or [quest](../examples/quest.json) configuration. Use one fresh operator home per new Vanilla server. The controller manages one instance under `~/.mcagent/managed`. Changing ports alone cannot switch its world, profile or release. Keep the directory private and RCON firewalled.
+Choose one of [36 managed deployment files](map-presets.md), including [24 playable scenarios](vanilla-scenarios.md). Use one fresh operator home per new Vanilla server. The controller manages one instance under `~/.mcagent/managed`. Changing ports alone cannot switch its world, profile or release. Keep the directory private and RCON firewalled.
 
 ## Preview and deploy
 
@@ -13,7 +13,7 @@ python -B -m mcagent deploy examples/survival.json --version 1.20.1 --dry-run
 python -B -m mcagent deploy examples/quest.json --version 26.3 --dry-run
 ```
 
-Check `version`, `java_source`, `capacity`, the planned world and `city_sha256`. For survival and quest, review `server_properties`. For quest, also review `quest_pack`. Clear all `blockers` and repeat the preview after any changes. The preview downloads nothing, creates no world and provides no runtime evidence.
+Check `version`, `java_source`, `capacity`, the planned world and `city_sha256`. Review `server_properties`, `gameplay`, `geometry_sha256` and `quest_pack` where present. Clear all `blockers` and repeat the preview after any changes. The preview downloads nothing, creates no world and provides no runtime evidence.
 
 Only after approving the design and accepting the [Minecraft EULA](https://www.minecraft.net/en-us/eula), run the matching command in a **private operator terminal**. Replace `CITY_SHA256` with that preview's 64-character `city_sha256`. Preserve the exact path, version and port options. For example, choose the line matching one of the last two previews.
 
@@ -27,6 +27,7 @@ Deployment verifies the Vanilla download, uses compatible Java or downloads a pi
 - **Survival** uses normal Vanilla terrain and structures. The controller checks the saved seed and generator and keeps this world. There is no offline region generation. Use `deploy` directly.
 - **City, village and quest** use a stopped copy of a fresh flat world. The controller verifies each generated region, preserves protected chunks and backs up the candidate before checking the central crossing at startup. To resume interrupted generation, repeat the reviewed deployment with the same file and options.
 - **Quest** needs `deploy` from the start to configure peaceful adventure mode. It stages a [Vanilla advancement pack](server-types.md#play-the-quest) for the selected version, verifies its files and checks that the pack is enabled. Test player progression separately.
+- **Scenario maps** stage a release-specific data pack on a stopped candidate, or on the initial natural world for Frontier. Check the pack inventory and the tick signal after launch. Observe the [gameplay checks](vanilla-scenarios.md#review-and-recovery) independently.
 
 For **city or village** only, the operator can split setup into `install --version 26.4.1 --accept-eula --seed 42`, `generate examples/city.json --approve CITY_SHA256`, `start` and `daemon` with the same CLI prefix. Match the approved file, seed and version. Generation requires a stopped, unused matching installation.
 
@@ -66,7 +67,7 @@ The [Mojang release manifest](https://piston-meta.mojang.com/mc/game/version_man
 | [26.4](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4) | 25 | 5136 | 778 | Explicit profile |
 | [26.4.1](https://www.minecraft.net/en-us/article/minecraft-java-edition-26-4-1) | 25 | 5141 | 779 | New example and standalone install default |
 
-All four profiles support these 27 versions. Set `"minecraft_version": "1.20.1"` or another exact release in the JSON. Survival and quest require this field. The optional `--version` on `deploy` and `generate` overrides the field for that invocation without changing the file. The effective version participates in `city_sha256`. Review again after any change. Use the same version for installation, generation and deployment. Moving tags such as `latest`, snapshots, other releases and third-party distributions are rejected.
+All 36 presets support these 27 versions. Set `"minecraft_version": "1.20.1"` or another exact release in the JSON. Survival and quest require this field. The optional `--version` on `deploy` and `generate` overrides the field for that invocation without changing the file. The effective version participates in `city_sha256`. Review again after any change. Use the same version for installation, generation and deployment. Moving tags such as `latest`, snapshots, other releases and third-party distributions are rejected.
 
 ```sh
 python -B -m mcagent install --version 1.20.1 --dry-run

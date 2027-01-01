@@ -1,0 +1,13 @@
+{
+  "deployment_format": 2,
+  "preset": "parkour_chain",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "difficulty": "peaceful",
+  "build_areas": [{"id": "site", "origin": [32, -32], "width": 128, "depth": 64}],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "options": {"gap": 2, "goals": 12, "minutes": 8},
+  "backup_hours": 12
+}

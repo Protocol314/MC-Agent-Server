@@ -17,14 +17,20 @@ globalThis.MCMapPreview = (() => {
     cobblestone: 0x7c8585, polished_andesite: 0xb6b3a8, chiseled_stone_bricks: 0xd5d4c7,
     deepslate_bricks: 0x515971, bricks: 0xd26540, spruce_planks: 0xb87c3b,
     sea_lantern: 0xeaffef, white_wool: 0xfff8e1, yellow_wool: 0xffd54a,
-    red_wool: 0xda4031, blue_wool: 0x3567db, yellow_terracotta: 0xf9b73e
+    red_wool: 0xda4031, blue_wool: 0x3567db, yellow_terracotta: 0xf9b73e,
+    bedrock:0x141925,stone:0x90969b,green_wool:0x639946,purple_wool:0x9550b2,orange_wool:0xff9133,
+    coal_ore:0x3f454a,copper_ore:0xc78962,iron_ore:0xd7b093,gold_ore:0xf9da38,
+    diamond_ore:0x59d9d4,emerald_ore:0x3ecb78
   };
   const kinds = {
     outside:['Outside build area','생성 구역 밖'],plan:['Plan only','계획도'],
     canal:['Canal','수로'],bed:['Soil','밭'],path:['Path','통로'],lamp:['Light','조명'],
     stair:['Stair','계단'],slope:['Terrace','언덕'],room:['Room','방'],wall:['Wall','벽'],
     water:['Basin','항만'],quay:['Quay','안벽'],pier:['Pier','부두'],marker:['Marker','표지'],
-    roof:['Roof','옥상'],
+    roof:['Roof','옥상'],island:['Island','섬'],void:['Catch floor','추락 구역 바닥'],ore:['Seam','광맥'],
+    tower:['Tower','탑'],gate:['Gate','관문'],district:['District','지구'],plot:['Lot','필지'],
+    platform:['Platform','발판'],ring:['Ring','경계선'],arena:['Arena','경기장'],pillar:['Column','기둥'],
+    tunnel:['Gallery below','지하 통로 위'],
     protected: ['Protected', '보호 구역'], ground: ['Grass', '초지'], high: ['Highlands', '고지대'],
     river: ['River', '강'], road: ['Road', '도로'], bridge: ['Bridge', '교량'],
     houses: ['House', '주택'], market: ['Market', '시장'], castle: ['Castle', '성'],
@@ -85,7 +91,7 @@ globalThis.MCMapPreview = (() => {
     const stride = span / width;
     const image = new ImageData(width, width);
     const pixels = image.data;
-    const heights = new Uint8Array(width * width);
+    const heights = new Int16Array(width * width);
     const coords = Int32Array.from({length: width}, (_, i) => Math.floor(i*span/width));
     let start = performance.now();
     for (let row = 0; row < width; row++) {
@@ -95,13 +101,13 @@ globalThis.MCMapPreview = (() => {
         const index = row * width + col;
         const {y, block, kind} = lookup ? lookup(index) : map.at(x, z);
         heights[index] = y;
-        const tint = kind==='outside' ? 0x23332a : colors[block] ?? 0x948c7b;
+        const tint = kind==='outside' ? 0x23332a : kind==='tunnel' ? 0x5b9485 : colors[block] ?? 0x948c7b;
         // Hill shading from the north-west and a small, fixed per-block dither.
         const dy = row ? y - heights[index - width] : 0;
         const dx = col ? y - heights[index - 1] : 0;
         const grain = ((Math.imul(x, 0x3ad8025f) ^ Math.imul(z, 0x1e35a7bd)) >>> 28) - 7;
         const light = (kind==='plan' && (row%32===0 || col%32===0) ? 1.25 : 1) + clamp((dy * 0.16 + dx * 0.11) / stride, -0.35, 0.24) + grain / 240;
-        const rise = block === 'grass_block' ? y - 64 : 0;
+        const rise = block === 'grass_block' && kind!=='island' ? y - 64 : 0;
         const i = index * 4;
         pixels[i] = ((tint >> 16) - 4.4 * rise) * light;
         pixels[i+1] = (((tint >> 8) & 255) - 3.2 * rise) * light;
@@ -217,7 +223,11 @@ globalThis.MCMapPreview = (() => {
     const switches=new Set(settings.features || []);
     if (projection?.doors.length) switches.add('houses');
     if (projection?.points[0]?.optional!==undefined) switches.add('quest_route');
-    if (type==='harbor' || type==='farmstead') switches.add('river');
+    for (const kind of projection?.kinds || []) {
+      if (kind==='water' || kind==='canal') switches.add('river');
+      if (kind==='road') switches.add('roads');
+      switches.add(kind);
+    }
     const focus = find('[data-action=focus]');
     focus.firstElementChild.hidden = quest;
     focus.lastElementChild.hidden = !quest;

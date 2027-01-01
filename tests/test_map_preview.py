@@ -13,6 +13,7 @@ NODE = shutil.which("node")
 SAMPLE = """
 if (!globalThis.crypto) globalThis.crypto = require('crypto').webcrypto;
 require('./assets/map-random.js');
+require('./assets/map-catalog.js');
 require('./assets/map-terrain.js');
 const {spec, chunks, landmarks} = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 MCMapTerrain.build(spec).then(map => {
@@ -31,8 +32,8 @@ class MapPreviewTests(unittest.TestCase):
     def test_browser_loads_preview_assets_in_order(self):
         page = (ROOT / "index.html").read_text(encoding="utf-8")
         offset = 0
-        assets = ("map-random", "map-terrain", "map-space", "map-catalog", "map-model",
-                  "map-layout", "map-preview", "map-editor", "operation-plans", "site")
+        assets = ("map-random", "map-catalog", "map-terrain", "map-space", "map-model",
+                  "map-venues", "map-layout", "map-preview", "map-editor", "operation-plans", "site")
         for asset in assets:
             src = f"assets/{asset}.js"
             offset = page.index(f'<script src="{src}"></script>', offset)

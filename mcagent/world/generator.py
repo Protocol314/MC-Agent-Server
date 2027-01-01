@@ -157,7 +157,7 @@ def _check_spawn(spec, spawn):
         half = spec["size"]//2
         require(-half <= x < half and -half <= z < half, "spawn outside project")
     column = columns(spec, x//16, z//16)[x % 16 + (z % 16) * 16]
-    require(len(column) == y+64 and BLOCKS[column[-1]] not in {"air", "water"},
+    require(column and len(column) == y+64 and BLOCKS[column[-1]] not in {"air", "water"},
             "generated terrain would obstruct the initial spawn")
 
 
@@ -273,8 +273,15 @@ def generate(home, spec, approval, workers):
         journal.quarantine()
     require(source_unchanged, "source changed during generation")
     settings = profiles.identity(spec)
-    if catalog.kind(spec) == "quest":
-        settings["quest_pack_sha256"] = profiles.stage_quest(target, profile, expected, spec)
+    if profiles.requires_pack(settings):
+        try:
+            installed = profiles.stage_quest(target, profile, expected, spec)
+            require(installed == settings.get("quest_pack_sha256", installed), "pack differs from approval")
+            settings["quest_pack_sha256"] = installed
+        except ValueError:
+            if journal:
+                journal.quarantine()
+            raise
     world_sha256 = digest(expected)
     candidate_unchanged = runtime.world_digest(candidate) == world_sha256
     if journal and not candidate_unchanged:

@@ -291,7 +291,9 @@ globalThis.MCMapLayout = (() => {
     const builders = {farmstead,harbor,three_centers:districts,hillside,
                       forked_trail:trail,courtyard_maze:maze,roof_walk:roof};
     if (!big && boxes.length) {
-      builders[spec.preset]();
+      if (catalog.presets[spec.preset]?.scenario)
+        MCMapVenues.build(spec,boxes[0],{paint,require,reserve,overlap,points,random:(key,n)=>f(seed,key,n)});
+      else builders[spec.preset]();
       validateWalks();
     }
     const work = boxes.length ? boxes : [[-32,-32,32,32]];
@@ -325,7 +327,8 @@ globalThis.MCMapLayout = (() => {
       return i=>values[data[i]];
     }
     return {size,center,focus:[floor((X+R)/2),floor((Z+B)/2),max(R-X,B-Z,32)],
-      boxes,protect,points,doors,plan:big || !boxes.length,at:(x,z)=>find(x,z).value,raster};
+      boxes,protect,points,doors,kinds:new Set(stamps.map(s=>s.value.kind)),
+      plan:big || !boxes.length,at:(x,z)=>find(x,z).value,raster};
   }
   return Object.freeze({build});
 })();

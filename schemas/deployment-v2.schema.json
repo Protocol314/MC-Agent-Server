@@ -8,14 +8,19 @@
   "properties": {
     "deployment_format": {"const": 2},
     "preset": {"enum": ["farmstead", "harbor", "three_centers", "hillside", "wild_no_structures",
-                        "forked_trail", "courtyard_maze", "roof_walk"]},
+                        "forked_trail", "courtyard_maze", "roof_walk",
+                        "fishing_isles", "frontier", "trade_route", "canal_puzzle", "guardian_raid",
+                        "growing_farm", "seasonal_ranch", "drop_course", "parkour_chain", "solo_sky",
+                        "coop_isles", "tiered_isle", "commons", "town_alliance", "market_district",
+                        "resource_cycle", "layer_mine", "growth_quarry", "capture", "closing_ring",
+                        "coop_defense", "build_hub", "adventure_region", "season_network"]},
     "preset_revision": {"const": 1},
     "minecraft_version": {"type": "string", "minLength": 1, "maxLength": 16, "pattern": "^[0-9]+(?:\\.[0-9]+){1,2}$"},
     "seed": {"type": "integer", "minimum": -9223372036854775808, "maximum": 9223372036854775807},
     "backup_hours": {"type": "integer", "minimum": 1, "maximum": 168},
     "terrain": {"enum": ["managed_flat", "natural"]},
     "difficulty": {"enum": ["peaceful", "easy", "normal", "hard"]},
-    "generate_structures": {"const": false},
+    "generate_structures": {"type": "boolean"},
     "build_areas": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/area"}},
     "protected_chunks": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/box"}},
     "play_border": {
@@ -32,14 +37,14 @@
   },
   "allOf": [
     {
-      "if": {"properties": {"preset": {"const": "wild_no_structures"}}},
+      "if": {"properties": {"preset": {"enum": ["wild_no_structures", "frontier"]}}},
       "then": {
         "required": ["difficulty", "generate_structures"],
         "properties": {"terrain": {"const": "natural"}, "build_areas": {"maxItems": 0},
-                       "protected_chunks": {"maxItems": 0}, "options": false}
+                       "protected_chunks": {"maxItems": 0}}
       },
       "else": {"properties": {"terrain": {"const": "managed_flat"}, "build_areas": {"minItems": 1},
-                              "difficulty": false, "generate_structures": false}}
+                              "generate_structures": false}}
     },
     {
       "if": {"properties": {"preset": {"const": "three_centers"}}},
@@ -91,6 +96,265 @@
         "height": {"type": "integer", "minimum": 2, "maximum": 3},
         "path_width": {"enum": [3, 5, 7]}
       }}}}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "wild_no_structures"}}},
+      "then": {"properties": {"generate_structures": {"const": false}, "options": false}}
+    },
+    {
+      "if": {"properties": {"preset": {"enum": ["farmstead", "harbor", "three_centers", "hillside",
+                                                "forked_trail", "courtyard_maze", "roof_walk"]}}},
+      "then": {"properties": {"difficulty": false}}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "fishing_isles"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["islands","spacing","piers"], "additionalProperties": false, "properties": {
+          "islands": {"type": "integer", "minimum": 2, "maximum": 20},
+          "spacing": {"type": "integer", "minimum": 96, "maximum": 1024},
+          "piers": {"type": "integer", "minimum": 1, "maximum": 6}
+        }}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "frontier"}}},
+      "then": {"required": ["play_border","options","generate_structures","difficulty"], "properties": {
+        "play_border": {"properties":{"center":{"const":[0,0]},"side_blocks":{"minimum":1024,"maximum":400000}}},
+        "options": {"required": ["safe_radius","party"], "additionalProperties": false, "properties": {
+          "safe_radius": {"type": "integer", "minimum": 16, "maximum": 500},
+          "party": {"type": "integer", "minimum": 1, "maximum": 8}
+        }},
+        "generate_structures": {"const":true}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "trade_route"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["goals","optional","span"], "additionalProperties": false, "properties": {
+          "goals": {"type": "integer", "minimum": 2, "maximum": 24},
+          "optional": {"type": "integer", "minimum": 0, "maximum": 12},
+          "span": {"type": "integer", "minimum": 512, "maximum": 32000}
+        }},
+        "difficulty": {"const":"peaceful"}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "canal_puzzle"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["floors","rooms","keys"], "additionalProperties": false, "properties": {
+          "floors": {"type": "integer", "minimum": 1, "maximum": 6},
+          "rooms": {"type": "integer", "minimum": 4, "maximum": 16},
+          "keys": {"type": "integer", "minimum": 1, "maximum": 3}
+        }},
+        "difficulty": {"const":"peaceful"}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "guardian_raid"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["party","waves","instances"], "additionalProperties": false, "properties": {
+          "party": {"type": "integer", "minimum": 2, "maximum": 8},
+          "waves": {"type": "integer", "minimum": 1, "maximum": 12},
+          "instances": {"type": "integer", "minimum": 1, "maximum": 8}
+        }},
+        "difficulty": {"enum":["easy","normal","hard"]}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "growing_farm"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["plots","width","stages"], "additionalProperties": false, "properties": {
+          "plots": {"type": "integer", "minimum": 1, "maximum": 32},
+          "width": {"type": "integer", "minimum": 15, "maximum": 201},
+          "stages": {"type": "integer", "minimum": 2, "maximum": 12}
+        }}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "seasonal_ranch"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["pens","days","members"], "additionalProperties": false, "properties": {
+          "pens": {"type": "integer", "minimum": 1, "maximum": 24},
+          "days": {"type": "integer", "minimum": 7, "maximum": 120},
+          "members": {"type": "integer", "minimum": 1, "maximum": 16}
+        }}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "drop_course"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["drop","goals","lives"], "additionalProperties": false, "properties": {
+          "drop": {"type": "integer", "minimum": 12, "maximum": 240},
+          "goals": {"type": "integer", "minimum": 1, "maximum": 16},
+          "lives": {"type": "integer", "minimum": 1, "maximum": 10}
+        }},
+        "difficulty": {"const":"peaceful"}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "parkour_chain"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["gap","goals","minutes"], "additionalProperties": false, "properties": {
+          "gap": {"type": "integer", "minimum": 1, "maximum": 4},
+          "goals": {"type": "integer", "minimum": 2, "maximum": 32},
+          "minutes": {"type": "integer", "minimum": 1, "maximum": 60}
+        }},
+        "difficulty": {"const":"peaceful"}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "solo_sky"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["width","spacing","stages"], "additionalProperties": false, "properties": {
+          "width": {"type": "integer", "minimum": 15, "maximum": 201},
+          "spacing": {"type": "integer", "minimum": 224, "maximum": 2048},
+          "stages": {"type": "integer", "minimum": 2, "maximum": 10}
+        }}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "coop_isles"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["islands","party","spacing"], "additionalProperties": false, "properties": {
+          "islands": {"type": "integer", "minimum": 2, "maximum": 32},
+          "party": {"type": "integer", "minimum": 2, "maximum": 8},
+          "spacing": {"type": "integer", "minimum": 128, "maximum": 2048}
+        }}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "tiered_isle"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["stages","width","party"], "additionalProperties": false, "properties": {
+          "stages": {"type": "integer", "minimum": 2, "maximum": 16},
+          "width": {"type": "integer", "minimum": 15, "maximum": 301},
+          "party": {"type": "integer", "minimum": 1, "maximum": 8}
+        }}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "commons"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["plots","width","members"], "additionalProperties": false, "properties": {
+          "plots": {"type": "integer", "minimum": 2, "maximum": 128},
+          "width": {"type": "integer", "minimum": 9, "maximum": 201},
+          "members": {"type": "integer", "minimum": 1, "maximum": 16}
+        }}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "town_alliance"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["plots","members","width"], "additionalProperties": false, "properties": {
+          "plots": {"type": "integer", "minimum": 2, "maximum": 128},
+          "members": {"type": "integer", "minimum": 2, "maximum": 16},
+          "width": {"type": "integer", "minimum": 16, "maximum": 256}
+        }}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "market_district"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["plots","shops","width"], "additionalProperties": false, "properties": {
+          "plots": {"type": "integer", "minimum": 1, "maximum": 64},
+          "shops": {"type": "integer", "minimum": 1, "maximum": 10},
+          "width": {"type": "integer", "minimum": 9, "maximum": 101}
+        }}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "resource_cycle"}}},
+      "then": {"required": ["play_border","options","difficulty"], "properties": {
+        "play_border": {"properties":{"center":{"const":[0,0]},"side_blocks":{"minimum":512,"maximum":100000}}},
+        "options": {"required": ["days","ore"], "additionalProperties": false, "properties": {
+          "days": {"type": "integer", "minimum": 1, "maximum": 90},
+          "ore": {"type": "integer", "minimum": 1, "maximum": 40}
+        }}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "layer_mine"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["layers","depth","ore"], "additionalProperties": false, "properties": {
+          "layers": {"type": "integer", "minimum": 2, "maximum": 12},
+          "depth": {"type": "integer", "minimum": 4, "maximum": 24},
+          "ore": {"type": "integer", "minimum": 1, "maximum": 50}
+        }}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "growth_quarry"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["stages","quota","days"], "additionalProperties": false, "properties": {
+          "stages": {"type": "integer", "minimum": 2, "maximum": 16},
+          "quota": {"type": "integer", "minimum": 50, "maximum": 10000},
+          "days": {"type": "integer", "minimum": 1, "maximum": 60}
+        }}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "capture"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["teams","team_size","minutes"], "additionalProperties": false, "properties": {
+          "teams": {"type": "integer", "minimum": 2, "maximum": 4},
+          "team_size": {"type": "integer", "minimum": 1, "maximum": 8},
+          "minutes": {"type": "integer", "minimum": 2, "maximum": 60}
+        }},
+        "difficulty": {"const":"peaceful"}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "closing_ring"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["teams","team_size","diameter"], "additionalProperties": false, "properties": {
+          "teams": {"type": "integer", "minimum": 2, "maximum": 4},
+          "team_size": {"type": "integer", "minimum": 1, "maximum": 8},
+          "diameter": {"type": "integer", "minimum": 16, "maximum": 256}
+        }},
+        "difficulty": {"const":"peaceful"}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "coop_defense"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["party","waves","minutes"], "additionalProperties": false, "properties": {
+          "party": {"type": "integer", "minimum": 2, "maximum": 16},
+          "waves": {"type": "integer", "minimum": 2, "maximum": 24},
+          "minutes": {"type": "integer", "minimum": 2, "maximum": 90}
+        }},
+        "difficulty": {"enum":["easy","normal","hard"]}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "build_hub"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["worlds","channels","days"], "additionalProperties": false, "properties": {
+          "worlds": {"type": "integer", "minimum": 2, "maximum": 12},
+          "channels": {"type": "integer", "minimum": 1, "maximum": 12},
+          "days": {"type": "integer", "minimum": 1, "maximum": 90}
+        }}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "adventure_region"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["worlds","party","instances"], "additionalProperties": false, "properties": {
+          "worlds": {"type": "integer", "minimum": 2, "maximum": 12},
+          "party": {"type": "integer", "minimum": 1, "maximum": 8},
+          "instances": {"type": "integer", "minimum": 1, "maximum": 16}
+        }},
+        "difficulty": {"const":"peaceful"}
+      }}
+    },
+    {
+      "if": {"properties": {"preset": {"const": "season_network"}}},
+      "then": {"required": ["options","difficulty"], "properties": {
+        "options": {"required": ["worlds","days","channels"], "additionalProperties": false, "properties": {
+          "worlds": {"type": "integer", "minimum": 2, "maximum": 16},
+          "days": {"type": "integer", "minimum": 7, "maximum": 180},
+          "channels": {"type": "integer", "minimum": 1, "maximum": 16}
+        }}
+      }}
     }
   ],
   "$defs": {

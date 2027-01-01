@@ -68,8 +68,9 @@ class DeploymentProfiles(unittest.TestCase):
         if not root.exists():
             return {}
         overworld = root / city_release(self.quest).overworld
+        regions = generator.regions(self.quest) if overworld.is_dir() and catalog.kind(self.quest) != "survival" else []
         result = {(overworld / "region" / f"r.{x}.{z}.mca").relative_to(root).as_posix(): "f"*64
-                  for x, z in generator.regions(self.quest)}
+                  for x, z in regions}
         for path in root.rglob("*"):
             if path.is_file():
                 result[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -78,10 +79,150 @@ class DeploymentProfiles(unittest.TestCase):
     def simulate(self, spec):
         args = arguments(["deploy", "fixture", "--workers", "1"])
         args.accept_eula, args.approve = True, catalog.approval(spec)
-        args.private_trial = "deployment_format" in spec
+        self.assertFalse(args.private_trial)
         return deploy.deploy(self.home, spec, args)
 
-    def test_trial_generates_and_checks_the_reviewed_pack(self):
+    def game_responses(self, spec, *, ticking=True):
+        pulse = 0
+
+        def answer(command):
+            nonlocal pulse
+            if command == "datapack list enabled":
+                return "Enabled: [vanilla], [file/mcagent_quest (world)]"
+            if command == "data get storage mcagent:game pulse":
+                pulse += int(ticking)
+                return f"Storage mcagent:game has the following contents: {pulse}"
+            if command.endswith("worldborder center 0.0 0.0"):
+                return "Nothing changed. The world border is already centered there"
+            if command.endswith("worldborder get"):
+                return f"The world border is currently {spec['play_border']['side_blocks']} block(s) wide"
+            raise AssertionError(command)
+        self.command.side_effect = answer
+        self.mock(profiles.time, "sleep")
+
+    def test_all_new_maps_use_normal_deploy_and_bind_backups(self):
+        for name in sorted(catalog.SCENARIOS | catalog.ORIGINAL_V2):
+            with self.subTest(name=name):
+                # Keep fixtures short even when Windows supplies a long sandbox TEMP path.
+                self.home = Path(self.enterContext(tempfile.TemporaryDirectory(prefix=""))).resolve()
+                self.quest = catalog.template(name)
+                self.game_responses(self.quest)
+                preview = generator.design(self.quest)
+                result = self.simulate(self.quest)
+                settings = backup.manifest(self.home, result["backup"])["settings"]
+                self.assertEqual(result["city_sha256"], preview["city_sha256"])
+                self.assertEqual((result["stage"], result["access"]), ("managed", "private"))
+                self.assertTrue(profiles.matches(settings, self.quest))
+                self.assertEqual("spawn_block" in settings, self.quest["terrain"] == "managed_flat")
+                if name in catalog.SCENARIOS:
+                    self.assertEqual(result["gameplay"]["worlds"], 1)
+                    self.assertEqual(settings["quest_pack_sha256"], preview["quest_pack"]["sha256"])
+                    self.command.assert_any_call("data get storage mcagent:game pulse")
+                    with (patch.object(backup, "restore", return_value=runtime.selected(self.home)),
+                          patch.object(survey, "level_data")):
+                        runtime.lifecycle(self.home, "restore", result["backup"])
+                    self.assertTrue(profiles.matches(runtime.read(self.home / "active.json"), self.quest))
+                self.command.reset_mock()
+
+    def test_gameplay_tick_stale_and_backup_injection_fail_closed(self):
+        self.quest = catalog.template("market_district")
+        self.game_responses(self.quest, ticking=False)
+        with self.assertRaisesRegex(ValueError, "not advancing"):
+            self.simulate(self.quest)
+        state = runtime.read(self.active)
+        self.assertEqual((state["state"], state["desired"]), ("held", "stopped"))
+        self.assertEqual(self.stop.call_count, 2)
+        settings = backup.manifest(self.home, state["last_backup"])["settings"]
+        for key in ("quest_pack_sha256", "game_revision", "max_players"):
+            changed = {k:v for k,v in settings.items() if k != key}
+            with (patch.object(backup, "manifest", return_value={"settings": changed}),
+                  patch.object(backup, "restore", side_effect=AssertionError),
+                  self.assertRaisesRegex(ValueError, "gameplay differs")):
+                runtime.lifecycle(self.home, "restore", state["last_backup"])
+            self.assertEqual(runtime.read(self.active), state)
+
+    def test_modified_gameplay_cannot_start_or_be_backed_up(self):
+        self.quest = catalog.template("solo_sky")
+        self.game_responses(self.quest)
+        result = self.simulate(self.quest)
+        path = runtime.selected(self.home) / "world/datapacks/mcagent_quest"
+        next(path.rglob("tick.mcfunction")).write_bytes(b"# changed")
+        for action in ("start", "backup", "restore"):
+            with (patch.object(survey,"level_data"),
+                  patch.object(backup,"restore",return_value=runtime.selected(self.home)),
+                  self.assertRaisesRegex(ValueError, "contents changed")):
+                runtime.lifecycle(self.home, action, result["backup"])
+        self.assertEqual(self.start.call_count, 2)
+
+    def test_interrupted_frontier_only_completes_exact_files_before_boot(self):
+        self.quest = spec = catalog.template("frontier")
+        self.mock(server, "check_resume")
+        self.game_responses(spec)
+        with patch.object(backup, "backup", side_effect=OSError("interrupted")):
+            with self.assertRaisesRegex(OSError, "interrupted"):
+                self.simulate(spec)
+        state = runtime.read(self.active)
+        self.assertEqual(state["state"], "initializing")
+        release = runtime.selected(self.home)
+        folder = release / "world/datapacks/mcagent_quest"
+        tick = next(folder.rglob("tick.mcfunction"))
+        tick.write_bytes(b"# changed")
+        args = arguments(["deploy", "fixture", "--dry-run"])
+        self.assertIn("gameplay pack changed", str(deploy.deploy(self.home, spec, args)["blockers"]))
+        with self.assertRaisesRegex(ValueError, "gameplay pack changed"):
+            self.simulate(spec)
+        self.start.assert_called_once()
+        self.install.assert_called_once()
+        self.assertEqual(runtime.read(self.active), state)
+        tick.unlink()
+        self.start.side_effect = lambda home, rel: profiles.verify_managed_pack(rel/"world", state)
+        self.assertEqual(self.simulate(spec)["state"], "running")
+        self.assertTrue(tick.is_file())
+
+    def test_foreign_pack_is_rejected_before_resume_launch_snapshot_or_restore(self):
+        self.quest = catalog.template("capture")
+        self.game_responses(self.quest)
+        with patch.object(server, "start", side_effect=RuntimeError("interrupted")):
+            with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                self.simulate(self.quest)
+        foreign = runtime.selected(self.home) / "world/datapacks/unreviewed.zip"
+        foreign.parent.mkdir(parents=True)
+        foreign.write_bytes(b"fixture")
+        with (patch.object(server, "check_resume"), self.assertRaisesRegex(ValueError, "unexpected data pack")):
+            self.simulate(self.quest)
+        self.start.assert_not_called()
+        foreign.unlink()
+        with patch.object(server, "check_resume"):
+            result = self.simulate(self.quest)
+        release = runtime.selected(self.home)
+        (release / "world/datapacks/other").mkdir()
+        before = runtime.read(self.active)
+        for action in ("start", "backup", "restore"):
+            with (patch.object(survey, "level_data"), patch.object(backup, "restore", return_value=release),
+                  self.assertRaisesRegex(ValueError, "unexpected data pack")):
+                runtime.lifecycle(self.home, action, result["backup"])
+            self.assertEqual(runtime.read(self.active), before)
+        self.assertEqual(self.start.call_count, 2)
+
+    def test_supervisor_defers_work_on_missing_gameplay_heartbeat(self):
+        from mcagent import monitor, scheduler
+        self.quest = catalog.template("solo_sky")
+        self.game_responses(self.quest)
+        self.simulate(self.quest)
+        self.mock(scheduler, "initialize")
+        self.mock(scheduler, "jobs", return_value={"backup": {"state": "ready", "due": 500}})
+        self.mock(monitor, "observe", side_effect=lambda *unused: {
+            "healthy": True, "empty": True, "running": True, **runtime.capacity(self.home)})
+        self.assertEqual(daemon.cycle(self.home, None, 100)["state"], "monitoring")
+        self.assertTrue(runtime.read(self.home / "health.json")["gameplay_active"])
+        self.game_responses(self.quest, ticking=False)
+        self.assertEqual(daemon.cycle(self.home, None, 501)["state"], "deferred")
+        health = runtime.read(self.home / "health.json")
+        self.assertFalse(health["healthy"] or health["gameplay_active"])
+        self.assertEqual(self.start.call_count, 2)
+        self.stop.assert_called_once()
+
+    def test_managed_course_generates_and_checks_the_reviewed_pack(self):
         self.quest = catalog.template("forked_trail")
         preview = generator.design(self.quest)
         result = self.simulate(self.quest)
@@ -119,11 +260,11 @@ class DeploymentProfiles(unittest.TestCase):
         self.assertEqual(runtime.read(self.active)["state"],"held")
         self.stop.assert_called_once()
 
-    def test_farm_trial_retains_preset_and_protection_on_backup(self):
+    def test_managed_farm_retains_preset_and_protection_on_backup(self):
         self.quest = catalog.template("farmstead")
         result = self.simulate(self.quest)
         state = runtime.read(self.active)
-        self.assertEqual(result["stage"], "trial")
+        self.assertEqual(result["stage"], "managed")
         self.assertEqual(self.region.call_count, 2)
         self.assertEqual(state["server_type"], "settlement")
         self.assertEqual(state["spawn_block"], "grass_block")

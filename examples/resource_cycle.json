@@ -1,0 +1,14 @@
+{
+  "deployment_format": 2,
+  "preset": "resource_cycle",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "difficulty": "normal",
+  "build_areas": [{"id": "site", "origin": [32, -64], "width": 128, "depth": 128}],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "options": {"days": 14, "ore": 8},
+  "backup_hours": 12,
+  "play_border": {"center": [0, 0], "side_blocks": 10000}
+}

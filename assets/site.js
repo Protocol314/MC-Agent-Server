@@ -70,7 +70,7 @@ for (const panel of document.querySelectorAll('.console')) {
   labels.push(label);
 }
 const mapEditor = MCMapEditor(example);
-const operationsEditor = MCOperations.mount(document.getElementById('scenarios'));
+const operationsEditor = MCOperations.mount(document.getElementById('scenarios'),mapEditor.open);
 function replay() {
   lever.setAttribute('aria-pressed', 'true');
   flow.classList.remove('running','off');

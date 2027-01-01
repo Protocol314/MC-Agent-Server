@@ -1,0 +1,13 @@
+{
+  "deployment_format": 2,
+  "preset": "closing_ring",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "difficulty": "peaceful",
+  "build_areas": [{"id": "site", "origin": [32, -72], "width": 144, "depth": 144}],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "options": {"teams": 4, "team_size": 2, "diameter": 48},
+  "backup_hours": 12
+}

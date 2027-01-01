@@ -40,7 +40,12 @@ def arguments(argv):
 
     command("demo", "Rehearse the two-post example offline")
     catalog = command("catalog", "List local map presets or print the exact JSON for a preset")
-    catalog.add_argument("preset", nargs="?", help="preset ID from the catalog")
+    source = catalog.add_mutually_exclusive_group()
+    source.add_argument("preset", nargs="?", help="preset ID from the catalog")
+    source.add_argument("--from-design", type=Path, metavar="REVIEW.json",
+                        help="export a fresh Vanilla map using the design's parameters, never its authority")
+    catalog.add_argument("--output", type=Path, metavar="MAP.json",
+                         help="write one new UTF-8 map file without overwriting an existing file")
     designs = command("designs", "List review-only scenarios or export a design")
     designs.add_argument("scenario", nargs="?")
     design = command("design-check", "Check a non-deployable operations design offline")
@@ -106,7 +111,7 @@ def arguments(argv):
     deploy = command("deploy", "Review a map or deploy an eligible private Vanilla server")
     deploy.add_argument("--accept-eula", action="store_true", help="accept https://www.minecraft.net/en-us/eula")
     deploy.add_argument("--private-trial", action="store_true",
-                        help="allow a reviewed format 2 candidate on a fresh, private Vanilla instance")
+                        help="accepted for older scripts, managed maps need no trial flag")
     deploy.add_argument("--port", type=int, default=25565)
     deploy.add_argument("--rcon-port", type=int, default=25575)
     for city in (generate, deploy):
@@ -303,7 +308,19 @@ def run(args):
         return _operations_command(args)
     if args.action == "catalog":
         from .catalog import listing, template
-        print(encode(listing() if args.preset is None else template(args.preset)))
+        if args.from_design is not None:
+            from . import opsdesign, scenarios
+            result = scenarios.from_design(opsdesign.read_input(args.from_design))
+        else:
+            result = listing() if args.preset is None else template(args.preset)
+        if args.output is None:
+            print(encode(result))
+        else:
+            require(args.from_design is not None or args.preset is not None, "choose one map to export")
+            require(args.output.suffix == ".json" and not args.output.name.endswith(".review.json"),
+                    "choose a new deployment .json file")
+            with args.output.open("x", encoding="utf-8", newline="\n") as target:
+                target.write(encode(result) + "\n")
         return
     if args.action in ("modpack", "modpack-install", "modpack-check", "modpack-verify", "modpack-log"):
         return _pack_command(args)

@@ -96,7 +96,12 @@ def preflight(home, seed, port, rcon_port, city=None, *, version=DEFAULT):
             blockers.append("managed installation exists, inspect mcagent status")
         if not blockers and city:
             try:
-                server.check_resume(selected(home), state, port, rcon_port)
+                release = selected(home)
+                server.check_resume(release, state, port, rcon_port)
+                if stage == "initializing" and city.get("preset") in catalog.SCENARIOS:
+                    profiles.check_initial_packs(release / "world", profile, city)
+                elif stage == "generated" or (stage == "new" and catalog.kind(city) == "survival"):
+                    profiles.verify_managed_pack(release / "world", state)
             except (OSError, ValueError) as exc:
                 blockers.append(f"verify managed server settings: {exc}")
     java = installer.java_source(profile)
@@ -205,9 +210,10 @@ def install(home, *, seed, port, rcon_port, accept_eula, version=DEFAULT, spec=N
 
     require(accept_eula, "review https://www.minecraft.net/en-us/eula and explicitly pass --accept-eula")
     profile = resolve(version)
-    settings = profiles.identity(spec)
     if spec is not None:
+        require(not catalog.blockers(spec), "unsupported map for installation")
         require(city_release(spec) == profile and spec["seed"] == seed, "installation spec mismatch")
+    settings = profiles.identity(spec)
     existing = (home / "active.json").exists()
     if existing:
         state = read(home / "active.json")
@@ -229,11 +235,15 @@ def install(home, *, seed, port, rcon_port, accept_eula, version=DEFAULT, spec=N
         configure(release, seed, port, rcon_port, profile, settings)
         store(home / "active.json", {"release": release.name, "version": version,
                                      "state": "initializing", "seed": seed, **settings})
+    elif settings.get("preset") in catalog.SCENARIOS:
+        if profiles.check_initial_packs(release / "world", profile, spec):
+            installed = profiles.stage_quest(release / "world", profile, {}, spec)
+            require(installed == settings["quest_pack_sha256"], "pack differs from approval")
     server.start(home, release)
     try:
         if "play_border" in settings:
             from .border import observe
-            observe(release,profile,settings["play_border"],initialize=True)
+            observe(release, profile, settings["play_border"], initialize=True, preset=settings.get("preset"))
     except (ValueError, OSError, RuntimeError, KeyboardInterrupt):
         store(home / "active.json", {**read(home / "active.json"), "state":"held","desired":"stopped"})
         raise
@@ -245,7 +255,11 @@ def install(home, *, seed, port, rcon_port, accept_eula, version=DEFAULT, spec=N
         result = survey(release / "world", seed, profile, natural=True, **options)
         if "play_border" in settings:
             x,_,z = result["spawn"]
-            require(max(abs(x),abs(z)) < 4998, "spawn too close to the private border")
+            require(2 * max(abs(x), abs(z)) + 4 < settings["play_border"]["side_blocks"],
+                    "spawn too close to the private border")
+        if profiles.requires_pack(settings):
+            installed = profiles.stage_quest(release / "world", profile, {}, spec)
+            require(installed == settings["quest_pack_sha256"], "pack differs from approval")
     pristine = world_digest(release)
     state = {"release": release.name, "version": version, "state": "new", "seed": seed, **settings}
     baseline = backup.backup(home, release, state=state)
@@ -333,18 +347,19 @@ def launch(home, release):
             snapshot(home, release)
             state = read(home / "active.json")
     first_start = state["state"] in {"generated", "restored"} and "spawn_block" in state
-    quest = state.get("server_type") == "quest"
-    if quest:
-        profiles.verify_quest(release / "world", state.get("quest_pack_sha256"))
+    quest = profiles.requires_pack(state)
+    profiles.verify_managed_pack(release / "world", state)
     try:
         server.start(home, release)
         if "play_border" in state:
             from .border import observe
-            state["border_observation"] = observe(release,profile,state["play_border"])
+            state["border_observation"] = observe(release, profile, state["play_border"], preset=state.get("preset"))
         if first_start:
             _observe_spawn(release, state["spawn_block"], profile)
         if quest:
             profiles.observe_quest(release)
+            if state.get("preset") in catalog.SCENARIOS:
+                profiles.observe_game(release)
     except (ValueError, OSError, RuntimeError, KeyboardInterrupt):
         if first_start or quest or "play_border" in state or (state["state"] == "new" and state.get("server_type") == "survival"):
             state.update(state="held", desired="stopped")
@@ -363,8 +378,7 @@ def snapshot(home, release):
     require(state["state"] in {"new", "generated", "serving", "restored"}, "release is not ready for backup")
     installed_profile(home, state)
     require(state["state"] != "generated" or "spawn_block" in state, "deploy the reviewed city first")
-    if state.get("server_type") == "quest":
-        profiles.verify_quest(release / "world", state.get("quest_pack_sha256"))
+    profiles.verify_managed_pack(release / "world", state)
     restart = server.process(home, release) is not None
     if restart:
         with server.client(release) as rcon:
@@ -418,13 +432,16 @@ def lifecycle(home, action, backup_id=None):
                     "backup preset differs from reviewed installation")
             require(settings["server_type"] == "survival" or "spawn_block" in settings,
                     "restore a generated map instead of the unbuilt baseline")
-        if settings.get("server_type") == "quest":
+        if settings.get("preset") in catalog.SCENARIOS:
+            require(all(k in current and settings.get(k) == current[k] for k in
+                        ("quest_pack_sha256", "max_players", "game_revision")),
+                    "backup gameplay differs from installation")
+        if profiles.requires_pack(settings):
             require("quest_pack_sha256" in settings, "restore the generated quest backup, not the empty baseline")
         restored = backup.restore(home, backup_id)
         level_data(restored / "world", profile)
         world_digest(restored)
-        if settings.get("server_type") == "quest":
-            profiles.verify_quest(restored / "world", settings["quest_pack_sha256"])
+        profiles.verify_managed_pack(restored / "world", settings)
         store(home / "active.json", {**settings, "release": restored.name, "previous": release.name,
                                      "restore_seconds": round(time.monotonic()-started,3),
                                      "baseline": backup_id, "state": "restored", "desired": "stopped"})
@@ -453,6 +470,7 @@ def status(home):
     return {"release": release.name, "version": state.get("version", LEGACY), "stage": state["state"],
             **{key: state[key] for key in ("server_type", "difficulty", "preset", "preset_revision",
                                            "generate_structures","play_border","border_observation",
+                                           "game_revision", "max_players", "quest_pack_sha256",
                                            "restore_seconds") if key in state},
             "backup": state.get("last_backup", state.get("baseline")),
             "backup_schedule":backup_status(state,int(time.time())),

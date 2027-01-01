@@ -1,0 +1,13 @@
+{
+  "deployment_format": 2,
+  "preset": "coop_defense",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "difficulty": "normal",
+  "build_areas": [{"id": "site", "origin": [32, -48], "width": 96, "depth": 96}],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "options": {"party": 6, "waves": 8, "minutes": 20},
+  "backup_hours": 12
+}

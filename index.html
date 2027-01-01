@@ -448,9 +448,12 @@ html[lang=ko] .hero p{max-width:460px}
 #map-preset{width:100%;color:var(--white);font-size:16px;font-weight:600;background:#0d130e;padding:0 10px;height:44px;border:1px solid #586b5e}
 .preset-status{margin-top:12px;color:var(--muted);font:13px/1.35 Consolas,monospace}
 #map-stage{font:650 12px/1.5 system-ui,sans-serif;padding:3px 8px;background:#263722;color:var(--green)}
-#map-stage[data-stage=trial]{color:#ffd87a;background:#382d1d}
-#example #trial-note,#example #import-error{font-size:13px;margin-bottom:0}
-#example #trial-note{color:#f0dcb2}
+#map-stage[data-stage=review],#map-stage[data-stage=invalid]{background:#382d1d;color:#ffda89}
+#example #import-error{font-size:13px;margin-bottom:0}
+#example #scenario-note{font-size:14px;color:#b8c8ba;border-left:2px solid var(--green);padding-left:12px;margin:12px 0 16px;line-height:1.6}
+#scenario-note b{display:block;color:var(--green);font:600 13px/1.6 Consolas,monospace}
+#example .fit-site{font-size:14px;font-weight:600;color:var(--green);padding:6px 0}
+#example .scenario-fields small{display:block;font-size:12px;color:var(--muted);margin:3px 0 8px}
 #example #layout-error,#example #import-error{color:#ffb59d;overflow-wrap:anywhere}
 #map-summary:not(:empty){display:block;color:#d0eac8;font-size:14px;margin-top:12px}
 .extra-section{border-top:1px solid #364239;margin:16px 0 0;font-size:14px}
@@ -514,9 +517,9 @@ html[lang=ko] .hero p{max-width:460px}
 #ops-fields input[aria-invalid=true]+small,#ops-error{color:#ffb59d}
 #ops-error{font-size:14px;margin-top:12px}
 .ops-buttons,#ops-save{display:flex;align-items:center;gap:8px}
-.ops-buttons{margin-top:18px;justify-content:space-between}
-#ops-save{color:#14210e;background:var(--green);box-shadow:inset 0 3px #bcfa93,inset 0 -4px #569830;font-size:14px;font-weight:700;padding:10px 14px}
-#ops-save:enabled:hover{background:#b4f385}
+.ops-buttons{margin-top:18px;justify-content:space-between;flex-wrap:wrap}
+#ops-save{background:#243328;color:var(--green);border:1px solid #577451;box-shadow:none;font-size:14px;font-weight:700;padding:10px 14px}
+#ops-save:enabled:hover{background:#334730}
 #ops-save:disabled{opacity:.48;cursor:not-allowed}
 #ops-save svg{width:16px;height:16px}
 #ops-name{font-size:23px;line-height:1.3}
@@ -526,6 +529,13 @@ html[lang=ko] .hero p{max-width:460px}
 #ops-features{display:flex;gap:6px;flex-wrap:wrap}
 #ops-features li{background:#243328;border:1px solid #394b3b;padding:4px 9px;font-size:13px;color:#d6eaca}
 .ops-hold{font-size:14px;color:var(--muted);margin-top:14px;text-wrap:pretty}
+.ops-convert{border-top:1px solid #415043;margin-top:18px;padding-top:16px}
+.ops-convert b{font-size:14px;color:var(--green)}
+.ops-convert p{font-size:14px;line-height:1.55;margin-top:6px;text-wrap:pretty}
+#ops-external{color:var(--muted)}
+#ops-open{background:var(--green);color:#14210e;font-weight:700;margin-top:14px;padding:11px 16px;box-shadow:inset 0 3px #bcfa93,inset 0 -4px #569830}
+#ops-open:enabled:hover{background:#b4f385}
+#ops-open:disabled{opacity:.5;cursor:not-allowed}
 #ops-command{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#090e0b;border-left:3px solid #70b549;color:#b2e695;margin:15px 0;padding:12px;font:14px/1.5 Consolas,monospace}
 #ops-output summary{cursor:pointer;color:var(--green);font-size:14px;overflow-wrap:anywhere}
 #ops-output pre{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 Consolas,monospace}
@@ -603,7 +613,7 @@ html[lang=ko] .hero p{max-width:460px}
       <div>
         <div class="eyebrow" data-ko="마인크래프트 자바 에디션 · 26.4.1">Minecraft Java Edition · 26.4.1</div>
         <h1>MC Agent <span>Server <a class="release-link" href="https://github.com/Protocol314/MC-Agent-Server/releases/tag/v1.0.0">v1.0.0<svg aria-hidden="true"><use href="#arrow"/></svg></a></span></h1>
-        <p data-ko="Codex와 도시·마을·서바이벌·퀘스트 서버를 설계하세요. 마인크래프트 버전을 고르고 설정을 미리 검토한 뒤 새 바닐라 서버를 비공개로 배포할 수 있습니다.">Design a city, village, survival or quest server with Codex. Choose a Minecraft version, preview the settings and deploy a new private Vanilla server.</p>
+        <p data-ko="도시와 마을부터 하늘섬, 광산, 협동 방어전까지 36개 예제로 시작하세요. 마인크래프트 버전과 맵 설정을 검토하고 새 바닐라 서버를 비공개로 배포할 수 있습니다.">Start with 36 maps, from cities and villages to sky islands, mines and co-op defense. Choose a Minecraft version, review your settings and deploy a new private Vanilla server.</p>
         <div class="actions">
           <a class="btn primary" href="#quick-start"><span data-ko="서버 구축하기">Build a server</span><svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M9 2h2v12h2v-2h2v-2h2v3h-2v2h-2v2h-2v2H9v-2H7v-2H5v-2H3v-3h2v2h2v2h2z" fill="currentColor"/></svg></a>
           <a class="btn docs" href="https://github.com/Protocol314/MC-Agent-Server#quick-start">
@@ -653,7 +663,7 @@ html[lang=ko] .hero p{max-width:460px}
   <section id="quick-start" class="grid">
     <div class="wrap">
       <h2><svg aria-hidden="true"><use href="#cube"/></svg><span data-ko="빠른 시작">Quick start</span></h2>
-      <p class="needs" data-ko="Git, Python 3.11 이상, Codex를 준비하세요. 아래는 도시 예제입니다. 마을·서바이벌·퀘스트는 ‘나만의 맵 설계’에서 선택한 파일과 버전으로 검토하고 배포하세요. 3단계까지는 게임 설치나 월드 생성이 없습니다.">You'll need Git, Python 3.11+ and Codex. This walkthrough uses the city. For a village, survival or quest server, use the file and version from “Design your map” throughout review and deployment. Steps 1-3 run without installing Minecraft or creating a world.</p>
+      <p class="needs" data-ko="Git, Python 3.11 이상, Codex를 준비하세요. 아래는 도시 예제입니다. 다른 예제는 ‘나만의 맵 설계’에서 선택한 파일과 버전으로 검토하고 배포하세요. 3단계까지는 게임 설치나 월드 생성이 없습니다.">You'll need Git, Python 3.11+ and Codex. This walkthrough uses the city. For any other preset, use the file and version from “Design your map” throughout review and deployment. Steps 1-3 run without installing Minecraft or creating a world.</p>
       <ol class="guide">
         <li>
           <div>
@@ -829,10 +839,11 @@ python -B -m mcagent daemon status</code></pre>
             <button type="button" data-filter="life" data-ko="생활">Living</button>
             <button type="button" data-filter="build" data-ko="건축">Building</button>
             <button type="button" data-filter="explore" data-ko="탐험">Exploration</button>
+            <button type="button" data-filter="contest" data-ko="경기">Games</button>
+            <button type="button" data-filter="network" data-ko="거점">Hubs</button>
           </div>
           <select id="map-preset"></select>
           <div class="preset-status"><span id="map-stage"></span><span id="map-platform"></span></div>
-          <p id="trial-note" hidden data-ko="기동과 플레이가 확인되지 않은 예제입니다. 격리된 운영자 시험에만 사용하세요.">Boot and play remain unverified. Use only for an isolated operator trial.</p>
           <details class="scope-readout">
             <summary data-ko="예제와 검증 범위">Catalog coverage</summary>
             <p id="catalog-totals"></p>
@@ -842,6 +853,7 @@ python -B -m mcagent daemon status</code></pre>
           <a class="ops-jump" href="#scenarios" data-ko="필지·경기 등 운영 설계 24개 보기 ↓">Explore 24 operational designs ↓</a>
         </div>
         <p id="preset-description" hidden></p>
+        <p id="scenario-note" hidden><b></b><span></span></p>
         <div aria-live="polite">
           <div class="profile-info" data-type="city" data-file="city.json">
             <h3 data-ko="도시 설계">City layout</h3>
@@ -1013,7 +1025,10 @@ python -B -m mcagent daemon status</code></pre>
           <span data-if="river"><i style="--swatch:#479cdb"></i><span data-ko="물">Water</span></span>
           <span data-if="roads"><i style="--swatch:#ded7bc"></i><span data-ko="도로">Roads</span></span>
           <span data-if="houses market castle"><i class="buildings"></i><span data-ko="건축물">Buildings</span></span>
-          <span data-if="quest_route"><i class="trail"></i><span data-ko="표식 · 유적">Trail &amp; ruins</span></span>
+          <span data-if="quest_route"><i class="trail"></i><span data-ko="목표 지점">Objectives</span></span>
+          <span data-if="tunnel"><i style="--swatch:#5b9485"></i><span data-ko="지하 통로">Galleries below</span></span>
+          <span data-if="void"><i style="--swatch:#141925"></i><span data-ko="추락 구역">Drop zone</span></span>
+          <span data-if="ore"><i style="--swatch:#c78962"></i><span data-ko="광맥">Ore seams</span></span>
           <span><i class="reserved"></i><span data-ko="보호 구역">Protected</span></span>
         </div>
         <p id="terrain-help" data-ko="생성 규칙으로 계산한 지표면입니다. 지도를 눌러 확대하고 드래그나 방향키로 이동하세요. 큰 맵은 확대하면 더 자세히 표시됩니다.">Top surface calculated from the generator rules. Click to zoom, then drag or use arrow keys to move. Zoom in for finer detail on large maps.</p>
@@ -1093,7 +1108,7 @@ python -B -m mcagent daemon status</code></pre>
         <h2 data-ko="서버 운영 설계">Plan server operations</h2>
         <a class="link" href="https://github.com/Protocol314/MC-Agent-Server/blob/main/docs/operations.md"><span data-ko="운영 절차 보기">Operations guide</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
-      <p class="ops-intro" data-ko="24개 시나리오의 규모와 운영 규칙을 비교하세요. 저장한 설계는 게임을 켜지 않고 모의 실행할 수 있습니다.">Compare 24 scenarios and rehearse a saved design locally without running Minecraft.</p>
+      <p class="ops-intro" data-ko="24개 시나리오에서 설정을 고른 뒤 ‘바닐라 맵으로 열기’를 누르면 같은 조건의 배포용 JSON을 만들 수 있습니다. 외부 연동은 운영 설계 파일로 따로 검토하세요.">Choose one of 24 scenarios and open its settings as a Vanilla map to prepare a deployment JSON. Save the operations design separately to rehearse external integrations.</p>
       <div class="ops-grid">
         <div class="ops-options">
           <div class="preset-caption">
@@ -1126,11 +1141,17 @@ python -B -m mcagent daemon status</code></pre>
         <div class="ops-review" aria-live="polite">
           <div class="preset-caption">
             <h3 id="ops-name"></h3>
-            <strong data-ko="설계 전용 · 배포 불가">Design only · No deployment</strong>
+            <strong data-ko="외부 연동 검토">Integration review</strong>
           </div>
           <p id="ops-scope"></p>
           <p id="ops-check"></p>
           <ul id="ops-features"></ul>
+          <div class="ops-convert">
+            <b data-ko="바닐라 서버 · 단일 월드">Vanilla server · One world</b>
+            <p id="ops-play"></p>
+            <p id="ops-external"></p>
+            <button type="button" id="ops-open" data-ko="바닐라 맵으로 열기 ↑">Open as Vanilla map ↑</button>
+          </div>
           <p class="ops-hold" data-ko="연동 환경에서 기동·플레이·복구를 확인해야 합니다. 모의 실행은 서버 권한이나 아이템을 변경하지 않습니다.">Boot, play and recovery need separate integration tests. Rehearsal leaves server access and items untouched.</p>
           <div id="ops-output">
             <code id="ops-command"></code>
@@ -1141,7 +1162,7 @@ python -B -m mcagent daemon status</code></pre>
           </div>
         </div>
       </div>
-      <a class="link ops-back" href="#example" data-ko="맵 예제 12개로 돌아가기 ↑">Back to 12 map presets ↑</a>
+      <a class="link ops-back" href="#example" data-ko="맵 예제 36개로 돌아가기 ↑">Back to 36 map presets ↑</a>
     </div>
   </section>
   <section id="agents">
@@ -1169,10 +1190,11 @@ python -B -m mcagent daemon status</code></pre>
 </footer>
 <template id="copy-label"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5h9v10H5zM2 11H1V1h9v2"/></svg><span aria-live="polite"></span></template>
 <script src="assets/map-random.js"></script>
+<script src="assets/map-catalog.js"></script>
 <script src="assets/map-terrain.js"></script>
 <script src="assets/map-space.js"></script>
-<script src="assets/map-catalog.js"></script>
 <script src="assets/map-model.js"></script>
+<script src="assets/map-venues.js"></script>
 <script src="assets/map-layout.js"></script>
 <script src="assets/map-preview.js"></script>
 <script src="assets/map-editor.js"></script>

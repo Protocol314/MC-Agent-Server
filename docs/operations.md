@@ -4,7 +4,7 @@
 
 Use [Plan server operations](https://protocol314.github.io/MC-Agent-Server/?lang=en#scenarios) to filter 24 scenarios by goal. For example, select **Symmetric capture** and change the players per team. The headcount and JSON update together. Save the design locally. **Import design** reopens it. The page keeps one draft per scenario in memory.
 
-These 24 designs supplement the [12 map presets](map-presets.md) for a total of 36 candidates. Only the original four use the established deployment workflow. Eight map layouts have a private trial path. **All 24 operations designs are review only**. No Paper plugin, proxy, world, account or economy changes are made. Listed platforms and versions are targets for separate tests. The product ships no runtime evidence for these combinations.
+Each scenario also has a [single-world Vanilla map](vanilla-scenarios.md) in the [36-map catalog](map-presets.md). Choose **Open as Vanilla map** or run `python -B -m mcagent catalog --from-design examples/designs/build_hub.review.json --output my-hub.json`. Review it with `python -B -m mcagent deploy my-hub.json --dry-run`. The original design file remains a rehearsal input. Its hash cannot approve a deployment. The Vanilla variant does not configure external plugins, proxies, mod loaders or economies.
 
 Run a rehearsal without a server from the clone.
 

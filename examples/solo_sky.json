@@ -1,0 +1,13 @@
+{
+  "deployment_format": 2,
+  "preset": "solo_sky",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "difficulty": "normal",
+  "build_areas": [{"id": "site", "origin": [32, -184], "width": 368, "depth": 368}],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "options": {"width": 51, "spacing": 256, "stages": 4},
+  "backup_hours": 12
+}

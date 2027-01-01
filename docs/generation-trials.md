@@ -1,12 +1,12 @@
-# Capacity and recovery for private map trials
+# Capacity and recovery for managed Vanilla maps
 
 ## Select the boundary independently
 
-Choose **Play border** on a format 2 example. Set the center to `[0, 0]` and the full width to `10000` for the first private trial. Check the chosen file with `python -B -m mcagent deploy my-harbor.json --dry-run`. Natural terrain writes zero offline chunks. A 1,024-square harbor inside this border with the four protected chunks edits 4,092.
+Choose **Play border** on a format 2 example such as Harbor. Set the center to `[0, 0]` and the full width to `10000` for the optional border. Check the chosen file with `python -B -m mcagent deploy my-harbor.json --dry-run`. Natural terrain writes zero offline chunks. A 1,024-square harbor inside this border with the four protected chunks edits 4,092.
 
-Vanilla introduced per-dimension borders in [Java Edition 1.21.9](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-9). For this pilot the same centered size is required in the Overworld, Nether and End. An older version, a moving or offset border, another size or different sizes by dimension stays outside this pilot. Save the planning file to edit later. Never remove a requested boundary without reviewing the revised design.
+Vanilla introduced per-dimension borders in [Java Edition 1.21.9](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-9). Frontier requires a centered width of 1,024 to 400,000. Resource Cycle requires 512 to 100,000. On earlier releases the controller sets and checks their shared border from the Overworld. On 1.21.9 and newer it checks all three dimensions. Other format 2 maps allow an optional centered width of 10,000 on 1.21.9 and newer. Other boundary requests remain in review.
 
-Only a fresh private installation may initialize the boundary. The controller requires an empty server, a confirmed center and a read-back of the diameter in each dimension. Later boots check the diameter without changing it. An unrecognized reply, failed query or difference holds the release. The private operator must confirm the center, portals, spawn safety, relog and restored boundary on a matching server before admission. No in-game observation is bundled with these tests.
+Only a fresh private installation may initialize the boundary. The controller requires an empty server, a confirmed center and a read-back of the diameter for every applicable dimension. Later boots check the diameter without changing it. An unrecognized reply, failed query or difference holds the release. The private operator must confirm the center, portals, spawn safety, relog and restored boundary on a matching server before admission. No in-game observation is bundled with these tests.
 
 ## Check the workspace
 

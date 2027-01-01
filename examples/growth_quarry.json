@@ -1,0 +1,13 @@
+{
+  "deployment_format": 2,
+  "preset": "growth_quarry",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "difficulty": "normal",
+  "build_areas": [{"id": "site", "origin": [32, -64], "width": 176, "depth": 128}],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "options": {"stages": 5, "quota": 500, "days": 7},
+  "backup_hours": 12
+}

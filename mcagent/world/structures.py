@@ -8,6 +8,8 @@ BLOCKS = (
     "red_terracotta", "bricks", "glass", "sea_lantern", "red_wool", "white_wool",
     "blue_wool", "yellow_wool", "deepslate_bricks", "chiseled_stone_bricks",
     "snow_block", "calcite", "tuff",
+    "coal_ore", "iron_ore", "copper_ore", "gold_ore", "diamond_ore", "emerald_ore",
+    "green_wool", "purple_wool", "orange_wool", "lime_wool", "cyan_wool",
 )
 INDEX = {block: i for i, block in enumerate(BLOCKS)}
 

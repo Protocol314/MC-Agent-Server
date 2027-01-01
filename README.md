@@ -10,13 +10,13 @@
 
 [**Server types**](#server-types) · [Quick start](#quick-start) · [Homepage](https://protocol314.github.io/MC-Agent-Server/) · [한국어로 시작하기](https://protocol314.github.io/MC-Agent-Server/?lang=ko#server-types) · [한국어 운영 안내](docs/quickstart-ko.md)
 
-**Design and deploy a Minecraft Java server with Codex.** Choose a city, village, survival world or quest. Six project agents help you review the design. One approved command sets up a private Vanilla server, prepares the world and starts monitoring and scheduled backups.
+**Design and deploy a Minecraft Java server with Codex.** Choose from 36 maps, including cities, villages, wilderness, quests, islands and multiplayer arenas. Six project agents help you review the design. One approved command sets up a private Vanilla server, prepares the world and starts monitoring and scheduled backups.
 
 ## Server types
 
-Run `python -B -m mcagent catalog` to list the local presets and `python -B -m mcagent catalog farmstead` to print one template. The [format 2 guide](docs/map-presets.md) explains which designs can be staged. Earlier maps keep their original approval digests.
+Run `python -B -m mcagent catalog` to list the local presets and `python -B -m mcagent catalog farmstead` to print one template. The [format 2 guide](docs/map-presets.md) explains the site and capacity checks. Earlier maps keep their original approval digests.
 
-The [map editor](https://protocol314.github.io/MC-Agent-Server/?lang=en#example) offers **4 managed maps and 8 private trials**. The [operations planner](https://protocol314.github.io/MC-Agent-Server/?lang=en#scenarios) adds **24 review-only designs** including islands, seasonal farms, arenas and linked worlds. [Rehearse one offline](#rehearse-server-operations) before choosing an integration.
+The [map editor](https://protocol314.github.io/MC-Agent-Server/?lang=en#example) offers **36 managed Vanilla maps**. All follow the same review and deployment steps. The [24 gameplay presets](docs/vanilla-scenarios.md) include sky islands, farms, mines, team games and travel within one world. Choose **Open as Vanilla map** in the [operations planner](https://protocol314.github.io/MC-Agent-Server/?lang=en#scenarios) to copy a scenario's settings into a fresh deployment file. Paper plugins, custom mod mechanics, proxy transfers and external economies require separate integrations.
 
 | Server | Example | What you can check offline |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ The [map editor](https://protocol314.github.io/MC-Agent-Server/?lang=en#example)
 | Survival | [Wilderness survival](examples/survival.json) | Review the seed, natural terrain, Vanilla structures and survival difficulty. |
 | Quest | [Ruins expedition](examples/quest.json) | Preview a 256 × 256 adventure map with three lit markers, ruins and Vanilla advancements. |
 
-All four examples deploy **new private Vanilla servers**. Use a fresh operator home for each server. For existing worlds, [check a work plan](#check-a-plan) or [review a placement](#block-placements). See [server profiles](docs/server-types.md) for the quest route, resource worlds and hybrid servers.
+All 36 examples deploy **new private Vanilla servers**. Use a fresh operator home for each server. For existing worlds, [check a work plan](#check-a-plan) or [review a placement](#block-placements). See [server profiles](docs/server-types.md) for the quest route, resource worlds and hybrid servers.
 
 The map examples target **Java Edition 26.4.1** with Java 25. Choose from [27 managed Vanilla releases](docs/server-provisioning.md#managed-versions) covering **1.19.4 through 1.21.11** and **26.1 through 26.4.1**. Tests cover simulated replies and in-memory chunk generation. Verify a private deployment before admitting players. Existing worlds stay on their original version. For an existing modpack, start with [offline pack inspection](docs/server-provisioning.md#existing-multiplayer-modpacks).
 
@@ -80,7 +80,7 @@ Expect `"dry_run":true`. The default city, village and quest examples protect fo
 | `version`, `java` and `java_source` | Confirm the release and its Java minimum. Use 17 for 1.19.4 through 1.20.4, 21 for 1.20.5 through 1.21.11 and 25 for 26.1 through 26.4.1. `system` uses local Java. `temurin` means the installer can fetch a pinned runtime. If the value is `null`, set `JAVA_HOME` to a compatible Java installation. |
 | `capacity` | At least 4 GiB free disk and 2 GiB available RAM. Leave extra space for world copies and backups. |
 | `districts`, `server_properties`, `quest_pack` | Check generated features where applicable. For survival and quest, review game mode and difficulty. For quest, check the bundled data pack and its hash. |
-| `city_sha256` | All four profiles use this field. Compare its 64 characters with the hash Codex returned. [Editing the map](#customize-the-map) requires a fresh preview. |
+| `city_sha256` | All 36 presets use this field. Compare its 64 characters with the hash Codex returned. [Editing the map](#customize-the-map) requires a fresh preview. |
 
 To preview an older Vanilla target without editing the example, run `python -B -m mcagent deploy examples/quest.json --version 26.3 --dry-run` or [choose another file and release](docs/server-provisioning.md#preview-and-deploy). Changing the version changes the reviewed hash. Repeat the same `--version` in step 4 and when resuming.
 
@@ -94,7 +94,7 @@ In a **private operator terminal** at the repository root, use the same file and
 python -B -m mcagent deploy examples/city.json --approve CITY_SHA256 --accept-eula
 ```
 
-The controller verifies the Vanilla download and backs up the new world under `~/.mcagent/managed`. Survival keeps the natural world. For city, village and quest, it builds and verifies a stopped copy of a flat world, backs up the result and checks the central crossing on startup. Quest also checks that the [advancement pack](docs/server-types.md#play-the-quest) is enabled.
+The controller verifies the Vanilla download and backs up the new world under `~/.mcagent/managed`. Survival keeps the natural world. For city, village and quest, it builds and verifies a stopped copy of a flat world, backs up the result and checks the central crossing on startup. Quest also checks that the [advancement pack](docs/server-types.md#play-the-quest) is enabled. The 24 scenario maps also check the gameplay pack files and a live tick signal. Frontier uses natural terrain. The other 23 start from a flat candidate.
 
 ### 5. Check the server and supervisor
 
@@ -112,17 +112,17 @@ By default the server listens on `127.0.0.1:25565` with an empty allowlist. Keep
 
 ## Customize the map
 
-For format 2, the [capacity and recovery guide](docs/generation-trials.md) covers a 10,000-block private border, per-region checkpoints, delayed backups and a separate 8,192-square memory experiment. The production side limit stays at 4,096.
+For format 2, the [capacity and recovery guide](docs/generation-trials.md) covers fixed borders, per-region checkpoints, delayed backups and a separate 8,192-square memory experiment. The production side limit stays at 4,096.
 
-Open [Design your map](https://protocol314.github.io/MC-Agent-Server/?lang=en#example). Browse 12 presets by goal. Each keeps a separate in-memory draft, including its Minecraft version, until the page closes. Reset restores only the selected preset. Choose **Import JSON** to reopen a local file under 64 KiB. No upload is needed.
+Open [Design your map](https://protocol314.github.io/MC-Agent-Server/?lang=en#example). Browse 36 presets by goal. Each keeps a separate in-memory draft, including its Minecraft version, until the page closes. Reset restores only the selected preset. Choose **Import JSON** to reopen a local file under 64 KiB. No upload is needed.
 
-The original four profiles keep their deployment format. Set the seed and backup interval, change survival difficulty, or customize the size and features of flat maps. The original flat templates protect four chunks at the center by default. Review protection before editing. For [eight private trials](docs/map-presets.md#private-trials), choose rectangular sites, adjust plot or district parameters, connect roads, or design a course. The editor displays the server mode and trial status independently of the selected version.
+The original four profiles keep their deployment format. Set the seed and backup interval, change survival difficulty, or customize the size and features of flat maps. The original flat templates protect four chunks at the center by default. Review protection before editing. For the [additional maps](docs/map-presets.md#managed-maps), choose rectangular sites, districts, routes and scenario-specific controls. A preset can have a fixed difficulty or require non-peaceful combat.
 
 **Live map preview.** The browser calculates the surface of managed builds from generator rules. Click to zoom. Drag or use arrow keys to pan. Use +, - and Home for zoom and fit. The 16-block grid appears at smaller scales. The inspector shows coordinates, zoom and sample resolution. Choose **Center** to inspect the build inside a larger border.
 
 Overview and detail use at most 512 samples per axis. A large view re-samples on zoom. Shading illustrates the top surface. Interiors, movement and server startup need separate checks. Natural terrain and oversized builds show a plan view. Changes to the version and backup interval do not change the geometry.
 
-Compare changes, then save the JSON under the displayed name in the repository root. Check the exact `--dry-run` command again after every edit. Review the new `city_sha256` before deployment. A file ending in `.review.json` is a design for further editing. The editor withholds deployment commands for these plans and disables export after invalid input. Only the operator may run the private trial command.
+Compare changes, then save the JSON under the displayed name in the repository root. Check the exact `--dry-run` command again after every edit. Review the new `city_sha256` before deployment. A file ending in `.review.json` is a design for further editing. The editor withholds deployment commands for these plans and disables export after invalid input. Only the operator may run the approved deployment command.
 
 You can also ask Codex to adapt a file. For example, paste this into chat.
 
@@ -159,7 +159,7 @@ python -B -m mcagent ops-rehearse examples/designs/build_hub.review.json
 python -B -m mcagent ops-rehearse examples/designs/capture.review.json
 ```
 
-The rehearsal uses synthetic events and in-memory storage. Check plot access, team balance, award replay, failed transfers and resource recovery without launching a game. The [private journal guide](docs/operations.md) covers operator-reviewed records and matching a modpack probe to the exact installed files. Local records cannot modify server permissions, issue rewards, switch worlds or admit players. Operations designs are excluded from `deploy`.
+The rehearsal uses synthetic events and in-memory storage. Check plot access, team balance, award replay, failed transfers and resource recovery without launching a game. The [private journal guide](docs/operations.md) covers operator-reviewed records and matching a modpack probe to the exact installed files. Local records cannot modify server permissions, issue rewards, switch worlds or admit players. Only deployment JSON goes into `deploy`. Convert a saved review with `python -B -m mcagent catalog --from-design examples/designs/capture.review.json --output my-match.json` and run `python -B -m mcagent deploy my-match.json --dry-run` to obtain its own approval digest.
 
 ## Operate the server
 

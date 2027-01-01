@@ -35,7 +35,7 @@ def cli(*args, code=0):
 
 
 class DesignTests(unittest.TestCase):
-    def test_catalog_covers_36_candidates_without_promoting_any_design(self):
+    def test_review_files_remain_inert_alongside_managed_maps(self):
         listed = cli("designs")
         self.assertEqual(len(listed["cards"]), 24)
         self.assertFalse(listed["deployable"])
@@ -61,8 +61,11 @@ class DesignTests(unittest.TestCase):
                         generator.specification(path)
                     with self.assertRaises(ValueError):
                         check(spec)
+                    deployment = catalog.template(name)
+                    self.assertEqual((deployment["preset"], deployment["deployment_format"]), (name,2))
+                    self.assertFalse(deployment.keys() & {"operations_format","review_only","parameters"})
                     with self.assertRaises(ValueError):
-                        catalog.template(name)
+                        opsdesign.review(deployment)
 
     def test_synthetic_rehearsals_are_isolated_and_replay_safe(self):
         with patch("socket.create_connection", side_effect=AssertionError), \

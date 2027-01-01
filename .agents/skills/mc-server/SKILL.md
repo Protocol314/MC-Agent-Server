@@ -11,13 +11,15 @@ Work from the repository root. Read [AGENTS.md](../../../AGENTS.md). Use Python 
 
 Match the [server profile](../../../docs/server-types.md) to the requested work. Keep supplied examples unchanged during review.
 
-- For a new managed Vanilla server, use one of the four deployment configurations below.
+- For a new managed Vanilla server, choose from the [36 managed maps](../../../docs/map-presets.md) with `python -B -m mcagent catalog`. The four starter configurations below keep their original format.
 - For work on existing servers or custom gameplay designs, describe protected land, task limits and observable success criteria in [Plan v1](../../../docs/plan-format.md). See the [survival trail](../../../examples/survival-plan.json) and [quest route](../../../examples/quest-plan.json). Check with `python -B tools/check_plan.py PLAN.json`. Keep plans out of `deploy`. The Plan v1 `server_type` label grants no execution rights. Identify separate requirements for NPCs, rewards or resets.
 - For an existing world, follow the bounded placement workflow. Preserve existing terrain, player property and unknown claims.
 
 ## New managed Vanilla servers
 
 Choose a configuration for a fresh managed home. Each uses a signed 64-bit seed and a backup interval of 1..168 hours.
+
+The additional 32 maps use deployment format 2. The [24 gameplay variants](../../../docs/vanilla-scenarios.md) use a single Vanilla world. Review the scenario's included rules, external requirements, pack digest and build footprint. Keep `.review.json` inputs separate. An operator can export numerical settings with `catalog --from-design REVIEW.json --output MAP.json`, then review the new map. A design never supplies installation approval.
 
 - [Survival](../../../examples/survival.json) uses Vanilla terrain and structures. Select `peaceful`, `easy`, `normal` or `hard` difficulty. Zero offline writes are expected.
 - [Quest](../../../examples/quest.json) uses adventure mode on peaceful difficulty with three markers, a ruined gate and a return objective. Keep `mountains`, `roads` and `quest_route`, use a side of 256..4096 in multiples of 32 and keep protected chunks clear of the route. Review the generated advancement pack digest. Verify progression separately in play.

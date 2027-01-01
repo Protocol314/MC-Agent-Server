@@ -61,15 +61,17 @@ class CatalogTests(unittest.TestCase):
                         approval = catalog.approval(dict(spec, minecraft_version=version))
                         self.assertEqual(approval, result["city_sha256"])
                         digests.add(approval)
-                        if meta["stage"] == "trial":
-                            self.assertTrue(result["requires_private_trial"])
+                        self.assertEqual(meta["stage"], "managed")
+                        if "deployment_format" in spec:
+                            self.assertFalse(result["requires_private_trial"])
                             self.assertFalse(result["runtime_observed"])
         self.assertEqual(len(digests), len(catalog.PRESETS) * len(RELEASES))
         self.assertEqual(list(self.tmp.iterdir()), [])
 
     def test_negative_examples_are_rejected_or_blocked(self):
         data = catalog.listing()
-        self.assertEqual(data["counts"]["static_combinations"], {"managed": 108, "trial": 216})
+        self.assertEqual(data["counts"]["static_combinations"], {"managed": 972, "trial": 0})
+        self.assertEqual(data["counts"]["candidates"], 36)
         for key, check_data in data["checks"].items():
             self.assertTrue((ROOT / check_data["evidence"]).is_file())
             spec = {**catalog.template(key), **check_data["reject"]}
@@ -125,13 +127,14 @@ class CatalogTests(unittest.TestCase):
               patch.object(runtime, "locked") as lock):
             report = self.output("deploy", path, "--dry-run", "--version", "1.20.1")
             self.assertEqual(report["version"], "1.20.1")
-            self.assertEqual(report["stage"], "trial")
-            self.assertTrue(report["requires_private_trial"])
+            self.assertEqual(report["stage"], "managed")
+            self.assertFalse(report["requires_private_trial"])
             self.assertFalse(report["runtime_observed"])
             self.assertTrue(any("JRE" in x for x in report["blockers"]))
-            args = arguments(["deploy", path, "--accept-eula", "--approve", catalog.approval(self.spec)])
-            with self.assertRaisesRegex(ValueError, "private-trial"):
+            args = arguments(["deploy", path, "--approve", catalog.approval(self.spec)])
+            with self.assertRaisesRegex(ValueError, "accept-eula"):
                 deploy.deploy(self.tmp, self.spec, args)
+            args.accept_eula = True
             args.private_trial = True
             with patch.dict(catalog.PRESETS["farmstead"], {"stage": "design"}), self.assertRaisesRegex(
                     ValueError, "design only"):

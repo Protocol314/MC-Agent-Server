@@ -49,7 +49,12 @@ globalThis.MCMapEditor = function (example) {
   };
   const groups={life:['survival','wild_no_structures','farmstead','village'],
     build:['city','village','harbor','three_centers','hillside','farmstead'],
-    explore:['quest','forked_trail','courtyard_maze','roof_walk','survival']};
+    explore:['quest','forked_trail','courtyard_maze','roof_walk','survival'],contest:[],network:[]};
+  for (const [id,card] of Object.entries(catalog.operations.cards)) groups[card.group].push(id);
+  const scenarioLabels={...catalog.operations.labels,worlds:['Districts','거점 수'],
+    channels:['Gate lanes','거점별 관문 수'],days:['Cycle (20 min days)','주기(하루 20분)'],
+    quota:['Stone per tier','단계별 돌 목표'],members:['Roster capacity','등록 정원'],
+    width:['Lot or island width','필지·섬 너비'],party:['Group capacity','그룹 정원']};
   let current='city', filter='all', spec, serial=0, importing=false;
   const node=(tag,content,cls)=>{
     const el=document.createElement(tag);
@@ -71,23 +76,24 @@ globalThis.MCMapEditor = function (example) {
     $('.preset-filter').setAttribute('aria-label',text('Map filters','맵 필터'));
   }
   function heading() {
-    const entry=catalog.presets[current], trial=entry.stage==='trial';
-    const choice=entry.family==='farm'?'village':entry.family;
+    const entry=catalog.presets[current];
+    const choice=entry.family==='farm'?'village':entry.family==='build'?'city':
+      ['life','island','mine','network'].includes(entry.family)?'survival':entry.family;
     for (const input of picker.querySelectorAll('input')) input.checked=input.value===choice;
     for (const info of $$('.profile-info')) info.hidden=info.dataset.type!==current;
     const about=$('#preset-description');
-    about.hidden=!trial;
-    if (trial) about.textContent=text(...descriptions[current]);
-    const stage=$('#map-stage');
-    stage.dataset.stage=entry.stage;
-    stage.textContent=trial?text('Private trial','비공개 시험'):text('Managed','기존 관리형');
-    $('#trial-note').hidden=!trial;
+    about.hidden=!entry.revision;
+    about.textContent=entry.revision?text(...(entry.play||descriptions[current])):'';
+    const note=$('#scenario-note');
+    note.hidden=!entry.scenario;
+    if (entry.scenario) {
+      note.querySelector('b').textContent=spec.terrain==='natural'?'/trigger mc_hint':'/trigger mc_go set 1  ·  /trigger mc_hint';
+      note.querySelector('span').textContent=text('Separate integration · ','별도 연동 · ')+text(...entry.external);
+    }
     const counts=catalog.counts, tests=counts.static_combinations;
     $('#catalog-totals').textContent=text(
-      counts.surface_templates+' surface presets · '+counts.goals+' goals · '+counts.survival_difficulties+
-        ' survival difficulties. Static combinations · '+tests.managed+' managed, '+tests.trial+' trial.',
-      '지표면 예제 '+counts.surface_templates+'종 · 목표 '+counts.goals+'종 · 야생 난이도 '+
-        counts.survival_difficulties+'종. 정적 조합은 기존 '+tests.managed+'개, 시험 '+tests.trial+'개입니다.');
+      counts.candidates+' presets · '+Object.keys(catalog.versions).length+' releases · '+tests.managed+' static checks',
+      '예제 '+counts.candidates+'종 · 게임 버전 '+Object.keys(catalog.versions).length+'종 · 정적 검사 '+tests.managed+'개 조합');
     $('.example-file').href='https://github.com/Protocol314/MC-Agent-Server/blob/main/examples/'+current+'.json';
     code.dataset.example=current;
   }
@@ -126,14 +132,36 @@ globalThis.MCMapEditor = function (example) {
     }
     const v2=spec.deployment_format===2, natural=spec.terrain==='natural';
     const defaults=catalog.templates[current];
+    const scenario=catalog.presets[current].scenario;
+    const validOptions=()=>scenario && !natural && Object.entries(catalog.operations.cards[current].controls)
+      .every(([key,[min,,max]])=>key==='border' || Number.isSafeInteger(spec.options[key]) &&
+        spec.options[key]>=min && spec.options[key]<=max);
+    const automatic=()=>{
+      if (!validOptions()) return false;
+      const site=spec.build_areas[0], fitted=MCMapVenues.fit(spec);
+      return site.width===fitted.width && site.depth===fitted.depth &&
+        site.origin.every((v,i)=>v===fitted.origin[i]);
+    };
+    let autoFit=automatic();
+    function adjustSite() {
+      if (!autoFit || !validOptions()) return;
+      const site=Object.assign(spec.build_areas[0],MCMapVenues.fit(spec));
+      for (const [i,key] of ['width','depth'].entries()) {
+        $('[data-section=area] [data-field='+key+']').value=site[key];
+        $('[data-section=area] [data-field=center-'+i+']').value=site.origin[i]+Math.floor(site[key]/2);
+      }
+    }
     if (v2 && defaults.options) {
-      const group=row(extra);
+      const group=row(extra,scenario?'field-pair scenario-fields':'field-pair');
       const rule=catalog.schema.allOf.find(test=>test.if.properties.preset.const===current);
       for (const [key,initial] of Object.entries(defaults.options)) {
         const config=rule.then.properties.options.properties[key];
         const value=spec.options && Object.hasOwn(spec.options,key) ? spec.options[key] : initial;
-        field(group,text(...labels[key]),value,n=>{spec.options ??= {}; spec.options[key]=n;},
+        const title=key==='instances'&&current==='adventure_region'?['Challenges per district','거점별 도전 수']:
+          key==='instances'?['Arenas','경기장 수']:(scenario?scenarioLabels:labels)[key];
+        const input=field(group,text(...title),value,n=>{spec.options ??= {}; spec.options[key]=n;adjustSite();},
           {min:config.minimum,max:config.maximum,list:config.enum,key});
+        if (scenario) input.parentNode.append(node('small',config.minimum+' – '+config.maximum));
       }
     }
     const act=fn=>()=>{fn();rebuild();update();};
@@ -150,12 +178,22 @@ globalThis.MCMapEditor = function (example) {
     };
     if (v2 && !natural) {
       const area=section('area',text('Build areas','생성 구역')+' · '+spec.build_areas.length,true);
+      if (scenario) {
+        const fit=button(text('Fit site to settings at X 32','설정에 맞춰 부지 배치 · X 32'),act(()=>{
+          if (validOptions())
+            Object.assign(spec.build_areas[0],MCMapVenues.fit(spec));
+        }));
+        fit.className='fit-site';
+        area.append(node('small',text('The site adapts to the map until you edit its size or center.',
+          '부지 크기나 중심을 직접 바꾸기 전까지 설정에 맞춰 자동 배치합니다.')),fit);
+      }
       spec.build_areas.forEach((a,i)=>{
         const block=entry(area,text('Site ','부지 ')+(i+1),
           spec.build_areas.length>1 ? ()=>spec.build_areas.splice(i,1) : null);
         const dimensions=row(block);
         for (const [key,title,j] of [['width',text('Width','가로'),0],['depth',text('Depth','세로'),1]]) {
           field(dimensions,title,a[key],n=>{
+            autoFit=false;
             const center=a.origin[j]+Math.floor((a[key]||0)/2);
             a[key]=n; a.origin[j]=center-Math.floor((n||0)/2);
           },{min:1,key});
@@ -163,7 +201,7 @@ globalThis.MCMapEditor = function (example) {
         const location=row(block);
         for (const [i,key] of ['width','depth'].entries()) {
           field(location,text('Center ','중심 ')+['X','Z'][i],a.origin[i]+Math.floor(a[key]/2),
-            n=>{a.origin[i]=n===null?null:n-Math.floor((a[key]||0)/2);},{key:'center-'+i});
+            n=>{autoFit=false;a.origin[i]=n===null?null:n-Math.floor((a[key]||0)/2);},{key:'center-'+i});
         }
         if (current==='farmstead') field(block,text('Plot ID','부지 ID'),a.id,s=>a.id=s,{id:true,key:'id'});
       });
@@ -228,11 +266,17 @@ globalThis.MCMapEditor = function (example) {
       });
       if (boxes.length<64) d.append(button(text('+ Protect area','+ 보호 구역 추가'),act(()=>boxes.push([1,1,2,2]))));
     }
-    if (v2) {
+    if (defaults.play_border) {
+      const [min,,max]=catalog.operations.cards[current].controls.border;
+      const range=section('border',text('Centered play border','원점 중심 이동 경계'),true);
+      field(range,text('Side in blocks','한 변 (블록)'),spec.play_border.side_blocks,
+        n=>spec.play_border.side_blocks=n,{min,max,key:'side_blocks'});
+      range.append(node('small',min+' – '+max));
+    } else if (v2) {
       const border=spec.play_border;
       const d=section('border',text('Play border','이동 경계')+(border?' · '+border.side_blocks:''));
-      d.append(node('small',text('Private pilot · 10,000 centered at 0, 0 across three dimensions, 1.21.9+. Other requests stay in review.',
-        '비공개 시험은 1.21.9 이상에서 세 차원 모두 원점 중심 10,000블록을 적용합니다. 다른 설정은 검토용으로 저장합니다.')));
+      d.append(node('small',text('Optional · 10,000 centered at 0, 0 across three dimensions, 1.21.9+. Other requests stay in review.',
+        '1.21.9 이상에서 원점 중심 10,000블록을 세 차원에 적용할 수 있습니다. 다른 설정은 검토용으로 저장합니다.')));
       if (border) {
         field(d,text('Side in blocks','한 변 (블록)'),border.side_blocks,n=>border.side_blocks=n,{min:32,key:'side_blocks'});
         pair(d,border.center,text('Center','중심'),(i,n)=>border.center[i]=n);
@@ -244,7 +288,14 @@ globalThis.MCMapEditor = function (example) {
     }
   }
   let uploadProblem=false;
+  function stage(status) {
+    const el=$('#map-stage');
+    el.dataset.stage=status;
+    el.textContent=status==='managed'?text('Managed Vanilla','바닐라 배포 지원'):
+      status==='review'?text('Review only','설정 검토 전용'):text('Check settings','설정 확인 필요');
+  }
   function render(spec, report) {
+    stage(report.planOnly?'review':'managed');
     const raw=report.planOnly?{review_only:true,settings:spec}:spec;
     const json=model.stringify(raw,true);
     if (new TextEncoder().encode(json).length+1>=65536) throw Error('JSON · 64 KiB');
@@ -278,8 +329,7 @@ globalThis.MCMapEditor = function (example) {
     $('.original-hint').hidden=edited;
     const command='python -B -m mcagent deploy '+file;
     $('.example-command').textContent=report.planOnly?'':command+' --dry-run';
-    const trial=spec.deployment_format?' --private-trial':'';
-    $('.deploy-command').textContent=report.planOnly?'':command+trial+' --approve CITY_SHA256 --accept-eula';
+    $('.deploy-command').textContent=report.planOnly?'':command+' --approve CITY_SHA256 --accept-eula';
     $('#map-platform').textContent='Java '+catalog.versions[spec.minecraft_version]+'+ · '+spec.minecraft_version;
     const format=n=>n.toLocaleString('en-US');
     coverage.hidden=!report.totals.chunks;
@@ -294,7 +344,8 @@ globalThis.MCMapEditor = function (example) {
     const markers=$('.marker-list div');
     markers.replaceChildren();
     for (const {id,feet,optional} of points) {
-      const name=optional===undefined?id:(optional?text('Detour ','샛길 '):text('Stop ','필수 '))+id.split('_')[1];
+      const name=id.startsWith('gate_')?text('Gate ','이동 ')+id.slice(5):
+        optional===undefined?id:(optional?text('Detour ','샛길 '):text('Stop ','필수 '))+id.split('_')[1];
       const item=button(name,()=>MCMapPreview.focus(feet[0],feet[2]));
       item.append(node('code',feet.join(', ')));
       markers.append(item);
@@ -342,6 +393,7 @@ globalThis.MCMapEditor = function (example) {
       $('.invalid-map').hidden=error.hidden=true;
       MCMapPreview.update(spec,current,report.map);
     } catch (err) {
+      stage('invalid');
       error.hidden=false;
       error.textContent=ko()&&err.ko?err.ko:err.message;
       code.replaceChildren();
@@ -368,6 +420,10 @@ globalThis.MCMapEditor = function (example) {
     size.min=$('#min-size').textContent=id==='quest'?'256':'128';
     size.value=spec.size ?? '';
     difficulty.disabled=difficulty.parentElement.hidden=!Object.hasOwn(spec,'difficulty');
+    const rule=catalog.schema.allOf.find(x=>x.if.properties.preset.const===id)?.then.properties.difficulty;
+    for (const item of difficulty.options) item.disabled=!!rule &&
+      (rule.const ? item.value!==rule.const : !!rule.enum && !rule.enum.includes(item.value));
+    if (rule?.const) difficulty.disabled=true;
     difficulty.value=spec.difficulty || 'normal';
     features.disabled=features.hidden=!['city','village'].includes(id);
     for (const box of choices) box.checked=!!spec.features?.includes(box.value);
@@ -418,7 +474,13 @@ globalThis.MCMapEditor = function (example) {
   picker.hidden=editor.hidden=download.hidden=browser.hidden=false;
   for (const link of $$('.jump-config')) link.hidden=false;
   show(current);
-  return {translate(){
+  return {open(map){
+    filter='all';
+    show(map.preset,map);
+    location.hash='example';
+    preset.focus({preventScroll:true});
+    browser.scrollIntoView({block:'start'});
+  },translate(){
     menu();heading();rebuild();
     importing=uploadProblem;update();importing=false;MCMapPreview.translate();
   }};

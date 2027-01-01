@@ -1,0 +1,13 @@
+{
+  "deployment_format": 2,
+  "preset": "fishing_isles",
+  "preset_revision": 1,
+  "minecraft_version": "26.4.1",
+  "seed": 42,
+  "terrain": "managed_flat",
+  "difficulty": "normal",
+  "build_areas": [{"id": "site", "origin": [32, -152], "width": 496, "depth": 304}],
+  "protected_chunks": [[-1, -1, 1, 1]],
+  "options": {"islands": 5, "spacing": 192, "piers": 2},
+  "backup_hours": 12
+}

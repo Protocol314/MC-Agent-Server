@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mcagent import catalog, capacity, opsdesign
+from mcagent import catalog, capacity, opsdesign, scenarios
 from mcagent.world import generator, space
 from mcagent.world.layout import compile_layout
 from mcagent.world.structures import BLOCKS
@@ -16,7 +16,7 @@ from tools.check_plan import ROOT
 NODE = shutil.which("node")
 
 PROGRAM = r"""
-for (const name of ['catalog','space','model','layout']) require('./assets/map-'+name+'.js');
+for (const name of ['catalog','space','model','venues','layout']) require('./assets/map-'+name+'.js');
 const model=MCMapModel;
 const requests=JSON.parse(require('fs').readFileSync(0,'utf8'));
 const results=requests.map(({raw,id,coords,versions})=>{
@@ -81,6 +81,34 @@ process.stdout.write(JSON.stringify(samples));
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertEqual(json.loads(out.stdout), [opsdesign.design(k) for k in opsdesign.CARDS])
 
+    @unittest.skipUnless(NODE, "Node.js is needed for the local editor")
+    def test_vanilla_conversion_matches_cli_and_leaves_drafts_unchanged(self):
+        program = r"""
+for (const file of ['map-catalog','map-space','map-model','map-venues','operation-plans'])
+  require('./assets/'+file+'.js');
+const designs = JSON.parse(require('fs').readFileSync(0,'utf8'));
+const result = designs.map(draft => {
+  const before = JSON.stringify(draft);
+  const raw = MCMapModel.stringify(MCOperations.vanilla(draft));
+  if (JSON.stringify(draft)!==before) throw Error('mutated review');
+  let blocked = false;
+  try {MCOperations.vanilla({...draft,command:'test'});} catch(e) {blocked = true;}
+  if (!blocked) throw Error('unknown option accepted');
+  return JSON.parse(raw);
+});
+process.stdout.write(JSON.stringify(result));
+"""
+        drafts = []
+        for name, card in opsdesign.CARDS.items():
+            for index, version in enumerate(("1.19.4", "1.20.1", "26.4.1")):
+                values = {key: bounds[index] for key, bounds in card["controls"].items()}
+                drafts.append(dict(opsdesign.design(name), minecraft_version=version, parameters=values))
+        out = subprocess.run([NODE, "-e", program], input=json.dumps(drafts), capture_output=True,
+                             encoding="utf-8", cwd=ROOT, timeout=60)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        for draft, spec in zip(drafts, json.loads(out.stdout), strict=True):
+            self.assertEqual(spec, scenarios.from_design(draft), draft["scenario"])
+
     def test_catalog_is_current(self):
         self.assertEqual((ROOT / "assets/map-catalog.js").read_text(encoding="utf-8"), javascript())
         for name, evidence in catalog.listing()["checks"].items():
@@ -122,7 +150,7 @@ process.stdout.write(JSON.stringify(samples));
     def test_surfaces_markers_entrances_and_tiles(self):
         cases = []
         for name, meta in catalog.PRESETS.items():
-            if meta.get("stage") != "trial" or name == "wild_no_structures":
+            if not meta.get("revision") or name in ("wild_no_structures", "frontier"):
                 continue
             for seed in (42, -9223372036854775808):
                 spec = dict(catalog.template(name), seed=seed)
@@ -153,6 +181,9 @@ process.stdout.write(JSON.stringify(samples));
             self.assertEqual(out["doors"],[p for g in layout.landmarks for p in g.get("entrances", [])])
             if layout.course:
                 self.assertEqual(out["pins"],layout.course.targets)
+            if layout.game:
+                expected = (layout.game["steps"] + layout.game["optional"]) or layout.game["destinations"]
+                self.assertEqual([p["feet"] for p in out["pins"]], [list(pos) for pos in expected])
             chunks = {}
             for (x,z), point in zip(request["coords"],out["points"],strict=True):
                 key = x//16,z//16
